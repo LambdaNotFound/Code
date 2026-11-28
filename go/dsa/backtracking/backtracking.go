@@ -452,6 +452,12 @@ func maxUniqueSplit(s string) int {
 			return
 		}
 
+		// pruning: each remaining char adds at most one more piece, so if even that
+		// can't beat res, nothing under this branch can
+		if count+len(str) <= res {
+			return
+		}
+
 		for i := 1; i <= len(str); i++ {
 			substr := str[:i]
 			if used[substr] {
@@ -460,7 +466,7 @@ func maxUniqueSplit(s string) int {
 
 			used[substr] = true
 			backtrack(str[i:], count+1)
-			used[substr] = false
+			delete(used, substr)
 		}
 	}
 	backtrack(s, 0)

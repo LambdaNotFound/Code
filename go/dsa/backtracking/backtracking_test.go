@@ -327,6 +327,24 @@ func Test_maxUniqueSplit(t *testing.T) {
 			s:        "abcd",
 			expected: 4,
 		},
+		// longer inputs where the early return prunes; expected values from a brute force
+		// with no pruning
+		{
+			name:     "long_mixed",
+			s:        "wwwzfvedwfvhsww",
+			expected: 11,
+		},
+		{
+			name:     "repeated_block",
+			s:        "abcabcabc",
+			expected: 6,
+		},
+		{
+			// lengths 1+2+3+4+6 = 16: five distinct runs of 'a'
+			name:     "sixteen_same",
+			s:        "aaaaaaaaaaaaaaaa",
+			expected: 5,
+		},
 	}
 
 	for _, tc := range testCases {

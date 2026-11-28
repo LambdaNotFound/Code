@@ -1,6 +1,6 @@
 package backtracking
 
-import "sort"
+import "slices"
 
 /**
  * 1087. Brace Expansion
@@ -12,18 +12,20 @@ import "sort"
  */
 
 /*
-Time complexity: O(P × k × log P)
+Time complexity: O(P × k)
 
 Phase	Cost	Reason
-Parsing	O(|s|)	Single pass
+Parsing	O(|s|)	Single pass; sorting each group's options is O(|s| log |s|) at worst
 Backtracking	O(P × k)	P words, each built character-by-character over k positions
-Sorting	O(P × k × log P)	P comparisons, each string comparison is O(k)
-Sorting dominates.
+
+No final sort: every word has the same length k, and each position's options are sorted,
+so the DFS emits words in lexicographic order already — position 0's smallest option first,
+then position 1's, and so on. That drops the O(P × k × log P) sort that used to dominate.
 
 Space complexity: O(P × k)
 
 candidates: O(|s|) — the flat list of options
-bytes buffer: O(k) — reused in-place via the closure (nice)
+word buffer: O(k) — reused in-place via the closure
 res output: O(P × k) — P strings each of length k
 */
 func expand(s string) []string {
@@ -42,29 +44,27 @@ func expand(s string) []string {
 		} else {
 			list = append(list, ch)
 		}
+		slices.Sort(list) // sorted options make the DFS below emit words in order
 		candidates = append(candidates, list)
 	}
 
 	res := []string{}
-	bytes := []byte{}
+	word := []byte{}
 	var backtracking func(pos int)
 	backtracking = func(pos int) {
 		if pos == len(candidates) {
-			res = append(res, string(bytes))
+			res = append(res, string(word))
 			return
 		}
 
 		list := candidates[pos]
 		for i := 0; i < len(list); i++ {
-			bytes = append(bytes, list[i])
+			word = append(word, list[i])
 			backtracking(pos + 1)
-			bytes = bytes[:len(bytes)-1]
+			word = word[:len(word)-1]
 		}
 	}
 
 	backtracking(0)
-	sort.Slice(res, func(i, j int) bool {
-		return res[i] < res[j]
-	})
 	return res
 }

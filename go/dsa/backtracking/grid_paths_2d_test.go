@@ -3,6 +3,8 @@ package backtracking
 import (
 	"testing"
 
+	"gocode/dsa/utils"
+
 	"github.com/stretchr/testify/assert"
 )
 
@@ -223,8 +225,14 @@ func Test_solveSudoku(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			solveSudoku(tc.board)
-			assert.Equal(t, tc.expected, tc.board)
+			for name, solve := range map[string]func([][]byte){
+				"scan":    solveSudoku,
+				"bitmask": solveSudokuBitmask,
+			} {
+				board := utils.DeepCopyMatrix(tc.board) // each solution fills its own copy
+				solve(board)
+				assert.Equal(t, tc.expected, board, name)
+			}
 		})
 	}
 }
@@ -254,8 +262,15 @@ func Test_solveNQueens(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			result := solveNQueens(tc.n)
-			assert.Equal(t, tc.expected, result)
+			assert.Equal(t, tc.expected, solveNQueens(tc.n), "scan")
+			assert.Equal(t, tc.expected, solveNQueensLookup(tc.n), "lookup")
 		})
+	}
+
+	// no solutions exist for n = 2 and 3; 8 has 92, and both versions list them in the same order
+	for n, count := range map[int]int{2: 0, 3: 0, 8: 92} {
+		scan, lookup := solveNQueens(n), solveNQueensLookup(n)
+		assert.Len(t, scan, count, "scan n=%d", n)
+		assert.Equal(t, scan, lookup, "lookup n=%d", n)
 	}
 }

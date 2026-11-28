@@ -53,6 +53,12 @@ func Test_expand(t *testing.T) {
 			expected: []string{"ade", "adf", "bde", "bdf", "cde", "cdf"},
 		},
 		{
+			// every group unsorted: the order must come from sorting each group, not the output
+			name:     "every_group_unsorted",
+			s:        "{b,a}x{d,c}",
+			expected: []string{"axc", "axd", "bxc", "bxd"},
+		},
+		{
 			name:     "all_literals",
 			s:        "xyz",
 			expected: []string{"xyz"},
