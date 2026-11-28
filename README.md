@@ -26,7 +26,7 @@
 | Backtracking | 51. N-Queens | [LeetCode](https://leetcode.com/problems/n-queens/) | [backtracking/grid_paths_2d.go](go/dsa/backtracking/grid_paths_2d.go#L58) |  |  |
 | Backtracking | 77. Combinations | [LeetCode](https://leetcode.com/problems/combinations/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L222) |  |  |
 | Backtracking | 78. Subsets | [LeetCode](https://leetcode.com/problems/subsets/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L306) |  |  |
-| Backtracking | 79. Word Search | [LeetCode](https://leetcode.com/problems/word-search/) | [backtracking/word_search.go](go/dsa/backtracking/word_search.go#L4) |  |  |
+| Backtracking | 79. Word Search | [LeetCode](https://leetcode.com/problems/word-search/) | [backtracking/word_search.go](go/dsa/backtracking/word_search.go#L4) | [backtracking/word_search.py](python/dsa/backtracking/word_search.py#L3) | [backtracking/word_search.rs](rust/dsa/backtracking/word_search.rs#L5) |
 | Backtracking | 90. Subsets II | [LeetCode](https://leetcode.com/problems/subsets-ii/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L352) |  |  |
 | Backtracking | 212. Word Search II | [LeetCode](https://leetcode.com/problems/word-search-ii/) | [backtracking/word_search.go](go/dsa/backtracking/word_search.go#L100) |  |  |
 | Backtracking | 377. Combination Sum IV | [LeetCode](https://leetcode.com/problems/combination-sum-iv/) | [dp/combination_sum_iv_memoization.go](go/dsa/dp/combination_sum_iv_memoization.go#L26) |  |  |
@@ -77,7 +77,7 @@
 | Divide and Conquer | 109. Convert Sorted List to Binary Search Tree | [LeetCode](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/) | [divide_and_conquer/merge_sort.go](go/dsa/divide_and_conquer/merge_sort.go#L90) |  |  |
 | Divide and Conquer | 148. Sort List | [LeetCode](https://leetcode.com/problems/sort-list/) | [divide_and_conquer/merge_sort.go](go/dsa/divide_and_conquer/merge_sort.go#L48) |  |  |
 | Divide and Conquer | 215. Kth Largest Element in an Array | [LeetCode](https://leetcode.com/problems/kth-largest-element-in-an-array/) | [divide_and_conquer/find_kth_largest.go](go/dsa/divide_and_conquer/find_kth_largest.go#L4) |  |  |
-| Dynamic Programming | 5. Longest Palindromic Substring | [LeetCode](https://leetcode.com/problems/longest-palindromic-substring/) | [dp/palindrome.go](go/dsa/dp/palindrome.go#L4) |  |  |
+| Dynamic Programming | 5. Longest Palindromic Substring | [LeetCode](https://leetcode.com/problems/longest-palindromic-substring/) | [dp/palindrome.go](go/dsa/dp/palindrome.go#L4) | [dp/palindrome.py](python/dsa/dp/palindrome.py#L3) | [dp/palindrome.rs](rust/dsa/dp/palindrome.rs#L5) |
 | Dynamic Programming | 44. Wildcard Matching | [LeetCode](https://leetcode.com/problems/wildcard-matching/) | [dp/wildcard_matching.go](go/dsa/dp/wildcard_matching.go#L4) |  |  |
 | Dynamic Programming | 45. Jump Game II | [LeetCode](https://leetcode.com/problems/jump-game-ii/) | [dp/jump_game.go](go/dsa/dp/jump_game.go#L31) |  |  |
 | Dynamic Programming | 55. Jump Game | [LeetCode](https://leetcode.com/problems/jump-game/) | [dp/jump_game.go](go/dsa/dp/jump_game.go#L6) |  |  |
@@ -233,7 +233,7 @@
 | String | 8. String to Integer (atoi) | [LeetCode](https://leetcode.com/problems/string-to-integer-atoi/) | [string/string.go](go/dsa/string/string.go#L33) |  |  |
 | String | 13. Roman to Integer | [LeetCode](https://leetcode.com/problems/roman-to-integer/) | [string/string.go](go/dsa/string/string.go#L361) |  |  |
 | String | 14. Longest Common Prefix | [LeetCode](https://leetcode.com/problems/longest-common-prefix/) | [string/string.go](go/dsa/string/string.go#L270) |  |  |
-| String | 49. Group Anagrams | [LeetCode](https://leetcode.com/problems/group-anagrams/) | [string/string.go](go/dsa/string/string.go#L133) |  |  |
+| String | 49. Group Anagrams | [LeetCode](https://leetcode.com/problems/group-anagrams/) | [string/string.go](go/dsa/string/string.go#L133) | [string/string.py](python/dsa/string/string.py#L6) | [string/string.rs](rust/dsa/string/string.rs#L7) |
 | String | 67. Add Binary | [LeetCode](https://leetcode.com/problems/add-binary/) | [string/string.go](go/dsa/string/string.go#L69) |  |  |
 | String | 68. Text Justification | [LeetCode](https://leetcode.com/problems/text-justification/) | [string/text_justification.go](go/dsa/string/text_justification.go#L6) |  |  |
 | String | 125. Valid Palindrome | [LeetCode](https://leetcode.com/problems/valid-palindrome/) | [string/string.go](go/dsa/string/string.go#L158) |  |  |
