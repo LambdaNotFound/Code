@@ -48,3 +48,81 @@ class Solution:
             return found
 
         return any(backtrack(row, col, 0) for row in range(m) for col in range(n))
+
+    """
+    212. Word Search II
+
+    Backtracking w/ Trie
+
+    The trie is nested dicts, one per node, keyed by letter. A node that ends
+    a word stores the word itself under WORD, so the DFS never rebuilds the
+    prefix. A found word is removed from the trie (no duplicates), and a node
+    left empty is deleted from its parent, so later searches skip dead branches.
+    translated from go/dsa/backtracking/word_search.go
+    """
+
+    WORD = "$"  # not a letter, so it never collides with a child key
+
+    def findWords(self, board: list[list[str]], words: list[str]) -> list[str]:
+        trie: dict = {}
+        for word in words:
+            node = trie
+            for ch in word:
+                node = node.setdefault(ch, {})
+            node[self.WORD] = word  # store word at terminal node
+
+        m, n = len(board), len(board[0])
+        res: list[str] = []
+
+        def backtrack(row: int, col: int, parent: dict) -> None:
+            if row < 0 or row >= m or col < 0 or col >= n:
+                return
+            ch = board[row][col]
+            node = parent.get(ch)  # single trie lookup; '#' is never a key
+            if node is None:
+                return  # prefix not in trie — prune this path
+
+            if self.WORD in node:  # word found — take it out to prevent duplicates
+                res.append(node.pop(self.WORD))
+
+            board[row][col] = "#"  # mark visited via board modification
+            for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                backtrack(row + dr, col + dc, node)
+            board[row][col] = ch  # restore cell
+
+            if not node:  # prune dead trie branch
+                del parent[ch]
+
+        for row in range(m):
+            for col in range(n):
+                backtrack(row, col, trie)
+        return res
+
+    # naive approach: DFS every path from every cell, building the prefix as a
+    # string, and check each one against a set of the words. No trie means no
+    # pruning, so it explores every path on the board.
+    def findWordsNaive(self, board: list[list[str]], words: list[str]) -> list[str]:
+        word_set = set(words)
+        m, n = len(board), len(board[0])
+        result: list[str] = []
+
+        def dfs(row: int, col: int, prefix: str) -> None:
+            if board[row][col] == ".":
+                return
+            current = prefix + board[row][col]
+            if current in word_set:
+                result.append(current)
+                word_set.remove(current)
+
+            original = board[row][col]
+            board[row][col] = "."
+            for dr, dc in ((-1, 0), (0, -1), (1, 0), (0, 1)):
+                r, c = row + dr, col + dc
+                if 0 <= r < m and 0 <= c < n:
+                    dfs(r, c, current)
+            board[row][col] = original
+
+        for row in range(m):
+            for col in range(n):
+                dfs(row, col, "")
+        return result

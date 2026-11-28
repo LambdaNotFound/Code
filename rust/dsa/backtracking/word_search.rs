@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 pub struct Solution;
 
 impl Solution {
@@ -82,6 +84,149 @@ impl Solution {
         let (m, n) = (board.len(), board[0].len());
         (0..m).any(|row| (0..n).any(|col| backtrack(&mut board, &word, row, col, 0)))
     }
+
+    /**
+     * 212. Word Search II
+     *
+     * Backtracking w/ Trie
+     *
+     * A node that ends a word stores the word itself, so the DFS never
+     * rebuilds the prefix. A found word is taken out of the trie (no
+     * duplicates), and a node left empty is dropped from its parent, so later
+     * searches skip dead branches.
+     * translated from go/dsa/backtracking/word_search.go
+     */
+    pub fn find_words(mut board: Vec<Vec<char>>, words: Vec<String>) -> Vec<String> {
+        const DIRS: [(isize, isize); 4] = [(0, 1), (1, 0), (0, -1), (-1, 0)];
+
+        fn backtrack(
+            board: &mut [Vec<char>],
+            row: usize,
+            col: usize,
+            parent: &mut TrieNode,
+            res: &mut Vec<String>,
+        ) {
+            // a step off the top or left edge wraps to usize::MAX, so this catches it too
+            if row >= board.len() || col >= board[0].len() {
+                return;
+            }
+            let ch = board[row][col];
+            if !ch.is_ascii_lowercase() {
+                return; // '#' marks a cell already on this path
+            }
+            let idx = (ch as u8 - b'a') as usize;
+            // single trie lookup — replaces both Search and StartsWith
+            let Some(node) = parent.children[idx].as_deref_mut() else {
+                return; // prefix not in trie — prune this path
+            };
+
+            // word found — take it out of the trie to prevent duplicates
+            if let Some(word) = node.word.take() {
+                res.push(word);
+            }
+
+            board[row][col] = '#'; // mark visited via board modification
+            for (dr, dc) in DIRS {
+                let (r, c) = (row.wrapping_add_signed(dr), col.wrapping_add_signed(dc));
+                backtrack(board, r, c, node, res);
+            }
+            board[row][col] = ch; // restore cell
+
+            // prune dead trie branch so future DFS calls skip exhausted subtrees
+            if node.is_empty() {
+                parent.children[idx] = None;
+            }
+        }
+
+        let mut trie = TrieNode::default();
+        for word in words {
+            trie.insert(word);
+        }
+
+        let mut res = Vec::new();
+        for row in 0..board.len() {
+            for col in 0..board[0].len() {
+                backtrack(&mut board, row, col, &mut trie, &mut res);
+            }
+        }
+        res
+    }
+
+    // naive approach: DFS every path from every cell, growing one prefix
+    // String (push on the way down, pop on the way back), and check each
+    // prefix against a set of the words. No trie means no pruning, so it
+    // explores every path on the board.
+    pub fn find_words_naive(mut board: Vec<Vec<char>>, words: Vec<String>) -> Vec<String> {
+        const DIRS: [(isize, isize); 4] = [(-1, 0), (0, -1), (1, 0), (0, 1)];
+
+        fn dfs(
+            board: &mut [Vec<char>],
+            row: usize,
+            col: usize,
+            prefix: &mut String,
+            word_set: &mut HashSet<String>,
+            result: &mut Vec<String>,
+        ) {
+            let original = board[row][col];
+            if original == '.' {
+                return;
+            }
+            prefix.push(original);
+            if word_set.remove(prefix.as_str()) {
+                result.push(prefix.clone());
+            }
+
+            board[row][col] = '.';
+            for (dr, dc) in DIRS {
+                let (r, c) = (row.wrapping_add_signed(dr), col.wrapping_add_signed(dc));
+                if r < board.len() && c < board[0].len() {
+                    dfs(board, r, c, prefix, word_set, result);
+                }
+            }
+            board[row][col] = original;
+            prefix.pop();
+        }
+
+        let mut word_set: HashSet<String> = words.into_iter().collect();
+        let mut result = Vec::new();
+        let mut prefix = String::new();
+        for row in 0..board.len() {
+            for col in 0..board[0].len() {
+                dfs(
+                    &mut board,
+                    row,
+                    col,
+                    &mut prefix,
+                    &mut word_set,
+                    &mut result,
+                );
+            }
+        }
+        result
+    }
+}
+
+/// Trie node for 212: children by letter, and the word itself at a node that
+/// ends one. Go's version keys children with a map; 26 slots is the usual
+/// faster choice for lowercase input.
+#[derive(Default)]
+struct TrieNode {
+    children: [Option<Box<TrieNode>>; 26],
+    word: Option<String>,
+}
+
+impl TrieNode {
+    fn insert(&mut self, word: String) {
+        let mut node = self;
+        for b in word.bytes() {
+            node = node.children[(b - b'a') as usize].get_or_insert_with(Box::default);
+        }
+        node.word = Some(word); // store word at terminal node
+    }
+
+    fn is_empty(&self) -> bool {
+        self.word.is_none() && self.children.iter().all(Option::is_none)
+    }
 }
 
 #[cfg(test)]
@@ -125,6 +270,53 @@ mod tests {
                     expected,
                     "case {name}, {method}"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn find_words() {
+        const GRID: &[&str] = &["oaan", "etae", "ihkr", "iflv"];
+        // same cases as Test_findWords and Test_findWordsNaive in
+        // go/dsa/backtracking/word_search_test.go, then a word that is a
+        // prefix of another
+        type Strs = &'static [&'static str];
+        let cases: &[(&str, Strs, Strs, Strs)] = &[
+            (
+                "leetcode_example_1",
+                GRID,
+                &["oath", "pea", "eat", "rain"],
+                &["eat", "oath"],
+            ),
+            ("leetcode_example_2", &["ab", "cd"], &["abcb"], &[]),
+            ("single_word_found", &["abc", "def"], &["abc"], &["abc"]),
+            (
+                "duplicate_word_found_once",
+                &["ab", "cd"],
+                &["ab", "ab"],
+                &["ab"],
+            ),
+            ("no_words_found", &["ab"], &["xyz"], &[]),
+            ("single_cell_match", &["z"], &["z"], &["z"]),
+            (
+                "prefix_of_another",
+                &["abc"],
+                &["ab", "abc"],
+                &["ab", "abc"],
+            ),
+        ];
+        type Method = fn(Vec<Vec<char>>, Vec<String>) -> Vec<String>;
+        let methods: &[(&str, Method)] = &[
+            ("trie", Solution::find_words),
+            ("naive", Solution::find_words_naive),
+        ];
+        for &(name, rows, words, want) in cases {
+            for &(method, f) in methods {
+                let board = rows.iter().map(|r| r.chars().collect()).collect();
+                let words = words.iter().map(|w| w.to_string()).collect();
+                let mut got = f(board, words);
+                got.sort();
+                assert_eq!(got, want, "case {name}, {method}");
             }
         }
     }
