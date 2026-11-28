@@ -31,27 +31,6 @@ import (
  *
  */
 
-// merge intervals template
-func mergeIntervals(intervals [][]int) [][]int {
-	// step 1: sort by start time
-	sort.Slice(intervals, func(i, j int) bool {
-		return intervals[i][0] < intervals[j][0]
-	})
-
-	merged := [][]int{intervals[0]}
-	for i := 1; i < len(intervals); i++ {
-		last := merged[len(merged)-1]
-		interval := intervals[i]
-
-		if interval[0] <= last[1] { // overlap: merge
-			last[1] = max(last[1], interval[1])
-		} else { // no overlap: append
-			merged = append(merged, interval)
-		}
-	}
-	return merged
-}
-
 /**
  * 57. Insert Interval
  */
@@ -77,23 +56,26 @@ func insert(intervals [][]int, newInterval []int) [][]int {
  * 56. Merge Intervals
  *
  * [[1,4],[2,3]] => [[1,4]]
+ *
+ * merge intervals template
  */
 func merge(intervals [][]int) [][]int {
+	// step 1: sort by start time
 	sort.Slice(intervals, func(i, j int) bool {
 		return intervals[i][0] < intervals[j][0]
 	})
 
-	result := [][]int{intervals[0]}
-	for _, interval := range intervals {
-		last := result[len(result)-1]
-		if last[1] < interval[0] {
-			result = append(result, interval)
-		} else {
+	// step 2: seed with the first interval, then fold each later one into the last merged
+	merged := [][]int{intervals[0]}
+	for _, interval := range intervals[1:] {
+		last := merged[len(merged)-1]
+		if interval[0] <= last[1] { // overlap: merge
 			last[1] = max(last[1], interval[1])
+		} else { // no overlap: append
+			merged = append(merged, interval)
 		}
 	}
-
-	return result
+	return merged
 }
 
 /**
@@ -139,42 +121,22 @@ func eraseOverlapIntervalsSortByEndTime(intervals [][]int) int {
 	return erased
 }
 
-// interval intersections template, Two pointers:
-func intersect(listA, listB [][]int) [][]int {
-	intersections := [][]int{}
-	i, j := 0, 0
-
-	for i < len(listA) && j < len(listB) {
-		// find overlap
-		overlapStart := max(listA[i][0], listB[j][0])
-		overlapEnd := min(listA[i][1], listB[j][1])
-
-		if overlapStart <= overlapEnd {
-			intersections = append(intersections, []int{overlapStart, overlapEnd})
-		}
-
-		// advance pointer with smaller end
-		if listA[i][1] < listB[j][1] {
-			i++
-		} else {
-			j++
-		}
-	}
-	return intersections
-}
-
 /**
  * 986. Interval List Intersections
+ *
+ * interval intersections template, two pointers
  */
 func intervalIntersection(firstList [][]int, secondList [][]int) [][]int {
 	intersections := [][]int{}
 	for i, j := 0, 0; i < len(firstList) && j < len(secondList); {
+		// find overlap
 		start := max(firstList[i][0], secondList[j][0])
 		end := min(firstList[i][1], secondList[j][1])
 		if start <= end {
 			intersections = append(intersections, []int{start, end})
 		}
 
+		// advance the pointer with the smaller end: that interval can't overlap anything later
 		if firstList[i][1] < secondList[j][1] {
 			i++
 		} else {
@@ -254,25 +216,22 @@ func minMeetingRoomsSweepLine(intervals []Interval) int {
 	return maxRooms
 }
 
-func minMeetingRoomsMinHeap(intervals [][]int) int {
+// Min-heap: process meetings by start time, heap holds the end time of every room in use.
+func minMeetingRoomsMinHeap(intervals []Interval) int {
 	// sort meetings by start time
 	sort.Slice(intervals, func(i, j int) bool {
-		return intervals[i][0] < intervals[j][0]
+		return intervals[i].Start < intervals[j].Start
 	})
 
 	// min-heap of end times — tracks when each room becomes free
 	minHeap := &EndTimeHeap{}
-	heap.Init(minHeap)
-
-	for _, interval := range intervals {
-		start, end := interval[0], interval[1]
-
-		if minHeap.Len() > 0 && (*minHeap)[0] <= start {
+	for _, meeting := range intervals {
+		if minHeap.Len() > 0 && (*minHeap)[0] <= meeting.Start {
 			// earliest-ending room is free — reuse it
 			heap.Pop(minHeap)
 		}
 		// assign meeting to room (new or reused)
-		heap.Push(minHeap, end)
+		heap.Push(minHeap, meeting.End)
 	}
 
 	return minHeap.Len()
@@ -285,11 +244,11 @@ func (h EndTimeHeap) Len() int           { return len(h) }
 func (h EndTimeHeap) Less(i, j int) bool { return h[i] < h[j] }
 func (h EndTimeHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
 
-func (h *EndTimeHeap) Push(x interface{}) {
+func (h *EndTimeHeap) Push(x any) {
 	*h = append(*h, x.(int))
 }
 
-func (h *EndTimeHeap) Pop() interface{} {
+func (h *EndTimeHeap) Pop() any {
 	old := *h
 	item := old[len(old)-1]
 	*h = old[:len(old)-1]
@@ -324,6 +283,30 @@ func carPooling(trips [][]int, capacity int) bool {
 	currentPassengers := 0
 	for _, e := range events {
 		currentPassengers += e.delta
+		if currentPassengers > capacity {
+			return false
+		}
+	}
+	return true
+}
+
+// Difference array alternative: the constraints bound every stop to 0 <= from < to <= 1000,
+// so index the stops directly instead of sorting events. O(n + 1001) time, O(1001) space,
+// against O(n log n) for the event sort above.
+// diff[s] is the net change in passengers at stop s. A prefix sum over diff gives the load
+// between stops. Drop-offs and pickups at the same stop cancel inside one diff[s], so the
+// "alight before board" tie-break comes for free.
+func carPoolingDifferenceArray(trips [][]int, capacity int) bool {
+	var diff [1001]int
+	for _, trip := range trips {
+		numPassengers, from, to := trip[0], trip[1], trip[2]
+		diff[from] += numPassengers // board
+		diff[to] -= numPassengers   // off-board
+	}
+
+	currentPassengers := 0
+	for _, delta := range diff {
+		currentPassengers += delta
 		if currentPassengers > capacity {
 			return false
 		}
@@ -373,6 +356,70 @@ func employeeFreeTime(schedule [][][]int) [][]int {
 	}
 
 	return freeTimes
+}
+
+// K-way merge alternative: each employee's list is already sorted, so a min-heap holding one
+// cursor per employee yields every interval in start order without the full sort.
+// O(n log k) time and O(k) heap space for n intervals across k employees, against O(n log n)
+// for flatten + sort above. It also leaves schedule unmodified.
+// Free time is any gap between the furthest end seen so far and the next start.
+func employeeFreeTimeHeap(schedule [][][]int) [][]int {
+	h := &EmployeeCursorHeap{schedule: schedule}
+	for employee := range schedule {
+		if len(schedule[employee]) > 0 {
+			h.cursors = append(h.cursors, scheduleCursor{employee: employee, index: 0})
+		}
+	}
+	heap.Init(h)
+
+	// seed with the earliest start, so the first interval opens no gap
+	first := h.cursors[0]
+	prevEnd := schedule[first.employee][first.index][0]
+
+	freeTimes := make([][]int, 0)
+	for h.Len() > 0 {
+		c := heap.Pop(h).(scheduleCursor)
+		interval := schedule[c.employee][c.index]
+		if prevEnd < interval[0] { // nobody is busy between prevEnd and this start
+			freeTimes = append(freeTimes, []int{prevEnd, interval[0]})
+		}
+		prevEnd = max(prevEnd, interval[1])
+
+		// advance this employee's cursor to their next interval
+		if c.index+1 < len(schedule[c.employee]) {
+			heap.Push(h, scheduleCursor{employee: c.employee, index: c.index + 1})
+		}
+	}
+	return freeTimes
+}
+
+// position in one employee's schedule: schedule[employee][index]
+type scheduleCursor struct {
+	employee, index int
+}
+
+// min-heap of cursors, ordered by the start of the interval each cursor points at
+type EmployeeCursorHeap struct {
+	schedule [][][]int
+	cursors  []scheduleCursor
+}
+
+func (h EmployeeCursorHeap) Len() int { return len(h.cursors) }
+func (h EmployeeCursorHeap) Less(i, j int) bool {
+	a, b := h.cursors[i], h.cursors[j]
+	return h.schedule[a.employee][a.index][0] < h.schedule[b.employee][b.index][0]
+}
+func (h EmployeeCursorHeap) Swap(i, j int) { h.cursors[i], h.cursors[j] = h.cursors[j], h.cursors[i] }
+
+func (h *EmployeeCursorHeap) Push(x any) {
+	h.cursors = append(h.cursors, x.(scheduleCursor))
+}
+
+func (h *EmployeeCursorHeap) Pop() any {
+	old := h.cursors
+	item := old[len(old)-1]
+	h.cursors = old[:len(old)-1]
+	return item
 }
 
 /*

@@ -11,14 +11,11 @@ import (
 func linearScan(nums []int) [][]int {
 	gaps := [][]int{}
 	for i := 0; i < len(nums)-1; i++ {
-		// bookmarking
-
-		// check relationship between nums[i] and nums[i+1]
-		if nums[i+1] > nums[i]+1 { // gap → missing range
+		// compare each pair of neighbours:
+		//   nums[i+1] == nums[i]+1 → consecutive: the current range continues (228 Summary Ranges)
+		//   nums[i+1] >  nums[i]+1 → gap: [nums[i]+1, nums[i+1]-1] is missing (163 Missing Ranges)
+		if nums[i+1] > nums[i]+1 {
 			gaps = append(gaps, []int{nums[i] + 1, nums[i+1] - 1})
-		}
-		if nums[i+1] == nums[i]+1 { // consecutive → summary range
-			// extend current range
 		}
 	}
 	return gaps

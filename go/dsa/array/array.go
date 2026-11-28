@@ -41,16 +41,12 @@ func firstMissingPositive(nums []int) int {
  * Output: 5, nums = [1,1,2,2,3,_]
  */
 func removeDuplicatesFromSortedArray(nums []int) int {
-	index, count := 1, 1
-	for i := 1; i < len(nums); i++ {
-		if nums[i] == nums[index-1] {
-			count++
-		} else {
-			count = 1
-		}
-
-		if count <= 2 {
-			nums[index] = nums[i]
+	index := 0 // nums[:index] is the kept prefix
+	for _, num := range nums {
+		// the prefix is sorted, so if nums[index-2] == num then nums[index-1] == num too:
+		// num would be a third copy. Change 2 to k for "at most k".
+		if index < 2 || nums[index-2] != num {
+			nums[index] = num
 			index++
 		}
 	}

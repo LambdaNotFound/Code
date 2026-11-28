@@ -5,17 +5,17 @@
 | Array | 41. First Missing Positive | [LeetCode](https://leetcode.com/problems/first-missing-positive/) | [array/array.go](go/dsa/array/array.go#L6) | [array/array.py](python/dsa/array/array.py#L31) |  |
 | Array | 48. Rotate Image | [LeetCode](https://leetcode.com/problems/rotate-image/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L111) |  |  |
 | Array | 54. Spiral Matrix | [LeetCode](https://leetcode.com/problems/spiral-matrix/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L4) |  |  |
-| Array | 56. Merge Intervals | [LeetCode](https://leetcode.com/problems/merge-intervals/) | [array/interval.go](go/dsa/array/interval.go#L77) | [array/interval.py](python/dsa/array/interval.py#L15) |  |
-| Array | 57. Insert Interval | [LeetCode](https://leetcode.com/problems/insert-interval/) | [array/interval.go](go/dsa/array/interval.go#L56) | [array/interval.py](python/dsa/array/interval.py#L33) |  |
+| Array | 56. Merge Intervals | [LeetCode](https://leetcode.com/problems/merge-intervals/) | [array/interval.go](go/dsa/array/interval.go#L56) | [array/interval.py](python/dsa/array/interval.py#L15) |  |
+| Array | 57. Insert Interval | [LeetCode](https://leetcode.com/problems/insert-interval/) | [array/interval.go](go/dsa/array/interval.go#L35) | [array/interval.py](python/dsa/array/interval.py#L33) |  |
 | Array | 73. Set Matrix Zeroes | [LeetCode](https://leetcode.com/problems/set-matrix-zeroes/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L43) |  |  |
 | Array | 80. Remove Duplicates from Sorted Array II | [LeetCode](https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/) | [array/array.go](go/dsa/array/array.go#L37) |  |  |
-| Array | 163. Missing Ranges | [LeetCode](https://leetcode.com/problems/missing-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L67) |  |  |
+| Array | 163. Missing Ranges | [LeetCode](https://leetcode.com/problems/missing-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L64) |  |  |
 | Array | 189. Rotate Array | [LeetCode](https://leetcode.com/problems/rotate-array/) | [array/rotate_array.go](go/dsa/array/rotate_array.go#L6) |  |  |
-| Array | 228. Summary Ranges | [LeetCode](https://leetcode.com/problems/summary-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L28) |  |  |
-| Array | 435. Non-overlapping Intervals | [LeetCode](https://leetcode.com/problems/non-overlapping-intervals/) | [array/interval.go](go/dsa/array/interval.go#L100) | [array/interval.py](python/dsa/array/interval.py#L54) |  |
-| Array | 986. Interval List Intersections | [LeetCode](https://leetcode.com/problems/interval-list-intersections/) | [array/interval.go](go/dsa/array/interval.go#L167) | [array/interval.py](python/dsa/array/interval.py#L71) |  |
-| Array | 1094. Car Pooling | [LeetCode](https://leetcode.com/problems/car-pooling/) | [array/interval.go](go/dsa/array/interval.go#L300) |  |  |
-| Array | 1229. Meeting Scheduler | [LeetCode](https://leetcode.com/problems/meeting-scheduler/) | [array/interval.go](go/dsa/array/interval.go#L379) |  |  |
+| Array | 228. Summary Ranges | [LeetCode](https://leetcode.com/problems/summary-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L25) |  |  |
+| Array | 435. Non-overlapping Intervals | [LeetCode](https://leetcode.com/problems/non-overlapping-intervals/) | [array/interval.go](go/dsa/array/interval.go#L82) | [array/interval.py](python/dsa/array/interval.py#L54) |  |
+| Array | 986. Interval List Intersections | [LeetCode](https://leetcode.com/problems/interval-list-intersections/) | [array/interval.go](go/dsa/array/interval.go#L125) | [array/interval.py](python/dsa/array/interval.py#L71) |  |
+| Array | 1094. Car Pooling | [LeetCode](https://leetcode.com/problems/car-pooling/) | [array/interval.go](go/dsa/array/interval.go#L259) |  |  |
+| Array | 1229. Meeting Scheduler | [LeetCode](https://leetcode.com/problems/meeting-scheduler/) | [array/interval.go](go/dsa/array/interval.go#L426) |  |  |
 | Backtracking | 17. Letter Combinations of a Phone Number | [LeetCode](https://leetcode.com/problems/letter-combinations-of-a-phone-number/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L378) |  |  |
 | Backtracking | 22. Generate Parentheses | [LeetCode](https://leetcode.com/problems/generate-parentheses/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L28) |  |  |
 | Backtracking | 31. Next Permutation | [LeetCode](https://leetcode.com/problems/next-permutation/) | [two_pointers/next_permutation.go](go/dsa/two_pointers/next_permutation.go#L26) |  |  |
