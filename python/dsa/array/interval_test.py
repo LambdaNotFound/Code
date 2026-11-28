@@ -1,3 +1,5 @@
+import copy
+
 import pytest
 
 from dsa.array.interval import Solution
@@ -48,8 +50,10 @@ def test_insert(intervals, newInterval, expected):
         ([[0, 1]], 0),
     ],
 )
-def test_eraseOverlapIntervals(intervals, expected):
-    assert Solution().eraseOverlapIntervals(intervals) == expected
+@pytest.mark.parametrize("method", ["eraseOverlapIntervals", "eraseOverlapIntervalsSortByEndTime"])
+def test_eraseOverlapIntervals(method, intervals, expected):
+    intervals = copy.deepcopy(intervals)  # both methods sort in place
+    assert getattr(Solution(), method)(intervals) == expected
 
 
 @pytest.mark.parametrize(
@@ -68,3 +72,98 @@ def test_eraseOverlapIntervals(intervals, expected):
 )
 def test_intervalIntersection(firstList, secondList, expected):
     assert Solution().intervalIntersection(firstList, secondList) == expected
+
+
+@pytest.mark.parametrize(
+    "intervals,expected",
+    [
+        # same cases as Test_canAttendMeetings in go/dsa/array/interval_test.go
+        ([[0, 30], [35, 50], [55, 60]], True),
+        ([[0, 30], [5, 10]], False),
+        ([[0, 10], [10, 20]], True),
+        ([[5, 10]], True),
+        ([[1, 5], [1, 5]], False),
+        ([], True),
+        # unsorted input, overlap only visible after sorting
+        ([[15, 20], [0, 30]], False),
+    ],
+)
+def test_canAttendMeetings(intervals, expected):
+    assert Solution().canAttendMeetings(copy.deepcopy(intervals)) == expected
+
+
+MEETING_ROOMS_METHODS = ["minMeetingRooms", "minMeetingRoomsSweepLine", "minMeetingRoomsMinHeap"]
+
+
+@pytest.mark.parametrize("method", MEETING_ROOMS_METHODS)
+@pytest.mark.parametrize(
+    "intervals,expected",
+    [
+        # same cases as Test_minMeetingRooms in go/dsa/array/interval_test.go
+        ([[0, 30], [5, 10], [15, 20]], 2),
+        ([[0, 10], [10, 20]], 1),
+        ([[0, 10], [1, 9], [2, 8]], 3),
+        ([[5, 10]], 1),
+        ([[0, 5], [0, 5]], 2),
+        ([], 0),
+        # LeetCode example 2
+        ([[7, 10], [2, 4]], 1),
+    ],
+)
+def test_minMeetingRooms(method, intervals, expected):
+    assert getattr(Solution(), method)(copy.deepcopy(intervals)) == expected
+
+
+@pytest.mark.parametrize("method", ["carPooling", "carPoolingDifferenceArray"])
+@pytest.mark.parametrize(
+    "trips,capacity,expected",
+    [
+        # same cases as Test_carPooling in go/dsa/array/interval_test.go
+        ([[3, 1, 5]], 3, True),
+        ([[3, 1, 5], [3, 3, 7]], 4, False),
+        ([[2, 1, 5], [3, 5, 7]], 3, True),  # alight before board at stop 5
+        ([[2, 1, 5], [3, 3, 7]], 4, False),
+        ([[1, 0, 100]], 100, True),
+        # LeetCode example 2, and the far end of the stop range
+        ([[2, 1, 5], [3, 3, 7]], 5, True),
+        ([[5, 999, 1000]], 4, False),
+    ],
+)
+def test_carPooling(method, trips, capacity, expected):
+    assert getattr(Solution(), method)(trips, capacity) == expected
+
+
+@pytest.mark.parametrize("method", ["employeeFreeTime", "employeeFreeTimeHeap"])
+@pytest.mark.parametrize(
+    "schedule,expected",
+    [
+        # same cases as Test_employeeFreeTime in go/dsa/array/interval_test.go
+        ([[[1, 3], [6, 7]], [[2, 4]], [[2, 5], [9, 12]]], [[5, 6], [7, 9]]),
+        ([[[1, 3]], [[5, 7]]], [[3, 5]]),
+        ([[[1, 5]], [[2, 4]]], []),
+        ([[[1, 2]], [[4, 5]], [[7, 8]]], [[2, 4], [5, 7]]),
+        # docstring example; touching intervals leave no zero-length gap
+        ([[[2, 4], [7, 10]], [[1, 5]], [[6, 9]]], [[5, 6]]),
+        ([[[1, 3]], [[3, 5]]], []),
+    ],
+)
+def test_employeeFreeTime(method, schedule, expected):
+    original = copy.deepcopy(schedule)
+    assert getattr(Solution(), method)(schedule) == expected
+    assert schedule == original  # neither version modifies the input
+
+
+@pytest.mark.parametrize(
+    "slots1,slots2,duration,expected",
+    [
+        # same cases as Test_minAvailableDuration in go/dsa/array/interval_test.go
+        ([[10, 50], [60, 120], [140, 210]], [[0, 15], [60, 70]], 8, [60, 68]),
+        ([[10, 50], [60, 120], [140, 210]], [[0, 15], [60, 70]], 12, []),
+        ([[10, 20]], [[15, 30]], 5, [15, 20]),
+        ([[140, 210], [10, 50], [60, 120]], [[60, 70], [0, 15]], 8, [60, 68]),
+        ([[0, 100]], [[50, 60], [10, 30]], 5, [10, 15]),
+        ([[0, 10]], [[10, 20]], 1, []),
+    ],
+)
+def test_minAvailableDuration(slots1, slots2, duration, expected):
+    assert Solution().minAvailableDuration(slots1, slots2, duration) == expected

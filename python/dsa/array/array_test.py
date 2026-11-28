@@ -1,5 +1,5 @@
 """
-Unit tests for array.py — can_arrange (team photo) and firstMissingPositive (LeetCode 41)
+Unit tests for array.py — can_arrange (team photo), firstMissingPositive (LeetCode 41) and removeDuplicates (LeetCode 80)
 """
 import pytest
 
@@ -57,3 +57,21 @@ def test_can_arrange(h1, h2, want):
 ])
 def test_first_missing_positive(nums, want):
     assert Solution().firstMissingPositive(nums) == want
+
+
+@pytest.mark.parametrize("nums, want", [
+    # same cases as Test_removeDuplicatesFromSortedArray in go/dsa/array/array_test.go
+    ([1, 2, 3, 4],       [1, 2, 3, 4]),
+    ([2, 2, 2, 2],       [2, 2]),
+    ([1, 1, 2, 2, 3, 3], [1, 1, 2, 2, 3, 3]),
+    ([1, 1, 1, 2, 2, 3], [1, 1, 2, 2, 3]),
+    ([7],                [7]),
+    ([5, 5],             [5, 5]),
+    ([5, 5, 5],          [5, 5]),
+    # LeetCode example 2: runs of four and three in the middle
+    ([0, 0, 1, 1, 1, 1, 2, 3, 3], [0, 0, 1, 1, 2, 3, 3]),
+])
+def test_removeDuplicates(nums, want):
+    k = Solution().removeDuplicates(nums)
+    assert k == len(want)
+    assert nums[:k] == want

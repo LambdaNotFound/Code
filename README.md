@@ -2,20 +2,20 @@
 
 | Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source |
 |---|---|---|---|---|---|
-| Array | 41. First Missing Positive | [LeetCode](https://leetcode.com/problems/first-missing-positive/) | [array/array.go](go/dsa/array/array.go#L6) | [array/array.py](python/dsa/array/array.py#L31) |  |
+| Array | 41. First Missing Positive | [LeetCode](https://leetcode.com/problems/first-missing-positive/) | [array/array.go](go/dsa/array/array.go#L6) | [array/array.py](python/dsa/array/array.py#L31) | [array/array.rs](rust/dsa/array/array.rs#L7) |
 | Array | 48. Rotate Image | [LeetCode](https://leetcode.com/problems/rotate-image/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L111) |  |  |
 | Array | 54. Spiral Matrix | [LeetCode](https://leetcode.com/problems/spiral-matrix/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L4) |  |  |
-| Array | 56. Merge Intervals | [LeetCode](https://leetcode.com/problems/merge-intervals/) | [array/interval.go](go/dsa/array/interval.go#L56) | [array/interval.py](python/dsa/array/interval.py#L15) |  |
-| Array | 57. Insert Interval | [LeetCode](https://leetcode.com/problems/insert-interval/) | [array/interval.go](go/dsa/array/interval.go#L35) | [array/interval.py](python/dsa/array/interval.py#L33) |  |
+| Array | 56. Merge Intervals | [LeetCode](https://leetcode.com/problems/merge-intervals/) | [array/interval.go](go/dsa/array/interval.go#L56) | [array/interval.py](python/dsa/array/interval.py#L18) | [array/interval.rs](rust/dsa/array/interval.rs#L56) |
+| Array | 57. Insert Interval | [LeetCode](https://leetcode.com/problems/insert-interval/) | [array/interval.go](go/dsa/array/interval.go#L35) | [array/interval.py](python/dsa/array/interval.py#L36) | [array/interval.rs](rust/dsa/array/interval.rs#L29) |
 | Array | 73. Set Matrix Zeroes | [LeetCode](https://leetcode.com/problems/set-matrix-zeroes/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L43) |  |  |
-| Array | 80. Remove Duplicates from Sorted Array II | [LeetCode](https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/) | [array/array.go](go/dsa/array/array.go#L37) |  |  |
-| Array | 163. Missing Ranges | [LeetCode](https://leetcode.com/problems/missing-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L64) |  |  |
-| Array | 189. Rotate Array | [LeetCode](https://leetcode.com/problems/rotate-array/) | [array/rotate_array.go](go/dsa/array/rotate_array.go#L6) |  |  |
-| Array | 228. Summary Ranges | [LeetCode](https://leetcode.com/problems/summary-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L25) |  |  |
-| Array | 435. Non-overlapping Intervals | [LeetCode](https://leetcode.com/problems/non-overlapping-intervals/) | [array/interval.go](go/dsa/array/interval.go#L82) | [array/interval.py](python/dsa/array/interval.py#L54) |  |
-| Array | 986. Interval List Intersections | [LeetCode](https://leetcode.com/problems/interval-list-intersections/) | [array/interval.go](go/dsa/array/interval.go#L125) | [array/interval.py](python/dsa/array/interval.py#L71) |  |
-| Array | 1094. Car Pooling | [LeetCode](https://leetcode.com/problems/car-pooling/) | [array/interval.go](go/dsa/array/interval.go#L259) |  |  |
-| Array | 1229. Meeting Scheduler | [LeetCode](https://leetcode.com/problems/meeting-scheduler/) | [array/interval.go](go/dsa/array/interval.go#L426) |  |  |
+| Array | 80. Remove Duplicates from Sorted Array II | [LeetCode](https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/) | [array/array.go](go/dsa/array/array.go#L37) | [array/array.py](python/dsa/array/array.py#L54) | [array/array.rs](rust/dsa/array/array.rs#L38) |
+| Array | 163. Missing Ranges | [LeetCode](https://leetcode.com/problems/missing-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L64) | [array/ranges.py](python/dsa/array/ranges.py#L49) | [array/ranges.rs](rust/dsa/array/ranges.rs#L68) |
+| Array | 189. Rotate Array | [LeetCode](https://leetcode.com/problems/rotate-array/) | [array/rotate_array.go](go/dsa/array/rotate_array.go#L6) | [array/rotate_array.py](python/dsa/array/rotate_array.py#L3) | [array/rotate_array.rs](rust/dsa/array/rotate_array.rs#L5) |
+| Array | 228. Summary Ranges | [LeetCode](https://leetcode.com/problems/summary-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L25) | [array/ranges.py](python/dsa/array/ranges.py#L16) | [array/ranges.rs](rust/dsa/array/ranges.rs#L20) |
+| Array | 435. Non-overlapping Intervals | [LeetCode](https://leetcode.com/problems/non-overlapping-intervals/) | [array/interval.go](go/dsa/array/interval.go#L82) | [array/interval.py](python/dsa/array/interval.py#L57) | [array/interval.rs](rust/dsa/array/interval.rs#L83) |
+| Array | 986. Interval List Intersections | [LeetCode](https://leetcode.com/problems/interval-list-intersections/) | [array/interval.go](go/dsa/array/interval.go#L125) | [array/interval.py](python/dsa/array/interval.py#L88) | [array/interval.rs](rust/dsa/array/interval.rs#L128) |
+| Array | 1094. Car Pooling | [LeetCode](https://leetcode.com/problems/car-pooling/) | [array/interval.go](go/dsa/array/interval.go#L259) | [array/interval.py](python/dsa/array/interval.py#L170) | [array/interval.rs](rust/dsa/array/interval.rs#L242) |
+| Array | 1229. Meeting Scheduler | [LeetCode](https://leetcode.com/problems/meeting-scheduler/) | [array/interval.go](go/dsa/array/interval.go#L426) | [array/interval.py](python/dsa/array/interval.py#L250) | [array/interval.rs](rust/dsa/array/interval.rs#L354) |
 | Backtracking | 17. Letter Combinations of a Phone Number | [LeetCode](https://leetcode.com/problems/letter-combinations-of-a-phone-number/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L378) |  |  |
 | Backtracking | 22. Generate Parentheses | [LeetCode](https://leetcode.com/problems/generate-parentheses/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L28) |  |  |
 | Backtracking | 31. Next Permutation | [LeetCode](https://leetcode.com/problems/next-permutation/) | [two_pointers/next_permutation.go](go/dsa/two_pointers/next_permutation.go#L26) |  |  |

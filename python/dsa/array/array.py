@@ -49,3 +49,21 @@ class Solution:
                 return i + 1
 
         return len(nums) + 1  # all [1..n] present → answer is n+1
+
+    """
+    80. Remove Duplicates from Sorted Array II
+
+    Each unique element may appear at most twice; return the kept length k.
+    nums[:k] is the kept prefix. It is sorted, so nums[k - 2] == num means
+    nums[k - 1] == num too, and num would be a third copy. Change 2 to any k
+    for "at most k". Time: O(n), Space: O(1)
+    translated from go/dsa/array/array.go
+    """
+
+    def removeDuplicates(self, nums: list[int]) -> int:
+        k = 0
+        for num in nums:  # reads index i before any write past k <= i reaches it
+            if k < 2 or nums[k - 2] != num:
+                nums[k] = num
+                k += 1
+        return k
