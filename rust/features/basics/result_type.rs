@@ -7,8 +7,7 @@
 //! `if err != nil`. This file stays at the type level; the `?` operator,
 //! `anyhow::Result`, and `.context(...)` error-wrapping idioms used
 //! throughout the async examples are covered in
-//! `docs/research/rust-tokio.md`'s "Error handling in async code" section
-//! rather than repeated here.
+//! `features/tokio/error_handling.rs` rather than repeated here.
 
 #[derive(Debug)]
 struct ParseError {
@@ -28,7 +27,7 @@ impl std::fmt::Display for ParseError {
 impl std::error::Error for ParseError {}
 
 fn parse_even(input: &str) -> Result<i32, ParseError> {
-    // `?` here is the same operator covered in docs/research/rust-tokio.md:
+    // `?` here is the same operator features/tokio/error_handling.rs uses:
     // on Err it returns early with that error converted into this
     // function's Err type; on Ok it unwraps and keeps going.
     let n: i32 = input

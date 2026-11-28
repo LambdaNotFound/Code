@@ -288,9 +288,9 @@ component-only review will not find the last two kinds.
     while printing `0 failures`; four false statements in the
     lead's brief; a round claim hidden by literal spaces where text
     wraps; English role nouns as a rename surface no check tracked;
-    and an arithmetic slip that survived two review rounds
-    (`agent-team-workspace/design-docs/prose-config-drift/design.md`
-    line 648 splits 10 claims as 5 and 4). Static review reads what
+    and an arithmetic slip that survived two review rounds (the
+    run's design.md split 10 claims as 5 and 4; the record was
+    deleted on 11-28-2026 and git history has it). Static review reads what
     a definition says; only a run shows what it does.
 15. **Look at the artifact, not the exit code.** The diagram
     compiler's first PNG was written, non-empty, and clipped at the bottom;
