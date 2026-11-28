@@ -137,7 +137,7 @@ func permuteClaude(nums []int) [][]int {
 		}
 
 		for i := 0; i < len(nums); i++ { // num[0] to num[i]
-			if visited[i] == false {
+			if !visited[i] {
 				visited[i] = true
 				permutation[index] = nums[i]
 				backtrack(index + 1)

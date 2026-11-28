@@ -26,39 +26,42 @@ func minTransfersAlt(transactions [][]int) int {
 		}
 	}
 
-	return dfs(debts, 0)
-}
+	// a closure, like every other helper in this package: a package-level dfs
+	// would collide with any other file in backtracking that declares one
+	var dfs func(start int) int
+	dfs = func(start int) int {
+		// skip settled accounts
+		for start < len(debts) && debts[start] == 0 {
+			start++
+		}
 
-func dfs(debts []int, start int) int {
-	// skip settled accounts
-	for start < len(debts) && debts[start] == 0 {
-		start++
-	}
+		if start == len(debts) {
+			return 0
+		}
 
-	if start == len(debts) {
-		return 0
-	}
+		res := math.MaxInt32
 
-	res := math.MaxInt32
+		for i := start + 1; i < len(debts); i++ {
+			// only settle opposite signs
+			if debts[start]*debts[i] < 0 {
 
-	for i := start + 1; i < len(debts); i++ {
-		// only settle opposite signs
-		if debts[start]*debts[i] < 0 {
+				// settle start with i
+				debts[i] += debts[start]
 
-			// settle start with i
-			debts[i] += debts[start]
+				res = min(res, 1+dfs(start+1))
 
-			res = min(res, 1+dfs(debts, start+1))
+				// backtrack
+				debts[i] -= debts[start]
 
-			// backtrack
-			debts[i] -= debts[start]
-
-			// pruning: avoid duplicate states
-			if debts[i]+debts[start] == 0 {
-				break
+				// pruning: avoid duplicate states
+				if debts[i]+debts[start] == 0 {
+					break
+				}
 			}
 		}
+
+		return res
 	}
 
-	return res
+	return dfs(0)
 }

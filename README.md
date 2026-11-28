@@ -28,7 +28,7 @@
 | Backtracking | 78. Subsets | [LeetCode](https://leetcode.com/problems/subsets/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L306) |  |  |
 | Backtracking | 79. Word Search | [LeetCode](https://leetcode.com/problems/word-search/) | [backtracking/word_search.go](go/dsa/backtracking/word_search.go#L4) | [backtracking/word_search.py](python/dsa/backtracking/word_search.py#L3) | [backtracking/word_search.rs](rust/dsa/backtracking/word_search.rs#L5) |
 | Backtracking | 90. Subsets II | [LeetCode](https://leetcode.com/problems/subsets-ii/) | [backtracking/backtracking.go](go/dsa/backtracking/backtracking.go#L352) |  |  |
-| Backtracking | 212. Word Search II | [LeetCode](https://leetcode.com/problems/word-search-ii/) | [backtracking/word_search.go](go/dsa/backtracking/word_search.go#L100) |  |  |
+| Backtracking | 212. Word Search II | [LeetCode](https://leetcode.com/problems/word-search-ii/) | [backtracking/word_search.go](go/dsa/backtracking/word_search.go#L99) |  |  |
 | Backtracking | 377. Combination Sum IV | [LeetCode](https://leetcode.com/problems/combination-sum-iv/) | [dp/combination_sum_iv_memoization.go](go/dsa/dp/combination_sum_iv_memoization.go#L26) |  |  |
 | Backtracking | 465. Optimal Account Balancing | [LeetCode](https://leetcode.com/problems/optimal-account-balancing/) | [backtracking/optimal_account_balancing.go](go/dsa/backtracking/optimal_account_balancing.go#L9) |  |  |
 | Backtracking | 1087. Brace Expansion | [LeetCode](https://leetcode.com/problems/brace-expansion/) | [backtracking/brace_expansion.go](go/dsa/backtracking/brace_expansion.go#L6) |  |  |

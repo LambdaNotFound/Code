@@ -56,7 +56,6 @@ func solveSudoku(board [][]byte) {
 
 /**
  * 51. N-Queens
- * 52. N-Queens II
  */
 func solveNQueens(n int) [][]string {
 	var result [][]string

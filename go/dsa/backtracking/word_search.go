@@ -23,12 +23,11 @@ func exist(board [][]byte, word string) bool {
 		if row < 0 || row >= m || col < 0 || col >= n {
 			return false
 		}
-		if visited[row][col] == true || board[row][col] != word[pos] {
+		if visited[row][col] || board[row][col] != word[pos] {
 			return false
 		}
 
 		visited[row][col] = true
-		found := false
 		for _, d := range dirs {
 			r, c := row+d[0], col+d[1]
 			if dfs(r, c, pos+1) {
@@ -38,7 +37,7 @@ func exist(board [][]byte, word string) bool {
 		}
 		visited[row][col] = false
 
-		return found
+		return false
 	}
 
 	for i := 0; i < len(board); i++ {
