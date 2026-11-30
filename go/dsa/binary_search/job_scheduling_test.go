@@ -50,6 +50,14 @@ func Test_jobScheduling(t *testing.T) {
 			expected:  60,
 		},
 		{
+			// in neither start-time nor end-time order
+			name:      "unsorted_jobs",
+			startTime: []int{5, 1, 3},
+			endTime:   []int{7, 3, 5},
+			profit:    []int{30, 10, 20},
+			expected:  60,
+		},
+		{
 			name:      "all_overlapping_take_best",
 			startTime: []int{1, 1, 1},
 			endTime:   []int{4, 4, 4},

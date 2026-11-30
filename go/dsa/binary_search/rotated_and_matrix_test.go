@@ -26,6 +26,9 @@ func Test_searchRotatedSortedArrayII(t *testing.T) {
 		{"sorted_left_target_in_left_half", []int{3, 4, 5, 1, 2}, 4, true},
 		{"sorted_left_target_in_right_half", []int{3, 4, 5, 1, 2}, 1, true},
 		{"sorted_left_target_not_found", []int{3, 4, 5, 1, 2}, 6, false},
+		{"sorted_left_target_is_first", []int{1, 2, 0}, 1, true},
+		// nums[mid] == nums[right], but the target is between them
+		{"shrinks_right_by_only_one", []int{0, 0, 1, 0}, 1, true},
 	}
 
 	for _, tc := range testCases {
@@ -72,6 +75,8 @@ func Test_findMinInRotatedSortedArrayII(t *testing.T) {
 		{"all_same", []int{1, 1, 1, 1}, 1},
 		{"duplicates_at_boundary", []int{1, 3, 3}, 1},
 		{"rotated_with_duplicates", []int{3, 1, 3, 3, 3}, 1},
+		// nums[mid] == nums[right], but the minimum is between them
+		{"shrinks_right_by_only_one", []int{1, 1, 0, 1}, 0},
 	}
 
 	for _, tc := range testCases {

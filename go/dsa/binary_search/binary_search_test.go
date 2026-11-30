@@ -22,6 +22,8 @@ func Test_bsearchRotatedSortedArray(t *testing.T) {
         {"single_element_hit", []int{5}, 5, 0},
         {"target_is_first", []int{4, 5, 6, 7, 0, 1, 2}, 4, 0},
         {"target_is_last", []int{4, 5, 6, 7, 0, 1, 2}, 2, 6},
+        {"two_values_target_first", []int{2, 0}, 2, 0},
+        {"four_values_target_first", []int{6, 0, 2, 4}, 6, 0},
     }
 
     for _, tc := range testCases {
@@ -58,23 +60,32 @@ func Test_searchRange(t *testing.T) {
     }
 }
 
-// isBadVersion is hardcoded to return true for every version, so firstBadVersion
-// always converges to 0 (the left boundary). The else branch (isBadVersion==false)
-// is structurally unreachable with this stub.
 func Test_firstBadVersion(t *testing.T) {
+    original := isBadVersion
+    defer func() { isBadVersion = original }()
+
     testCases := []struct {
         name     string
         n        int
-        expected int
+        firstBad int
     }{
-        {"n_1", 1, 0},
-        {"n_5", 5, 0},
-        {"n_100", 100, 0},
+        {"leetcode_example", 5, 4},
+        {"first_bad_is_the_first_mid", 5, 3},
+        {"only_version", 1, 1},
+        {"first_of_two", 2, 1},
+        {"second_of_two", 2, 2},
+        {"first_is_bad", 100, 1},
+        {"last_is_bad", 100, 100},
+        {"largest_n", 1<<31 - 1, 1702766719},
     }
 
     for _, tc := range testCases {
         t.Run(tc.name, func(t *testing.T) {
-            assert.Equal(t, tc.expected, firstBadVersion(tc.n))
+            isBadVersion = func(version int) bool {
+                assert.True(t, 1 <= version && version <= tc.n, "version %d does not exist", version)
+                return version >= tc.firstBad
+            }
+            assert.Equal(t, tc.firstBad, firstBadVersion(tc.n))
         })
     }
 }

@@ -1,7 +1,10 @@
 package binarysearch
 
 /**
+ * 229. Majority Element II (variant: the array is sorted)
+ *
  * Find all elements in a sorted array appearing more than n/3 times.
+ * This does not solve 229 itself, whose array is not sorted.
  *
  * Follow-up: solve in better than O(n) time.
  *

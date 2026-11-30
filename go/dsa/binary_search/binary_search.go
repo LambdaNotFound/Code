@@ -69,12 +69,12 @@ func searchRotatedSortedArray(nums []int, target int) int {
 			if nums[mid] < target && target <= nums[right] {
 				left = mid + 1
 			} else {
-				right = mid - 1 // nums[mid] == target
+				right = mid - 1 // nums[mid] != target, exclude mid
 			}
 		} else {
 			// if nums[right] < target && target < nums[mid] {
 			if nums[left] <= target && target < nums[mid] {
-				right = mid - 1 // nums[mid] == target
+				right = mid - 1 // nums[mid] != target, exclude mid
 			} else {
 				left = mid + 1
 			}
@@ -86,9 +86,9 @@ func searchRotatedSortedArray(nums []int, target int) int {
 /**
  * 81. Search in Rotated Sorted Array II
  *     (not necessarily with distinct values)
- * Why right-- works: when they’re equal, we know the min is still somewhere in [left, right],
- *     and removing nums[right] doesn’t remove the minimum because nums[mid] has the same value.
- *     So the invariant that the min is in [left, right] is preserved.
+ * Why right-- works: nums[mid] is not the target, so when nums[right] equals nums[mid],
+ *     nums[right] is not the target either, and removing it loses nothing.
+ *     It removes only one element, so the worst case (nearly all equal) is O(n).
  */
 func searchRotatedSortedArrayII(nums []int, target int) bool {
 	left, right := 0, len(nums)-1
@@ -102,13 +102,13 @@ func searchRotatedSortedArrayII(nums []int, target int) bool {
 			if nums[mid] < target && target <= nums[right] {
 				left = mid + 1
 			} else {
-				right = mid - 1 // nums[mid] == target
+				right = mid - 1 // nums[mid] != target, exclude mid
 			}
 		} else if nums[mid] == nums[right] {
 			right-- // safely shrink from the right
 		} else {
 			if nums[left] <= target && target < nums[mid] {
-				right = mid - 1 // nums[mid] == target, exlude mid
+				right = mid - 1 // nums[mid] != target, exclude mid
 			} else {
 				left = mid + 1
 			}
@@ -124,9 +124,9 @@ func findMinInRotatedSortedArray(nums []int) int {
 	left, right := 0, len(nums)-1
 	for left < right {
 		mid := left + (right-left)/2
-		if nums[mid] < nums[right] { // min is in [left, mid)
+		if nums[mid] < nums[right] { // min is in [left, mid]
 			right = mid
-		} else { // min is in (mid, right)
+		} else { // min is in (mid, right]
 			left = mid + 1
 		}
 	}
@@ -145,7 +145,7 @@ func findMinInRotatedSortedArrayII(nums []int) int {
 	left, right := 0, len(nums)-1
 	for left < right {
 		mid := left + (right-left)/2
-		if nums[mid] < nums[right] { // min is in [left, mid)
+		if nums[mid] < nums[right] { // min is in [left, mid]
 			right = mid
 		} else if nums[mid] == nums[right] {
 			right -= 1
@@ -167,7 +167,7 @@ func searchRange(nums []int, target int) []int {
 
 	for left < right {
 		mid := left + (right-left)/2
-		if target > nums[mid] { // lower_bound(), left is the first element <= target
+		if target > nums[mid] { // lower_bound(), left is the first element >= target
 			left = mid + 1
 		} else {
 			right = mid
@@ -216,12 +216,12 @@ func searchRangeSearch(nums []int, target int) []int {
 /**
  * 278. First Bad Version
  */
-func isBadVersion(version int) bool { return true }
+var isBadVersion = func(version int) bool { return true } // tests replace it
 func firstBadVersion(n int) int {
-	left, right := 0, n
+	left, right := 1, n // versions are numbered from 1
 	for left < right {
 		mid := left + (right-left)/2
-		if isBadVersion(mid) == true {
+		if isBadVersion(mid) {
 			right = mid
 		} else {
 			left = mid + 1

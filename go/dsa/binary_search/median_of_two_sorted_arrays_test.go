@@ -68,6 +68,13 @@ func Test_findMedianSortedArrays(t *testing.T) {
             expected: 8.5,
         },
         {
+            // the search must move left, then right again
+            name:     "search changes direction",
+            nums1:    []int{1, 5, 6, 7},
+            nums2:    []int{2, 3, 4, 8},
+            expected: 4.5,
+        },
+        {
             name:     "single element each",
             nums1:    []int{1},
             nums2:    []int{2},

@@ -25,7 +25,7 @@ import (
  *
  * if leftToPivotNums1 <= pivotNums2 && leftToPivotNums2 <= pivotNums1
  * even: median = (max of left half  + min of right half) / 2
- *              = Max(leftToPivotNums1, leftToPivotNums2) + Min(pivotNums1, pivotNums2) / 2
+ *              = (Max(leftToPivotNums1, leftToPivotNums2) + Min(pivotNums1, pivotNums2)) / 2
  *
  * odd:  median = max of left half (left has the extra element)
  *              = Max(leftToPivotNums1, leftToPivotNums2)
