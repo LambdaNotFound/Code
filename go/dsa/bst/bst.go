@@ -27,6 +27,28 @@ func isValidBST(root *TreeNode) bool {
 	return validate(root, math.MinInt, math.MaxInt)
 }
 
+// Iterative in-order traversal: a BST's values come out strictly increasing.
+// prev is a node, not a value, so the first visit needs no sentinel.
+func isValidBSTInorder(root *TreeNode) bool {
+	stack, ptr := make([]*TreeNode, 0), root
+	var prev *TreeNode
+	for len(stack) != 0 || ptr != nil {
+		if ptr != nil {
+			stack = append(stack, ptr)
+			ptr = ptr.Left
+		} else {
+			ptr = stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			if prev != nil && ptr.Val <= prev.Val {
+				return false
+			}
+			prev = ptr
+			ptr = ptr.Right
+		}
+	}
+	return true
+}
+
 /**
  * 108. Convert Sorted Array to Binary Search Tree
  */

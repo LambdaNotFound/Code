@@ -3,6 +3,7 @@ package bst
 import (
 	. "gocode/dsa/types"
 	"gocode/dsa/utils"
+	"math"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -71,12 +72,51 @@ func TestIsValidBST(t *testing.T) {
             ),
             expected: true,
         },
+        {
+            name: "Invalid BST (right child equals root)",
+            //    1
+            //     \
+            //      1
+            root:     node(1, nil, &TreeNode{Val: 1}),
+            expected: false,
+        },
+        {
+            name: "Invalid BST (left child equals root)",
+            //      1
+            //     /
+            //    1
+            root:     node(1, &TreeNode{Val: 1}, nil),
+            expected: false,
+        },
+        {
+            name: "Invalid BST (deep violation in left subtree)",
+            //       10
+            //      /  \
+            //     5   15
+            //      \
+            //      12
+            root: node(10,
+                node(5, nil, &TreeNode{Val: 12}),
+                &TreeNode{Val: 15},
+            ),
+            expected: false,
+        },
+        {
+            name:     "Single node with the largest int32 is valid",
+            root:     &TreeNode{Val: math.MaxInt32},
+            expected: true,
+        },
+        {
+            name:     "Single node with the smallest int32 is valid",
+            root:     &TreeNode{Val: math.MinInt32},
+            expected: true,
+        },
     }
 
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
-            result := isValidBST(tt.root)
-            assert.Equal(t, tt.expected, result)
+            assert.Equal(t, tt.expected, isValidBST(tt.root), "isValidBST")
+            assert.Equal(t, tt.expected, isValidBSTInorder(tt.root), "isValidBSTInorder")
         })
     }
 }
