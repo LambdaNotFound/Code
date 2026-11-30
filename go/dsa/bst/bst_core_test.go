@@ -492,6 +492,18 @@ func Test_NewBSTFromLevelOrder(t *testing.T) {
 		assert.Equal(t, 7, b.Root().Right.Val)
 	})
 
+	t.Run("absent right child via LevelOrderNull", func(t *testing.T) {
+		// [5, 3, N, 1] →  5
+		//                /
+		//               3
+		//              /
+		//             1
+		b := NewBSTFromLevelOrder([]int{5, 3, N, 1})
+		assert.True(t, b.IsValid())
+		assert.Equal(t, []int{1, 3, 5}, b.Inorder())
+		assert.Nil(t, b.Root().Right)
+	})
+
 	t.Run("leetcode-style 7-node BST", func(t *testing.T) {
 		// [4, 2, 6, 1, 3, 5, 7]
 		b := NewBSTFromLevelOrder([]int{4, 2, 6, 1, 3, 5, 7})
@@ -514,6 +526,14 @@ func Test_BST_IsValid(t *testing.T) {
 	t.Run("tree built by Insert is always valid", func(t *testing.T) {
 		b := NewBST()
 		for _, v := range []int{5, 3, 7, 1, 4, 6, 8} {
+			b.Insert(v)
+		}
+		assert.True(t, b.IsValid())
+	})
+
+	t.Run("smallest and largest int are valid values", func(t *testing.T) {
+		b := NewBST()
+		for _, v := range []int{0, math.MinInt, math.MaxInt} {
 			b.Insert(v)
 		}
 		assert.True(t, b.IsValid())
@@ -543,75 +563,81 @@ func Test_BST_SprintTree(t *testing.T) {
 		assert.Equal(t, "1\n", b.SprintTree())
 	})
 
-	t.Run("three-node tree — root with two children", func(t *testing.T) {
-		// root=2, left=1, right=3
-		//  2
-		// / \
-		//1   3
-		b := NewBSTFromLevelOrder([]int{2, 1, 3})
-		out := b.SprintTree()
+	// Exact output: each want string starts with a newline so its rows line up.
+	tests := []struct {
+		name string
+		vals []int // inserted in this order
+		want string
+	}{
+		{"three nodes", []int{2, 1, 3}, `
+ 2
+/ \
+1 3
+`},
+		{"seven nodes", []int{4, 2, 6, 1, 3, 5, 7}, `
+   4
+  / \
+ 2   6
+/ \ / \
+1 3 5 7
+`},
+		{"right-skewed chain", []int{1, 2, 3}, `
+   1
+    \
+     2
+      \
+      3
+`},
+		{"left-skewed chain", []int{3, 2, 1}, `
+   3
+  /
+ 2
+/
+1
+`},
+		{"two digits", []int{20, 10, 30}, `
+  20
+ /  \
+10  30
+`},
+		{"two digits, seven nodes", []int{40, 20, 60, 10, 30, 50, 70}, `
+      40
+     /  \
+  20      60
+ /  \    /  \
+10  30  50  70
+`},
+		{"three digits", []int{200, 100, 300}, `
+   200
+  /   \
+100   300
+`},
+		{"negative and mixed widths", []int{5, -10, 100}, `
+    5
+  /   \
+-10   100
+`},
+	}
 
-		// Structure checks: all three values appear, slashes present.
-		assert.Contains(t, out, "2")
-		assert.Contains(t, out, "1")
-		assert.Contains(t, out, "3")
-		assert.Contains(t, out, "/")
-		assert.Contains(t, out, `\`)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewBST()
+			for _, v := range tt.vals {
+				b.Insert(v)
+			}
+			assert.Equal(t, tt.want, "\n"+b.SprintTree())
+		})
+	}
 
-		lines := strings.Split(strings.TrimRight(out, "\n"), "\n")
-		assert.Equal(t, 3, len(lines)) // node, slash, node rows
-	})
-
-	t.Run("seven-node complete BST", func(t *testing.T) {
-		//       4
-		//      / \
-		//     2   6
-		//    / \ / \
-		//   1  3 5  7
-		b := NewBSTFromLevelOrder([]int{4, 2, 6, 1, 3, 5, 7})
-		out := b.SprintTree()
-
-		lines := strings.Split(strings.TrimRight(out, "\n"), "\n")
-		assert.Equal(t, 5, len(lines)) // 3 node rows + 2 slash rows
-
-		// Root must be on the first line, centered.
-		assert.Contains(t, lines[0], "4")
-		// Slash row
-		assert.Contains(t, lines[1], "/")
-		assert.Contains(t, lines[1], `\`)
-		// All leaf values present in the last row.
-		for _, v := range []string{"1", "3", "5", "7"} {
-			assert.Contains(t, lines[4], v)
-		}
-	})
-
-	t.Run("right-skewed chain", func(t *testing.T) {
-		// 1 → 2 → 3 (right spine)
+	t.Run("height limit", func(t *testing.T) {
 		b := NewBST()
-		for _, v := range []int{1, 2, 3} {
+		for v := 1; v <= maxPrintHeight; v++ {
 			b.Insert(v)
 		}
-		out := b.SprintTree()
-		// Values appear in descending depth, each shifted right.
-		assert.Contains(t, out, "1")
-		assert.Contains(t, out, "2")
-		assert.Contains(t, out, "3")
-		// Backslashes connect the spine.
-		assert.Equal(t, 2, strings.Count(out, `\`))
-	})
+		assert.Equal(t, 2*maxPrintHeight-1, strings.Count(b.SprintTree(), "\n"))
 
-	t.Run("left-skewed chain", func(t *testing.T) {
-		// 3 → 2 → 1 (left spine)
-		b := NewBST()
-		for _, v := range []int{3, 2, 1} {
-			b.Insert(v)
-		}
-		out := b.SprintTree()
-		assert.Contains(t, out, "1")
-		assert.Contains(t, out, "2")
-		assert.Contains(t, out, "3")
-		// Forward slashes connect the spine.
-		assert.Equal(t, 2, strings.Count(out, "/"))
+		b.Insert(maxPrintHeight + 1)
+		assert.Equal(t, "<tree too tall to print: height 11, limit 10>", b.SprintTree())
 	})
 
 	t.Run("PrintTree_delegates_to_sprintBST", func(t *testing.T) {

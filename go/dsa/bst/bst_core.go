@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -29,10 +30,10 @@ import (
  * keeps the invariants intact across Insert and Delete.
  *
  * Complexity (h = height; O(log n) avg, O(n) worst on skewed trees):
- *   Insert, Delete, Search          O(h) time, O(h) stack
- *   Min, Max                        O(h) time, O(1) space
- *   Floor, Ceiling, Predecessor,
- *     Successor                     O(h) time, O(1) space
+ *   Insert, Delete                  O(h) time, O(h) stack
+ *   Search, Min, Max                O(h) time, O(1) space
+ *   Floor, Ceiling                  O(h) time, O(h) stack
+ *   Predecessor, Successor          O(h) time, O(1) space
  *   Inorder, Preorder, Postorder    O(n) time, O(h) space
  *   LevelOrder                      O(n) time, O(n) space
  *   Height, Size                    O(n) time, O(h) space
@@ -149,8 +150,9 @@ func bstInsert(root *TreeNode, val int) *TreeNode {
 //                             (minimum of right subtree), then delete that
 //                             successor from the right subtree.
 //
-// Only the Val field of the node is replaced in case 3 — existing *TreeNode
-// pointers into the tree remain valid at their original addresses.
+// Do not keep *TreeNode pointers across a Delete. In case 3 the deleted value's
+// node stays but takes the successor's value, and the successor's own node is
+// removed from the tree.
 func (b *BST) Delete(val int) { b.root = bstDelete(b.root, val) }
 
 // bstDelete returns the new root after deleting val.
@@ -335,8 +337,8 @@ func bstSuccessor(root *TreeNode, target int) *TreeNode {
 //
 // The iterative forms are preferred in interviews: they cannot stack-overflow
 // on skewed trees and make the order of operations explicit.
-// The package already contains iterative inorder, preorder, and postorder in
-// tree_traversal.go — the BST methods below delegate to those.
+// The BST methods below delegate to the iterative inorder, preorder, and
+// postorder at the end of this file.
 // ---------------------------------------------------------------------------
 
 // Inorder returns node values in ascending sorted order (left → root → right).
@@ -361,7 +363,7 @@ func bstLevelOrder(root *TreeNode) [][]int {
 	queue := []*TreeNode{root}
 	for len(queue) > 0 {
 		level := make([]int, len(queue))
-		next := queue[:0:0] // reuse backing array
+		next := queue[:0:0] // zero capacity: append allocates, so queue is not overwritten
 		for i, n := range queue {
 			level[i] = n.Val
 			if n.Left != nil {
@@ -381,7 +383,7 @@ func bstLevelOrder(root *TreeNode) [][]int {
 // Height & Size
 // ---------------------------------------------------------------------------
 
-// Height returns the number of edges on the longest root-to-leaf path.
+// Height returns the number of nodes on the longest root-to-leaf path.
 // An empty tree has height 0; a single-node tree has height 1.
 func (b *BST) Height() int { return bstHeight(b.root) }
 
@@ -407,8 +409,9 @@ func bstSize(root *TreeNode) int {
 // ---------------------------------------------------------------------------
 
 // IsValid reports whether the tree satisfies the BST property at every node.
-// Delegates to the existing isValidBST implementation.
-func (b *BST) IsValid() bool { return isValidBST(b.root) }
+// Delegates to isValidBSTInorder, which accepts every int; isValidBST's bounds
+// reject math.MinInt and math.MaxInt.
+func (b *BST) IsValid() bool { return isValidBSTInorder(b.root) }
 
 // IsEmpty reports whether the tree contains no nodes.
 func (b *BST) IsEmpty() bool { return b.root == nil }
@@ -428,19 +431,25 @@ func (b *BST) IsEmpty() bool { return b.root == nil }
 //
 // Algorithm:
 //   1. Compute tree height h.
-//   2. Allocate a byte grid of (2h-1) rows × (2^h - 1) columns.
-//   3. Recursively fill: for a node at depth d with column range [lo, hi],
-//      place its value at col = (lo+hi)/2.  Place '/' at (2d+1, col-1) and
-//      '\' at (2d+1, col+1).  Recurse left into [lo, col-1], right into
-//      [col+1, hi].
+//   2. Let w be the length of the longest value. Allocate a byte grid of
+//      (2h-1) rows × (2^h - 1) cells, each cell w bytes wide.
+//   3. Recursively fill: for a node at depth d with cell range [lo, hi],
+//      center its value in cell mid = (lo+hi)/2.  On row 2d+1, place '/' in
+//      the last byte of cell mid-1 and '\' in the first byte of cell mid+1.
+//      Recurse left into [lo, mid-1], right into [mid+1, hi].
 //   4. Print rows, trimming trailing spaces.
 //
-// Best results: height ≤ 6, values ≤ 2 digits. For taller trees, output
-// remains correct but grows exponentially wide (width = 2^h - 1 columns).
+// Each node has its own column of cells, so values never overlap. The width,
+// w × (2^h - 1), doubles with each level, so trees taller than maxPrintHeight
+// are not drawn.
 // ---------------------------------------------------------------------------
 
+// maxPrintHeight is the tallest tree SprintTree draws: 1023 cells wide.
+const maxPrintHeight = 10
+
 // SprintTree returns the top-down ASCII representation as a string.
-// An empty tree returns "<empty>".
+// An empty tree returns "<empty>", and one taller than maxPrintHeight returns
+// a message giving its height.
 func (b *BST) SprintTree() string {
 	return sprintBST(b.root)
 }
@@ -460,13 +469,21 @@ func sprintBST(root *TreeNode) string {
 		return strconv.Itoa(root.Val) + "\n"
 	}
 
-	width := (1 << h) - 1 // 2^h − 1 columns
-	numRows := 2*h - 1     // alternating node rows and slash rows
+	if h > maxPrintHeight {
+		return fmt.Sprintf("<tree too tall to print: height %d, limit %d>", h, maxPrintHeight)
+	}
+
+	cellWidth := 0 // length of the longest value, including any minus sign
+	for _, val := range inorderTraversal(root) {
+		cellWidth = max(cellWidth, len(strconv.Itoa(val)))
+	}
+	cells := (1 << h) - 1 // 2^h − 1 cells per row
+	numRows := 2*h - 1    // alternating node rows and slash rows
 
 	// byte grid initialised to spaces
 	grid := make([][]byte, numRows)
 	for i := range grid {
-		grid[i] = bytes.Repeat([]byte{' '}, width)
+		grid[i] = bytes.Repeat([]byte{' '}, cells*cellWidth)
 	}
 
 	var fill func(n *TreeNode, depth, lo, hi int)
@@ -475,32 +492,25 @@ func sprintBST(root *TreeNode) string {
 			return
 		}
 		nodeRow := depth * 2
-		col := (lo + hi) / 2
+		mid := (lo + hi) / 2
 
-		// Center the value string around col (left-biased for even-length strings).
+		// Center the value in its cell (left-biased when it can't be exact).
 		s := strconv.Itoa(n.Val)
-		start := col - (len(s)-1)/2
-		for i := 0; i < len(s); i++ {
-			if idx := start + i; idx >= 0 && idx < width {
-				grid[nodeRow][idx] = s[i]
-			}
-		}
+		copy(grid[nodeRow][mid*cellWidth+(cellWidth-len(s))/2:], s)
 
-		// Slash characters sit one column inside the parent on the slash row below.
-		slashRow := nodeRow + 1
-		if slashRow < numRows {
-			if n.Left != nil && col-1 >= 0 {
-				grid[slashRow][col-1] = '/'
-				fill(n.Left, depth+1, lo, col-1)
-			}
-			if n.Right != nil && col+1 < width {
-				grid[slashRow][col+1] = '\\'
-				fill(n.Right, depth+1, col+1, hi)
-			}
+		// Slashes go on the row below, right next to the node's cell. A node
+		// with a child is never on the last row, so that row exists.
+		if n.Left != nil {
+			grid[nodeRow+1][mid*cellWidth-1] = '/'
+			fill(n.Left, depth+1, lo, mid-1)
+		}
+		if n.Right != nil {
+			grid[nodeRow+1][(mid+1)*cellWidth] = '\\'
+			fill(n.Right, depth+1, mid+1, hi)
 		}
 	}
 
-	fill(root, 0, 0, width-1)
+	fill(root, 0, 0, cells-1)
 
 	var sb strings.Builder
 	for _, row := range grid {
@@ -514,7 +524,9 @@ func sprintBST(root *TreeNode) string {
 // The three traversals below are copied from binary_tree/tree_traversal.go
 // (94, 144, 145), which keeps the originals. BST.Inorder, Preorder and
 // Postorder call them, as they did when both files lived in the old tree/
-// package; BST_test.go also checks trees with inorderTraversal.
+// package; bst_test.go also checks trees with inorderTraversal. Unlike its
+// original, postorderTraversal here appends and reverses once, which is O(n);
+// prepending each value is O(n²).
 
 func inorderTraversal(root *TreeNode) []int {
 	res, stack := []int{}, []*TreeNode{}
@@ -562,10 +574,11 @@ func postorderTraversal(root *TreeNode) []int {
 			stack = stack[:len(stack)-1]
 			p = p.Left
 		} else {
-			res = append([]int{p.Val}, res...) // prepend to slice: [left, right, root
-			stack = append(stack, p)           // push to stack: [root, right, left
+			res = append(res, p.Val) // root, right, left: postorder reversed
+			stack = append(stack, p)
 			p = p.Right
 		}
 	}
+	slices.Reverse(res)
 	return res
 }

@@ -205,6 +205,10 @@ func Test_lowestCommonAncestorBST(t *testing.T) {
 		{"lca_0_5_is_2", 0, 5, 2},
 		// p.Val > q.Val triggers swap branch in lowestCommonAncestorIterative
 		{"lca_8_2_is_6_reversed", 8, 2, 6},
+		// one node is the other's ancestor, on each side and in each order
+		{"lca_2_0_is_2_p_ancestor", 2, 0, 2},
+		{"lca_0_2_is_2_q_ancestor", 0, 2, 2},
+		{"lca_4_2_is_2_q_ancestor", 4, 2, 2},
 	}
 
 	for _, tt := range tests {
