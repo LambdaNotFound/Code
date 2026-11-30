@@ -116,3 +116,38 @@ def time_to_infect(computer_connections, infected_time, start_computer):
     if visited != all_nodes:
         return -1
     return (levels - 1) * infected_time
+
+
+class Solution:
+    """
+    994. Rotting Oranges
+
+    0 representing an empty cell,
+    1 representing a fresh orange, or
+    2 representing a rotten orange.
+
+    Multi-source BFS: every rotten orange starts in the queue, and each level
+    is one minute.
+
+    Time: O(m * n) Space: O(m * n)
+    translated from go/dsa/bfs/bfs.go
+    """
+
+    def orangesRotting(self, grid: list[list[int]]) -> int:
+        FRESH, ROTTEN = 1, 2
+        m, n = len(grid), len(grid[0])
+        queue = deque((r, c) for r in range(m) for c in range(n) if grid[r][c] == ROTTEN)
+        minutes = 0
+
+        while queue:
+            for _ in range(len(queue)):
+                row, col = queue.popleft()
+                for dr, dc in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+                    r, c = row + dr, col + dc
+                    if 0 <= r < m and 0 <= c < n and grid[r][c] == FRESH:
+                        grid[r][c] = ROTTEN  # also marks it visited
+                        queue.append((r, c))
+            if queue:  # the last level rots nothing, so it takes no time
+                minutes += 1
+
+        return -1 if any(FRESH in row for row in grid) else minutes

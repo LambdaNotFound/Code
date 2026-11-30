@@ -1,10 +1,11 @@
 """
-Unit tests for bfs.py — generic BFS, level-order BFS, and grid BFS
+Unit tests for bfs.py — generic BFS, level-order BFS, grid BFS, and
+LeetCode 994: Rotting Oranges
 """
 
 import pytest
 
-from dsa.bfs.bfs import bfs, bfs_levels, bfs_grid
+from dsa.bfs.bfs import Solution, bfs, bfs_levels, bfs_grid
 
 # ── bfs ───────────────────────────────────────────────────────────────────────
 
@@ -89,3 +90,21 @@ def test_bfs_levels(start, target, graph, want):
 ])
 def test_bfs_grid(grid, start, want):
     assert bfs_grid(grid, start) == want
+
+
+# ── 994. Rotting Oranges ──────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("grid, want", [
+    # same cases as Test_orangesRotting in go/dsa/bfs/bfs_test.go
+    ([[2, 1, 1], [1, 1, 0], [0, 1, 1]], 4),
+    ([[2, 1, 1], [0, 1, 1], [1, 0, 1]], -1),
+    ([[2, 1]],                          1),
+    ([[1, 0, 2]],                       -1),
+    ([[1]],                             -1),
+    ([[0, 2]],                          0),  # no fresh oranges
+    ([[2, 1, 1, 1, 2]],                 2),  # two sources
+
+    ([[0]],                             0),  # no oranges at all
+])
+def test_orangesRotting(grid, want):
+    assert Solution().orangesRotting(grid) == want
