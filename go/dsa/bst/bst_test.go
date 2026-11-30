@@ -246,37 +246,23 @@ func Test_inorderSuccessor(t *testing.T) {
 	nodeMap := make(map[int]*TreeNode)
 	collectNodes(root, nodeMap)
 
-	// Note: inorderSuccessor uses p.Val <= root.Val (not strict <), so when p.Val
-	// equals root.Val the function stores root and moves left — ultimately returning
-	// the node with p.Val itself (the smallest node >= p.Val, i.e. p itself).
-	// The true "next" node in inorder is found by querying p.Val+1.
 	tests := []struct {
 		name     string
-		queryVal int // query for successor of the node at this BST position
-		expected int // smallest node with Val >= queryVal
+		p        int
+		expected *TreeNode
 	}{
-		{"ceiling_of_1_is_2", 1, 2},   // 1 not in tree; first node >= 1 is 2
-		{"ceiling_of_3_is_3", 3, 3},   // 3 is in tree; returns 3
-		{"ceiling_of_4_is_4", 4, 4},   // returns 4 (itself)
-		{"ceiling_of_5_is_5", 5, 5},   // returns 5
-		{"ceiling_of_6_is_6", 6, 6},   // root; returns itself
-		{"ceiling_of_7_is_7", 7, 7},   // returns 7
-		{"ceiling_of_10_is_nil", 10, 0}, // nothing >= 10 except root path
+		{"leftmost_node", 0, nodeMap[2]},
+		{"successor_deep_in_right_subtree", 2, nodeMap[3]},
+		{"successor_is_distant_ancestor", 5, nodeMap[6]},
+		{"root", 6, nodeMap[7]},
+		{"successor_is_right_child", 8, nodeMap[9]},
+		{"largest_node_has_none", 9, nil},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Build a synthetic node with the query value to use as p
-			p := &TreeNode{Val: tt.queryVal}
-			result := inorderSuccessor(root, p)
-			if tt.expected == 0 {
-				// For values larger than all nodes the sentinel stays as root
-				// (or some node) — just assert the function doesn't panic
-				_ = result
-				return
-			}
-			assert.NotNil(t, result)
-			assert.Equal(t, tt.expected, result.Val)
+			// Same, not Equal: the result must be the node in the tree.
+			assert.Same(t, tt.expected, inorderSuccessor(root, nodeMap[tt.p]))
 		})
 	}
 }

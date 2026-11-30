@@ -11,9 +11,9 @@ import . "gocode/dsa/types"
  *              greater
  */
 func inorderSuccessor(root, p *TreeNode) *TreeNode {
-	res := root
+	var res *TreeNode
 	for root != nil {
-		if p.Val <= root.Val {
+		if p.Val < root.Val {
 			res = root
 			root = root.Left
 		} else {
