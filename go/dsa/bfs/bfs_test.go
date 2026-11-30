@@ -38,6 +38,16 @@ func Test_orangesRotting(t *testing.T) {
 			grid:     [][]int{{1}},
 			expected: -1,
 		},
+		{
+			name:     "no_fresh_oranges",
+			grid:     [][]int{{0, 2}},
+			expected: 0,
+		},
+		{
+			name:     "two_rotten_sources",
+			grid:     [][]int{{2, 1, 1, 1, 2}},
+			expected: 2,
+		},
 	}
 
 	for _, tc := range testCases {

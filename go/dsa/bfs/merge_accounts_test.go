@@ -7,12 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// normalizeAccounts sorts each account's emails (keeping the name first) and
-// sorts the account list for deterministic comparison.
+// normalizeAccounts sorts the account list, which may come in any order. It
+// leaves each account's emails alone, because they must already be sorted.
 func normalizeAccounts(accounts [][]string) [][]string {
-	for i := range accounts {
-		sort.Strings(accounts[i][1:])
-	}
 	sort.Slice(accounts, func(i, j int) bool {
 		if accounts[i][0] != accounts[j][0] {
 			return accounts[i][0] < accounts[j][0]
@@ -93,6 +90,17 @@ func Test_accountsMerge(t *testing.T) {
 			},
 		},
 		{
+			name: "three_accounts_share_one_email",
+			accounts: [][]string{
+				{"Ann", "shared@mail.com", "c@mail.com"},
+				{"Ann", "shared@mail.com", "a@mail.com"},
+				{"Ann", "b@mail.com", "shared@mail.com"},
+			},
+			expected: [][]string{
+				{"Ann", "a@mail.com", "b@mail.com", "c@mail.com", "shared@mail.com"},
+			},
+		},
+		{
 			name: "same_name_different_emails_no_merge",
 			accounts: [][]string{
 				{"Sam", "s1@mail.com"},
@@ -107,74 +115,9 @@ func Test_accountsMerge(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := normalizeAccounts(accountsMerge(tc.accounts))
 			want := normalizeAccounts(tc.expected)
-			assert.Equal(t, want, got)
-		})
-	}
-}
-
-func Test_accountsMergeUF(t *testing.T) {
-	testCases := []struct {
-		name     string
-		accounts [][]string
-		expected [][]string
-	}{
-		{
-			name: "leetcode_example1",
-			accounts: [][]string{
-				{"John", "johnsmith@mail.com", "john00@mail.com"},
-				{"John", "johnnybravo@mail.com"},
-				{"John", "johnsmith@mail.com", "john_newyork@mail.com"},
-				{"Mary", "mary@mail.com"},
-			},
-			expected: [][]string{
-				{"John", "john00@mail.com", "john_newyork@mail.com", "johnsmith@mail.com"},
-				{"John", "johnnybravo@mail.com"},
-				{"Mary", "mary@mail.com"},
-			},
-		},
-		{
-			name: "two_accounts_fully_merge",
-			accounts: [][]string{
-				{"Alex", "a@mail.com", "b@mail.com"},
-				{"Alex", "b@mail.com", "c@mail.com"},
-			},
-			expected: [][]string{
-				{"Alex", "a@mail.com", "b@mail.com", "c@mail.com"},
-			},
-		},
-		{
-			name: "multiple_disjoint_accounts",
-			accounts: [][]string{
-				{"A", "a1@mail.com"},
-				{"B", "b1@mail.com"},
-				{"C", "c1@mail.com"},
-			},
-			expected: [][]string{
-				{"A", "a1@mail.com"},
-				{"B", "b1@mail.com"},
-				{"C", "c1@mail.com"},
-			},
-		},
-		{
-			name: "chain_merge",
-			accounts: [][]string{
-				{"Tom", "t1@mail.com", "t2@mail.com"},
-				{"Tom", "t2@mail.com", "t3@mail.com"},
-				{"Tom", "t3@mail.com", "t4@mail.com"},
-			},
-			expected: [][]string{
-				{"Tom", "t1@mail.com", "t2@mail.com", "t3@mail.com", "t4@mail.com"},
-			},
-		},
-	}
-
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			got := normalizeAccounts(accountsMergeUF(tc.accounts))
-			want := normalizeAccounts(tc.expected)
-			assert.Equal(t, want, got)
+			assert.Equal(t, want, normalizeAccounts(accountsMerge(tc.accounts)), "accountsMerge")
+			assert.Equal(t, want, normalizeAccounts(accountsMergeUF(tc.accounts)), "accountsMergeUF")
 		})
 	}
 }

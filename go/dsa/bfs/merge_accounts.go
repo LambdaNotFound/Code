@@ -111,9 +111,8 @@ func (uf *UnionFind) Union(x, y int) {
 	}
 }
 
-/**
- * Union-Find
- */
+// Union-Find version: union the accounts that share an email, then group the
+// emails by root account.
 func accountsMergeUF(accounts [][]string) [][]string {
 	n := len(accounts)
 	parent := make([]int, n)

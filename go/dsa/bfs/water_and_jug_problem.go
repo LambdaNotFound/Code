@@ -26,8 +26,8 @@ func canMeasureWater(jug1Cap int, jug2Cap int, target int) bool {
 		candidates := []state{
 			{jug1Cap, y},                 // fill jug1
 			{x, jug2Cap},                 // fill jug2
-			{0, y},                       // empty jug1  ← was missing
-			{x, 0},                       // empty jug2  ← was missing
+			{0, y},                       // empty jug1
+			{x, 0},                       // empty jug2
 			{x - pour1to2, y + pour1to2}, // pour jug1 → jug2
 			{x + pour2to1, y - pour2to1}, // pour jug2 → jug1
 		}

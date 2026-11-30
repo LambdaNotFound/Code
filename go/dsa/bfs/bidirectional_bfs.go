@@ -57,11 +57,11 @@ func ladderLengthBidirectionalBFS(beginWord string, endWord string, wordList []s
 }
 
 /**
- * 126. Word Ladder II
+ * 126. Word Ladder II (not solved yet)
  */
 
 /**
- * Minimum Knight Moves
+ * 1197. Minimum Knight Moves
  *
  * 1. TWO FRONTIERS    — current layer being expanded on each side
  * 2. TWO VISITED MAPS — all nodes seen so far + their distance

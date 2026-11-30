@@ -24,7 +24,7 @@ func pacificAtlanticDFS(heights [][]int) [][]int {
 	// We pass reachable matrix by reference so all DFS calls share the same visited state (multi-source)
 	var dfs func(row, col int, reachable [][]bool)
 	dfs = func(row, col int, reachable [][]bool) {
-		reachable[row][col] = true // Base case: already visited this cell in this ocean's traversal
+		reachable[row][col] = true // mark on entry; visited neighbors are skipped below
 
 		for _, dir := range directions {
 			nextRow, nextCol := row+dir[0], col+dir[1]

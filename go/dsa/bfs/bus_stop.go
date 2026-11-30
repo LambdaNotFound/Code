@@ -4,6 +4,10 @@ package bfs
  * 815. Bus Routes
  */
 func numBusesToDestination(routes [][]int, source int, target int) int {
+	if source == target {
+		return 0
+	}
+
 	stopToBus := make(map[int][]int)
 	for i, route := range routes {
 		for _, stop := range route {
@@ -12,17 +16,23 @@ func numBusesToDestination(routes [][]int, source int, target int) int {
 	}
 
 	queue := []int{source}
-	visited := map[int]int{source: 1} // visited + tracking num of stops
+	visited := map[int]int{source: 0} // stop → number of buses taken to reach it
+	usedBus := make([]bool, len(routes))
 	for len(queue) > 0 {
 		f := queue[0]
 		queue = queue[1:]
 
 		for _, bus := range stopToBus[f] {
+			if usedBus[bus] {
+				continue // all of its stops are already visited
+			}
+			usedBus[bus] = true
+
 			for _, stop := range routes[bus] {
 				if _, found := visited[stop]; found {
 					continue
 				}
-				visited[stop] = visited[bus] + 1
+				visited[stop] = visited[f] + 1
 				if stop == target {
 					return visited[stop]
 				}
@@ -35,6 +45,7 @@ func numBusesToDestination(routes [][]int, source int, target int) int {
 	return -1
 }
 
+// BFS over buses instead of stops: each level is one more bus.
 func numBusesToDestinationClaude(routes [][]int, source int, target int) int {
 	if source == target {
 		return 0
@@ -77,6 +88,7 @@ func numBusesToDestinationClaude(routes [][]int, source int, target int) int {
 						queue = append(queue, nextBus)
 					}
 				}
+				delete(stopToBus, stop) // every bus here is boarded; don't rescan
 			}
 		}
 		buses++

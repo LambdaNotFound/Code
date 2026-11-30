@@ -123,8 +123,8 @@
 | Graph (BFS) | 994. Rotting Oranges | [LeetCode](https://leetcode.com/problems/rotting-oranges/) | [bfs/bfs.go](go/dsa/bfs/bfs.go#L4) |  |  |
 | Graph (BFS) | 1293. Shortest Path in a Grid with Obstacles Elimination | [LeetCode](https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/) | [bfs/shortest_path_with_obstacles_elimination.go](go/dsa/bfs/shortest_path_with_obstacles_elimination.go#L4) |  |  |
 | Graph (Bellman-Ford) | 787. Cheapest Flights Within K Stops | [LeetCode](https://leetcode.com/problems/cheapest-flights-within-k-stops/) | [shortest_path/bellman_ford.go](go/dsa/shortest_path/bellman_ford.go#L67) |  |  |
-| Graph (Bidirectional BFS) | 126. Word Ladder II | [LeetCode](https://leetcode.com/problems/word-ladder-ii/) | [bfs/bidirectional_bfs.go](go/dsa/bfs/bidirectional_bfs.go#L60) |  |  |
 | Graph (Bidirectional BFS) | 127. Word Ladder | [LeetCode](https://leetcode.com/problems/word-ladder/) | [bfs/bidirectional_bfs.go](go/dsa/bfs/bidirectional_bfs.go#L4) |  |  |
+| Graph (Bidirectional BFS) | 1197. Minimum Knight Moves | [LeetCode](https://leetcode.com/problems/minimum-knight-moves/) | [bfs/bidirectional_bfs.go](go/dsa/bfs/bidirectional_bfs.go#L64) |  |  |
 | Graph (DFS) | 104. Maximum Depth of Binary Tree | [LeetCode](https://leetcode.com/problems/maximum-depth-of-binary-tree/) | [binary_tree/tree_dfs.go](go/dsa/binary_tree/tree_dfs.go#L26) |  |  |
 | Graph (DFS) | 543. Diameter of Binary Tree | [LeetCode](https://leetcode.com/problems/diameter-of-binary-tree/) | [binary_tree/tree_dfs.go](go/dsa/binary_tree/tree_dfs.go#L8) |  |  |
 | Graph (DFS) | 733. Flood Fill | [LeetCode](https://leetcode.com/problems/flood-fill/) | [dfs/dfs.go](go/dsa/dfs/dfs.go#L4) |  |  |

@@ -253,7 +253,22 @@ func Test_shortestPath(t *testing.T) {
 			expected: 16,
 		},
 		{
-			// Same maze with k=1: one elimination restores the optimal 8-step path.
+			// The same kind of maze with vertical walls, so it must move up:
+			// down column 0, up column 2, down column 4.
+			name: "vertical_zigzag_maze_k0",
+			grid: [][]int{
+				{0, 1, 0, 0, 0},
+				{0, 1, 0, 1, 0},
+				{0, 1, 0, 1, 0},
+				{0, 1, 0, 1, 0},
+				{0, 0, 0, 1, 0},
+			},
+			k:        0,
+			expected: 16,
+		},
+		{
+			// The horizontal maze with k=1: one elimination restores the optimal
+			// 8-step path.
 			name: "zigzag_maze_k1_cuts_through",
 			grid: [][]int{
 				{0, 0, 0, 0, 0},

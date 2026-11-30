@@ -42,7 +42,25 @@ func Test_shortestPathAlt(t *testing.T) {
 		{
 			name: "obstacle_can_be_removed",
 			grid: [][]int{{0, 1, 0}, {0, 1, 0}, {0, 0, 0}},
-			k: 1, expected: 4,
+			k:    1, expected: 4,
+		},
+		{
+			name: "must_move_left",
+			grid: [][]int{{0, 0, 0, 0, 0}, {1, 1, 1, 1, 0}, {0, 0, 0, 0, 0}, {0, 1, 1, 1, 1}, {0, 0, 0, 0, 0}},
+			k:    0, expected: 16,
+		},
+		{
+			name: "must_move_up",
+			grid: [][]int{{0, 1, 0, 0, 0}, {0, 1, 0, 1, 0}, {0, 1, 0, 1, 0}, {0, 1, 0, 1, 0}, {0, 0, 0, 1, 0}},
+			k:    0, expected: 16,
+		},
+		{
+			// (1,1) is reached first over the obstacle at (0,1), with no
+			// eliminations left. Going through (1,0) takes as many steps and
+			// keeps one, which column 2 needs, so both states must be kept.
+			name: "same_cell_with_more_eliminations_left",
+			grid: [][]int{{0, 1, 1, 0}, {0, 0, 1, 0}},
+			k:    1, expected: 4,
 		},
 	}
 
@@ -53,8 +71,8 @@ func Test_shortestPathAlt(t *testing.T) {
 	}
 }
 
-// shortestPathTopDown uses memoised DFS without a per-path visited set, so it
-// infinite-loops on open grids where backtracking is possible.  Only run it on
+// shortestPathTopDown never returns on a grid where it can step back to a cell
+// it came from; the comment above the function says why.  Only run it on
 // grids where all neighbours of non-destination cells are either OOB or the
 // destination itself — so the recursion terminates without cycling.
 func Test_shortestPathTopDown(t *testing.T) {

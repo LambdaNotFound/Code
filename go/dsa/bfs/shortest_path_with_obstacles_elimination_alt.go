@@ -43,6 +43,13 @@ func shortestPathAlt(grid [][]int, k int) int {
 	return -1
 }
 
+// Does not work, kept as a lesson: memoized DFS needs subproblems that never
+// lead back to themselves, but here two open cells lead to each other with the
+// same elim. The memo is only written after the recursion returns, so it can't
+// break the cycle, and any open 2x2 grid overflows the stack. Skipping cells on
+// the current path would not fix it either: the result would depend on that
+// path, so it couldn't be memoized. Shortest paths in a graph with cycles need
+// BFS, as above.
 func shortestPathTopDown(grid [][]int, k int) int {
 	m, n := len(grid), len(grid[0])
 	dirs := [][2]int{{0, 1}, {1, 0}, {0, -1}, {-1, 0}}
