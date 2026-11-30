@@ -18,3 +18,28 @@ def build_tree(values: list) -> "TreeNode":
             queue.append(node.right)
         i += 1
     return root
+
+
+def tree_to_vals(root: "TreeNode | None") -> list:
+    """The inverse of build_tree: level order, None for no node, none trailing."""
+    vals: list = []
+    queue = [root]
+    for node in queue:
+        vals.append(node.val if node else None)
+        if node:
+            queue += (node.left, node.right)
+    while vals and vals[-1] is None:
+        vals.pop()
+    return vals
+
+
+def find_node(root: "TreeNode | None", val: int) -> "TreeNode | None":
+    """The node holding val, in any binary tree; None if there is none."""
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node:
+            if node.val == val:
+                return node
+            stack += (node.left, node.right)
+    return None

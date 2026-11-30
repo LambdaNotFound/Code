@@ -42,3 +42,5 @@ pub mod trie;
 pub mod two_pointers;
 pub mod types;
 pub mod union_find;
+#[cfg(test)]
+mod utils;

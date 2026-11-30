@@ -35,7 +35,7 @@ Two folders, matching the repo-wide layout (see the root `CLAUDE.md`): `dsa/` ho
 
 **`dsa/` mirrors `go/dsa/`.** It has `go/dsa/`'s 34 folders, one per leetcode.com tag (`array`, `backtracking`, … `union_find`), plus `types/` and `utils/`. `go/dsa/containers/` has no Python counterpart yet. A Python solution goes in the same folder and the same file as the Go solution to that problem, with the file's `.go` swapped for `.py`: Two Sum is `go/dsa/hash_table/hashmap.go` in Go and `dsa/hash_table/hashmap.py` here. When Go has no solution to the problem, the root `CLAUDE.md`'s "Which tag folder a solution goes in" rule picks the folder. Every folder is a package with an `__init__.py`, even while it holds no solution yet.
 - `dsa/types/` — LeetCode's node classes, `ListNode` (`list.py`) and `TreeNode` (`tree.py`), the counterpart of `go/dsa/types/`. Import them as `from dsa.types import ListNode`.
-- `dsa/utils/` — test helpers, the counterpart of `go/dsa/utils/`: `build_list` and `list_to_vals` (`list_utils.py`), and `build_tree` (`tree_utils.py`). Import them as `from dsa.utils import build_tree`.
+- `dsa/utils/` — test helpers, the counterpart of `go/dsa/utils/`: `build_list` and `list_to_vals` (`list_utils.py`), and `build_tree`, `tree_to_vals` and `find_node` (`tree_utils.py`). Import them as `from dsa.utils import build_tree`.
 - `interview/` — company mock-interview problems; see "Interview problems" below
 
 **Import conventions:**
@@ -59,7 +59,7 @@ Do not import `interview/` package-style (`from interview.foo import X`): nothin
 - Table-driven tests using `@pytest.mark.parametrize`
 - When a function has multiple valid outputs (e.g. set of top-k elements, any optimal decomposition), validate properties — length, sum, containment — rather than exact equality
 - When two implementations of the same function exist, parametrize over both method names via a `METHODS` list and `getattr(Solution(), method)`
-- `dsa/utils/` helpers (`build_list`, `list_to_vals`, `build_tree`) should be used in tests rather than duplicating linked-list/tree construction logic inline; add new helpers to `dsa/utils/` when they would apply across packages
+- `dsa/utils/` helpers (`build_list`, `list_to_vals`, `build_tree`, `tree_to_vals`, `find_node`) should be used in tests rather than duplicating linked-list/tree construction logic inline; add new helpers to `dsa/utils/` when they would apply across packages
 - Static methods (no `self`) are called as `Solution.method(args)`, not `Solution().method(args)`
 - Test file naming: one `<module>_test.py` beside each solution file, as Go has one `_test.go` per file (e.g. `dsa/heap/merge_k_lists_test.py` and `dsa/heap/top_k_frequent_test.py`)
 
