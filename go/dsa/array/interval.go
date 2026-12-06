@@ -148,7 +148,7 @@ func intervalIntersection(firstList [][]int, secondList [][]int) [][]int {
 }
 
 /**
- * Meeting Rooms
+ * 252. Meeting Rooms
  *
  * check if there's overlap
  */
@@ -167,7 +167,7 @@ func canAttendMeetings(intervals []Interval) bool {
 }
 
 /**
- * Meeting Rooms II
+ * 253. Meeting Rooms II
  *
  * find the minimum number of rooms required to schedule all meetings without any conflicts.
  *
@@ -315,7 +315,7 @@ func carPoolingDifferenceArray(trips [][]int, capacity int) bool {
 }
 
 /**
- * Employee Free Time
+ * 759. Employee Free Time
  *
  * Write a function to find the common free time for all employees from a list called schedule.
  * Each employee's schedule is represented by a list of non-overlapping intervals sorted by start times.

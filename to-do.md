@@ -15,7 +15,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 
 | Done | Folder | Go files | Rows | Python | Rust |
 |---|---|---|---|---|---|
-| [x] | `array` | 4 | 11 | 11 | 11 |
+| [x] | `array` | 4 | 14 | 14 | 14 |
 | [x] | `backtracking` | 6 | 16 | 16 | 16 |
 | [x] | `bfs` | 10 | 11 | 11 | 11 |
 | [x] | `binary_search` | 5 | 13 | 13 | 13 |
@@ -81,7 +81,8 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [ ] 362 Design Hit Counter
 - [ ] 408 Valid Word Abbreviation
 - [ ] 465 Optimal Account Balancing (has Rust)
-- [ ] 499 and 505, The Maze II and III (see the numbering issue below)
+- [ ] 499 The Maze III
+- [ ] 505 The Maze II
 - [ ] 588 Design In-Memory File System
 - [ ] 631 Design Excel Sum Formula
 - [ ] 716 Max Stack
@@ -97,8 +98,8 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 ## Known issues
 
 - [ ] `python/dsa/dp/lcs.py` is a 4-line stub with no method, but the README links it as 1143's Python solution.
-- [ ] 252 Meeting Rooms, 253 Meeting Rooms II and 759 Employee Free Time are solved in all three languages (`array/interval.*`), but have no README row, so the practice page shows no "My solution" link for them.
-- [ ] The Maze problems are numbered the wrong way round. LeetCode's 505 is The Maze II and 499 is The Maze III. The README rows and the headers in `go/dsa/shortest_path/dijkstra.go` swap them. This is from memory: LeetCode refused the check on 12-06-2026 with a 403.
+- [x] 252 Meeting Rooms, 253 Meeting Rooms II and 759 Employee Free Time had no README row, so the practice page showed no "My solution" link for them. Rows added 12-06-2026.
+- [x] The Maze problems were numbered the wrong way round: LeetCode's 505 is The Maze II and 499 is The Maze III (confirmed against doocs/leetcode). Fixed in the README and `go/dsa/shortest_path/dijkstra.go` 12-06-2026.
 - [ ] The README's tag sections predate the 11-26 folder reorganization. 48, 54 and 73 sit under Array but live in `matrix/`. 102, 103, 199, 863 and 958 sit under Graph (BFS) but live in `binary_tree/`. 105's slicing version sits under Design.
 - [ ] There is no local Python 3.10 or newer. `python/CLAUDE.md` says `source venv/bin/activate`, but the clone has no `venv/`, and the system `python3` is 3.9.0, which cannot import the `X | None` annotations.
 - [ ] `python/dsa/binary_search/binary_search.py` uses `typing.List`, while newer files use `list[int]`.

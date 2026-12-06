@@ -321,7 +321,7 @@ func maxProbability(n int, edges [][]int, succProb []float64, start_node int, en
 }
 
 /**
- * 499. The Maze II
+ * 505. The Maze II
  *
  * A ball rolls in a maze until it hits a wall. Find the minimum distance
  * from start to destination, or -1 if unreachable.
@@ -369,7 +369,7 @@ func shortestDistance(maze [][]int, start []int, destination []int) int {
 }
 
 /**
- * 505. The Maze III
+ * 499. The Maze III
  *
  * Same rolling mechanic as Maze II, but the ball falls into a hole when it
  * passes through or lands on it. Return the lexicographically smallest path
