@@ -45,7 +45,8 @@ func Test_isSameTree(t *testing.T) {
 }
 
 func Test_isSymmetric(t *testing.T) {
-	// Note: isSymmetric panics on nil root (calls root.Left on nil). Only test non-nil roots.
+	// LeetCode guarantees at least one node, and isSymmetric reads root.Left,
+	// so there is no nil case.
 	tests := []struct {
 		name     string
 		root     *TreeNode
@@ -178,6 +179,20 @@ func Test_isSubtree(t *testing.T) {
 			node(1, &TreeNode{Val: 2}, &TreeNode{Val: 3}),
 			true,
 		},
+		{
+			// the root matches subRoot's value but not its shape: keep looking
+			"match_below_a_false_start",
+			node(1, &TreeNode{Val: 1}, nil),
+			&TreeNode{Val: 1},
+			true,
+		},
+		{
+			// subRoot is a leaf, but the matching value has a child
+			"value_match_not_a_leaf",
+			node(1, node(2, &TreeNode{Val: 3}, nil), nil),
+			&TreeNode{Val: 2},
+			false,
+		},
 	}
 
 	for _, tt := range tests {
@@ -247,6 +262,34 @@ func Test_btreeGameWinningMove(t *testing.T) {
 			expected: true,
 		},
 	}
+
+	//          1
+	//        /   \
+	//       2     3
+	//      / \   / \
+	//     4   5 6   7
+	//    / \ / \
+	//   8  9 10 11
+	build11 := func() *TreeNode {
+		return node(1,
+			node(2, node(4, &TreeNode{Val: 8}, &TreeNode{Val: 9}), node(5, &TreeNode{Val: 10}, &TreeNode{Val: 11})),
+			node(3, &TreeNode{Val: 6}, &TreeNode{Val: 7}),
+		)
+	}
+	tests = append(tests, []struct {
+		name     string
+		root     *TreeNode
+		n        int
+		x        int
+		expected bool
+	}{
+		// LeetCode example 1: blue takes 2, cutting red off from 8 nodes
+		{"leetcode_1", build11(), 11, 3, true},
+		// x=2 leaves the parent side 4 nodes and 2's subtrees 3 each: 4 < 6
+		{"no_side_holds_a_majority", build11(), 11, 2, false},
+		// a leaf's parent side holds everything else
+		{"x_is_a_leaf", build11(), 11, 8, true},
+	}...)
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

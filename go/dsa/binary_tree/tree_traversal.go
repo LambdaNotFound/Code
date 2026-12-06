@@ -1,9 +1,17 @@
 package binarytree
 
-import . "gocode/dsa/types"
+import (
+	"slices"
+
+	. "gocode/dsa/types"
+)
 
 /**
  * 105. Construct Binary Tree from Preorder and Inorder Traversal
+ *
+ * Time: O(n²) worst case, for a skewed tree: each call scans inorder for its
+ * root. O(n log n) for a balanced tree.
+ * Space: O(n) recursion stack worst case
  */
 func buildTree(preorder []int, inorder []int) *TreeNode {
 	if len(preorder) == 0 {
@@ -32,6 +40,11 @@ func buildTree(preorder []int, inorder []int) *TreeNode {
 
 /**
  * 145. Binary Tree Postorder Traversal
+ *
+ * Visit root, right, left (a mirrored preorder), then reverse the result into
+ * left, right, root.
+ *
+ * Time: O(n) Space: O(h) stack
  */
 func postorderTraversal(root *TreeNode) []int {
 	res, stack := []int{}, []*TreeNode{}
@@ -42,11 +55,12 @@ func postorderTraversal(root *TreeNode) []int {
 			stack = stack[:len(stack)-1]
 			p = p.Left
 		} else {
-			res = append([]int{p.Val}, res...) // prepend to slice: [left, right, root
-			stack = append(stack, p)           // push to stack: [root, right, left
+			res = append(res, p.Val) // root, right, left
+			stack = append(stack, p)
 			p = p.Right
 		}
 	}
+	slices.Reverse(res) // left, right, root
 	return res
 }
 
@@ -60,12 +74,12 @@ func preorderTraversal(root *TreeNode) []int {
 		if p == nil {
 			p = stack[len(stack)-1]
 			stack = stack[:len(stack)-1]
-			p = p.Right // push right child if no left child
+			p = p.Right // left subtree done: go right
 		} else {
 			res = append(res, p.Val)
 
 			stack = append(stack, p)
-			p = p.Left // push left child to stack first
+			p = p.Left // visit root, then walk left
 		}
 	}
 	return res
@@ -84,10 +98,10 @@ func inorderTraversal(root *TreeNode) []int {
 
 			res = append(res, p.Val)
 
-			p = p.Right // push right child if no left child
+			p = p.Right // left subtree done: visit, then go right
 		} else {
 			stack = append(stack, p)
-			p = p.Left // push left child to stack first
+			p = p.Left // walk left first
 		}
 	}
 	return res
@@ -96,7 +110,7 @@ func inorderTraversal(root *TreeNode) []int {
 /**
  * 226. Invert Binary Tree
  *
- * 1. Recurisve approach: Time complexity: O(n), Space complexity: O(n)
+ * 1. Recursive approach: Time complexity: O(n), Space complexity: O(n)
  * 2. Iterative approach: Time complexity: O(n), Space complexity: O(n)
  */
 func invertTree(root *TreeNode) *TreeNode {
@@ -110,7 +124,7 @@ func invertTreeIterative(root *TreeNode) *TreeNode {
 	if root == nil {
 		return nil
 	}
-	arr := []*TreeNode{root} // BFS
+	arr := []*TreeNode{root} // a stack, so DFS order; any order works
 
 	for len(arr) != 0 {
 		top := arr[len(arr)-1]
@@ -129,6 +143,11 @@ func invertTreeIterative(root *TreeNode) *TreeNode {
 /**
  * 662. Maximum Width of Binary Tree
  *
+ * Heap indices: a node at idx has children 2*idx+1 and 2*idx+2. On a tree
+ * deeper than 63 levels idx overflows int, but Go's int arithmetic wraps, and
+ * right.idx-left.idx wraps back to the true width, which fits in 32 bits.
+ *
+ * Time: O(n) Space: O(w), the widest level
  */
 func widthOfBinaryTree(root *TreeNode) int {
 	if root == nil {

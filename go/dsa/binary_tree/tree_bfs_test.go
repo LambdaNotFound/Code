@@ -161,6 +161,18 @@ func Test_distanceK(t *testing.T) {
 			expected: []int{},
 		},
 		{
+			// the answer is on both sides of the target: one node below, one
+			// reached through the parent
+			name: "up_and_down",
+			buildFn: func() (*TreeNode, *TreeNode) {
+				target := node(2, &TreeNode{Val: 4}, nil)
+				root := node(1, target, &TreeNode{Val: 3})
+				return root, target
+			},
+			k:        1,
+			expected: []int{4, 1},
+		},
+		{
 			name: "target_is_leaf",
 			buildFn: func() (*TreeNode, *TreeNode) {
 				leaf := &TreeNode{Val: 4}
@@ -175,18 +187,8 @@ func Test_distanceK(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			root, target := tt.buildFn()
-			got := distanceKClaude(root, target, tt.k)
-			assert.ElementsMatch(t, tt.expected, got)
-
-			// distanceK has a known bug: it marks the current node visited instead of
-			// the neighbor being enqueued, and it never collects results at dist==0
-			// (increments dist before checking). Skip k=0 case for the original impl.
-			if tt.k == 0 {
-				return
-			}
-			root, target = tt.buildFn()
-			got = distanceK(root, target, tt.k)
-			assert.ElementsMatch(t, tt.expected, got, "distanceK case %s", tt.name)
+			assert.ElementsMatch(t, tt.expected, distanceK(root, target, tt.k), "distanceK")
+			assert.ElementsMatch(t, tt.expected, distanceKClaude(root, target, tt.k), "distanceKClaude")
 		})
 	}
 }
@@ -288,9 +290,11 @@ func Test_isCompleteTree(t *testing.T) {
 	}
 }
 
-// buildTreeLevelOrder builds a tree from level-order values (nil = no node).
+// buildTreeLevelOrder builds a tree from a heap-indexed array: the children of
+// vals[i] are vals[2i+1] and vals[2i+2], and nil means no node. Unlike
+// LeetCode's format, a missing node still takes up its children's slots, so
+// the left-skewed tree 1, 2, 3 is {1, 2, nil, 3}, and 4 below it is at index 7.
 // Moved from bfs/BFS_test.go and renamed: binary_tree's buildTree is the 105 solution.
-// Helper: Build a binary tree from level-order array (nil = missing node)
 func buildTreeLevelOrder(vals []any) *TreeNode {
 	if len(vals) == 0 || vals[0] == nil {
 		return nil

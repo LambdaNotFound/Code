@@ -77,34 +77,35 @@ func Test_pathSum_rootToLeaf(t *testing.T) {
 			[][]int{},
 		},
 		{
+			// LeetCode example 1: [5,4,8,11,null,13,4,7,2,null,null,5,1]
+			//          5
+			//         / \
+			//        4   8
+			//       /   / \
+			//      11  13  4
+			//     /  \    / \
+			//    7    2  5   1
 			"leetcode_example",
-			// Tree:   5
-			//        / \
-			//       4   8
-			//      /   / \
-			//     11  13   4
-			//    /  \       \
-			//   7    2       1
-			// Paths summing to 22: [5,4,11,2] and [5,8,4,1... wait no
-			// let me recalculate: 5+4+11+2=22, 5+8+4+1=18 no...
-			// Actually [5,4,11,2] = 22, [5,8,9] not valid
-			// LeetCode 113 example: targetSum=22 → [[5,4,11,2],[5,8,4,5]]? No...
-			// Let me use LeetCode example correctly:
-			//   5+4+11+2 = 22 ✓
-			//   5+8+4+1 = 18 ✗
-			// Actually second leaf with 4 is wrong. The tree has root=5, left=4 right=8
-			// left.left=11, right.left=13 right.right=4(leaf with right child 1)
-			// No, the official LeetCode example:
-			//  root=[5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum=22
-			//  Paths: [5,4,11,2] and [5,8,4,5] -- hmm that's the LeetCode 437 (path sum III)?
-			// For LeetCode 113: root=[5,4,8,11,null,13,4,7,2,null,null,null,1], targetSum=22
-			//   [5,4,11,2] = 22 ✓
 			node(5,
 				node(4, node(11, &TreeNode{Val: 7}, &TreeNode{Val: 2}), nil),
-				node(8, &TreeNode{Val: 13}, node(4, nil, &TreeNode{Val: 1})),
+				node(8, &TreeNode{Val: 13}, node(4, &TreeNode{Val: 5}, &TreeNode{Val: 1})),
 			),
 			22,
-			[][]int{{5, 4, 11, 2}},
+			[][]int{{5, 4, 11, 2}, {5, 8, 4, 5}},
+		},
+		{
+			// 5+8+4 = 17 at an inner node: a path must end at a leaf
+			"sum_reached_above_a_leaf",
+			node(5, nil, node(8, nil, node(4, nil, &TreeNode{Val: 1}))),
+			17,
+			[][]int{},
+		},
+		{
+			// negative values and a negative target
+			"negative_values",
+			node(-2, nil, &TreeNode{Val: -3}),
+			-5,
+			[][]int{{-2, -3}},
 		},
 		{
 			"two_paths",

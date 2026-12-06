@@ -4,7 +4,7 @@ import (
 	. "gocode/dsa/types"
 )
 
-/*
+/**
  * 100. Same Tree
  */
 func isSameTree(p *TreeNode, q *TreeNode) bool {
@@ -71,9 +71,10 @@ func isBalanced(root *TreeNode) bool {
 	return dfs(root) != -1
 }
 
-/*
+/**
  * 572. Subtree of Another Tree
  *
+ * Time: O(m·n) Space: O(h)
  */
 func isSubtree(root *TreeNode, subRoot *TreeNode) bool {
 	if root == nil {

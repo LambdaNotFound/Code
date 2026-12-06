@@ -16,7 +16,7 @@ func diameterOfBinaryTree(root *TreeNode) int {
 		}
 		left, right := dfs(node.Left), dfs(node.Right)
 		res = max(res, left+right)  // diameter = edges through node
-		return 1 + max(left, right) // height = edges to deepest leaf
+		return 1 + max(left, right) // nodes on the longest path down from node
 	}
 	dfs(root)
 	return res

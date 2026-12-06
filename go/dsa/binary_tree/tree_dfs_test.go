@@ -62,6 +62,18 @@ func Test_diameterOfBinaryTree(t *testing.T) {
 			},
 			expected: 3, // edges along the chain
 		},
+		{
+			name: "longest path below the root",
+			//       1
+			//      /
+			//     2
+			//    / \
+			//   3   4
+			//  /     \
+			// 5       6
+			root:     node(1, node(2, node(3, &TreeNode{Val: 5}, nil), node(4, nil, &TreeNode{Val: 6})), nil),
+			expected: 4, // 5 → 3 → 2 → 4 → 6
+		},
 	}
 
 	for _, tc := range tests {
