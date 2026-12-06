@@ -3,11 +3,12 @@ package design
 /**
  * 146. LRU Cache
  *
- * 1. hashmap + doubly linked list
- *     dummy node for head & tail
- *     real tail is pointed by dummy tail, updated during insert() & remove()
+ * hashmap + doubly linked list, most recently used first
+ *     dummy nodes at head and tail, so prepend() and remove() never check for nil
+ *     the least recently used node is always dummyTail.prev
  *
- * 2. container/list
+ * Time: O(1) average for Get and Put
+ * Space: O(capacity)
  */
 type DoublyLinkedNode struct {
 	key, val   int
@@ -69,6 +70,6 @@ func (l *LRUCache) prepend(node *DoublyLinkedNode) {
 	l.head.next = node // dummyHead -> node
 
 	node.prev = l.head
-	node.next = oldHead // node -> dummyTail
-	oldHead.prev = node // node <- dummyTail
+	node.next = oldHead // node -> old first node, or dummyTail when empty
+	oldHead.prev = node
 }

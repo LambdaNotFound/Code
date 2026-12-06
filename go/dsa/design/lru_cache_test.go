@@ -95,8 +95,8 @@ func Test_LRUCache(t *testing.T) {
 			ops: []lruOp{
 				{"put", 1, 1, 0},
 				{"put", 2, 2, 0},
-				{"get", 1, 0, 1},  // key 1 becomes MRU; key 2 is LRU
-				{"put", 3, 3, 0},  // evicts key 2, not key 1
+				{"get", 1, 0, 1}, // key 1 becomes MRU; key 2 is LRU
+				{"put", 3, 3, 0}, // evicts key 2, not key 1
 				{"get", 1, 0, 1},
 				{"get", 2, 0, -1},
 				{"get", 3, 0, 3},

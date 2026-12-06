@@ -53,9 +53,9 @@ func Test_FreqStack(t *testing.T) {
 		fs := ConstructorFreqStack()
 		fs.Push(1)
 		fs.Push(1)
-		fs.Pop()       // removes one 1, freq[1]=1
-		fs.Push(2)     // freq[2]=1
-		fs.Push(2)     // freq[2]=2, now most frequent
+		fs.Pop()   // removes one 1, freq[1]=1
+		fs.Push(2) // freq[2]=1
+		fs.Push(2) // freq[2]=2, now most frequent
 		assert.Equal(t, 2, fs.Pop())
 		assert.Equal(t, 2, fs.Pop()) // tie at freq=1, 2 pushed more recently
 	})

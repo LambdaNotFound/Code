@@ -9,6 +9,12 @@ import "math"
  *
  * WordDistance(String[] wordsDict) initializes the object with the string array
  * int shortest(String word1, String word2) returns the shortest distance between the two words in the array
+ *
+ * Index each word's positions once; a query merges the two sorted position
+ * lists with two pointers, always advancing the smaller position.
+ *
+ * Time: constructor O(n); Shortest O(a + b) for the a and b positions of the two words
+ * Space: O(n)
  */
 
 type WordDistance struct {
@@ -26,7 +32,7 @@ func NewWordDistance(wordDict []string) *WordDistance {
 	}
 }
 
-func (w *WordDistance) shortest(word1, word2 string) int {
+func (w *WordDistance) Shortest(word1, word2 string) int {
 	minDist := math.MaxInt
 
 	abs := func(a int) int {

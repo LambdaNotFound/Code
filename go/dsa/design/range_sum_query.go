@@ -2,6 +2,12 @@ package design
 
 /**
  * 303. Range Sum Query - Immutable
+ *
+ * Prefix sums: prefixSum[i] is the sum of nums[:i], so a range sum is one
+ * subtraction.
+ *
+ * Time: constructor O(n), SumRange O(1)
+ * Space: O(n)
  */
 type NumArray struct {
 	prefixSum []int

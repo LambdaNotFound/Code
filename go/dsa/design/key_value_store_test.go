@@ -21,10 +21,26 @@ func Test_KVStore_basic(t *testing.T) {
 		assert.Equal(t, "hello", v)
 	})
 
-	t.Run("delete writes sentinel empty string", func(t *testing.T) {
+	t.Run("delete removes key", func(t *testing.T) {
 		kv := NewKVStore()
 		kv.Set("x", "hello")
 		kv.Delete("x")
+		v, ok := kv.Get("x")
+		assert.False(t, ok)
+		assert.Equal(t, "", v)
+		assert.NotContains(t, kv.base, "x")
+	})
+
+	t.Run("delete missing key is a no-op", func(t *testing.T) {
+		kv := NewKVStore()
+		kv.Delete("x")
+		_, ok := kv.Get("x")
+		assert.False(t, ok)
+	})
+
+	t.Run("empty string is a value, not a delete", func(t *testing.T) {
+		kv := NewKVStore()
+		kv.Set("x", "")
 		v, ok := kv.Get("x")
 		assert.True(t, ok)
 		assert.Equal(t, "", v)
@@ -52,6 +68,19 @@ func Test_KVStore_rollback(t *testing.T) {
 		assert.Equal(t, "base", v)
 	})
 
+	t.Run("rollback undoes a delete", func(t *testing.T) {
+		kv := NewKVStore()
+		kv.Set("x", "base")
+		kv.Begin()
+		kv.Delete("x")
+		_, ok := kv.Get("x")
+		assert.False(t, ok) // the delete mark hides base's value
+		kv.Rollback()
+		v, ok := kv.Get("x")
+		assert.True(t, ok)
+		assert.Equal(t, "base", v)
+	})
+
 	t.Run("rollback with no active transaction panics", func(t *testing.T) {
 		kv := NewKVStore()
 		assert.Panics(t, func() { kv.Rollback() })
@@ -69,6 +98,29 @@ func Test_KVStore_commit(t *testing.T) {
 		assert.True(t, ok)
 		assert.Equal(t, "txn", v)
 		assert.Equal(t, 0, len(kv.layers))
+	})
+
+	t.Run("commit applies a delete to base", func(t *testing.T) {
+		kv := NewKVStore()
+		kv.Set("x", "base")
+		kv.Begin()
+		kv.Delete("x")
+		kv.Commit()
+		_, ok := kv.Get("x")
+		assert.False(t, ok)
+		assert.NotContains(t, kv.base, "x")
+	})
+
+	t.Run("set after delete in one transaction keeps the value", func(t *testing.T) {
+		kv := NewKVStore()
+		kv.Set("x", "base")
+		kv.Begin()
+		kv.Delete("x")
+		kv.Set("x", "again")
+		kv.Commit()
+		v, ok := kv.Get("x")
+		assert.True(t, ok)
+		assert.Equal(t, "again", v)
 	})
 
 	t.Run("commit with no active transaction panics", func(t *testing.T) {
@@ -116,5 +168,20 @@ func Test_KVStore_nested(t *testing.T) {
 		v, _ := kv.Get("x")
 		assert.Equal(t, "outer", v)
 		assert.Equal(t, 1, len(kv.layers))
+	})
+
+	t.Run("delete committed into outer layer is undone by its rollback", func(t *testing.T) {
+		kv := NewKVStore()
+		kv.Set("x", "base")
+		kv.Begin()
+		kv.Begin()
+		kv.Delete("x")
+		kv.Commit() // the delete mark moves to the outer layer
+		_, ok := kv.Get("x")
+		assert.False(t, ok)
+		kv.Rollback() // drops the outer layer, mark and all
+		v, ok := kv.Get("x")
+		assert.True(t, ok)
+		assert.Equal(t, "base", v)
 	})
 }

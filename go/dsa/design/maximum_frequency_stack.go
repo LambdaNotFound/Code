@@ -7,7 +7,14 @@ package design
  *
  * FreqStack() constructs an empty frequency stack.
  * void push(int val) pushes an integer val onto the top of the stack.
- * int pop() removes and returns the most frequent element in the stack. If there is a tie for the most frequent element, the element closest to the stack's top is removed and returned. LeetCode
+ * int pop() removes and returns the most frequent element in the stack. If there is a tie for the most frequent element, the element closest to the stack's top is removed and returned.
+ *
+ * One stack per frequency: a value pushed for the k-th time goes on stack k,
+ * so pop takes the top of the highest non-empty stack. A value keeps its
+ * copies on the lower stacks, which pop reaches once maxFreq drops.
+ *
+ * Time: O(1) average for Push and Pop
+ * Space: O(n)
  */
 
 type FreqStack struct {

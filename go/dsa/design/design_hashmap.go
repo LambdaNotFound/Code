@@ -3,6 +3,10 @@ package design
 /**
  * 705. Design HashSet
  *
+ * Separate chaining: 1009 buckets (a prime), each a slice of keys.
+ *
+ * Time: O(1 + n/1009) average for each operation
+ * Space: O(1009 + n)
  */
 type MyHashSet struct {
 	buckets    [][]int
@@ -50,6 +54,11 @@ func (s *MyHashSet) Contains(key int) bool {
 
 /**
  * 706. Design HashMap
+ *
+ * Separate chaining as in 705, with (key, value) entries in each bucket.
+ *
+ * Time: O(1 + n/1009) average for each operation
+ * Space: O(1009 + n)
  */
 type mapEntry struct {
 	key   int

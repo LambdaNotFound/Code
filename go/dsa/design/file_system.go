@@ -8,33 +8,32 @@ import (
 /**
  * 588. Design In-Memory File System
  *
- * Implement an in-memory file system that supports hierarchical directory structures with operations
- * for creating directories (mkdir), listing contents (ls), creating/appending to files (addContentToFile),
- *  and reading file contents (readContentFromFile). The system must handle path parsing (e.g., /a/b/c),
- * distinguish between files and directories, and return listings in lexicographical order. For example,
- * calling mkdir("/a/b/c") should create nested directories, and addContentToFile("/a/b/file.txt", "hello")
- * should create the file with content.
+ * Design a data structure that simulates an in-memory file system.
  *
- * Input:
+ * ls(path): if path is a file path, returns a list holding only that file's
+ * name; if it is a directory path, returns the names of the files and
+ * directories in it, in lexicographic order.
+ * mkdir(path): makes the directory, and any missing directories above it.
+ * addContentToFile(filePath, content): creates the file with content if it
+ * does not exist, and otherwise appends content to it.
+ * readContentFromFile(filePath): returns the file's content.
+ *
+ * Paths are absolute and end without "/" unless the path is "/". Names are
+ * lowercase letters. Content is 1 to 50 characters, so a node with content is
+ * a file and a node without is a directory.
+ *
+ * Example:
+ * ls("/") → []
  * mkdir("/a/b/c")
- * addContentToFile("/a/b/file.txt", "hello")
- * ls("/a/b")
- * readContentFromFile("/a/b/file.txt")
+ * addContentToFile("/a/b/c/d", "hello")
+ * ls("/") → ["a"]
+ * readContentFromFile("/a/b/c/d") → "hello"
  *
- * Output:
- * ["c", "file.txt"]
- * "hello"
+ * Trie of path parts: each node maps a name to its child.
  *
- * Explanation: Create nested directories, add a file with content, list directory contents in lexicographical order, and read the file content
- *
- * All paths are absolute (start with /)
- * Path components contain only alphanumeric characters, dots, and underscores
- * File and directory names are case-sensitive
- * ls on a file path returns a list containing only that filename
- * ls on a directory returns all direct children in lexicographical order
- * mkdir creates all intermediate directories if they don't exist
- * addContentToFile creates the file and parent directories if they don't exist, otherwise appends content
- *
+ * Time: O(m) to walk a path of m characters; ls adds O(k log k) to sort k names;
+ * addContentToFile adds O(c) to copy the c characters of the file
+ * Space: O(total path parts + total content)
  */
 
 func (fs *FileSystem) AddContentToFile(filePath string, content string) {

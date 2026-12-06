@@ -8,9 +8,9 @@ import (
 
 func Test_NumArray(t *testing.T) {
 	testCases := []struct {
-		name     string
-		nums     []int
-		queries  []struct{ left, right, expected int }
+		name    string
+		nums    []int
+		queries []struct{ left, right, expected int }
 	}{
 		{
 			name: "leetcode_example",

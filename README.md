@@ -61,19 +61,19 @@
 | Design | 157. Read N Characters Given Read4 | [LeetCode](https://leetcode.com/problems/read-n-characters-given-read4/) | [simulation/read4.go](go/dsa/simulation/read4.go#L1) |  |  |
 | Design | 232. Implement Queue using Stacks | [LeetCode](https://leetcode.com/problems/implement-queue-using-stacks/) | [design/queue_using_stacks.go](go/dsa/design/queue_using_stacks.go#L4) |  |  |
 | Design | 244. Shortest Word Distance II | [LeetCode](https://leetcode.com/problems/shortest-word-distance-ii/) | [design/word_distance.go](go/dsa/design/word_distance.go#L6) |  |  |
-| Design | 271. Encode and Decode Strings | [LeetCode](https://leetcode.com/problems/encode-and-decode-strings/) | [design/encode_decode.go](go/dsa/design/encode_decode.go#L8) |  |  |
+| Design | 271. Encode and Decode Strings | [LeetCode](https://leetcode.com/problems/encode-and-decode-strings/) | [design/encode_decode.go](go/dsa/design/encode_decode.go#L9) |  |  |
 | Design | 295. Find Median from Data Stream | [LeetCode](https://leetcode.com/problems/find-median-from-data-stream/) | [design/median_finder.go](go/dsa/design/median_finder.go#L6) |  |  |
-| Design | 297. Serialize and Deserialize Binary Tree | [LeetCode](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/) | [design/serialize_and_deserialize_binary_tree.go](go/dsa/design/serialize_and_deserialize_binary_tree.go#L12) |  |  |
+| Design | 297. Serialize and Deserialize Binary Tree | [LeetCode](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/) | [design/serialize_and_deserialize_binary_tree.go](go/dsa/design/serialize_and_deserialize_binary_tree.go#L11) |  |  |
 | Design | 303. Range Sum Query - Immutable | [LeetCode](https://leetcode.com/problems/range-sum-query-immutable/) | [design/range_sum_query.go](go/dsa/design/range_sum_query.go#L4) |  |  |
 | Design | 362. Design Hit Counter | [LeetCode](https://leetcode.com/problems/design-hit-counter/) | [design/hit_count.go](go/dsa/design/hit_count.go#L4) |  |  |
 | Design | 380. Insert Delete GetRandom O(1) | [LeetCode](https://leetcode.com/problems/insert-delete-getrandom-o1/) | [design/randomized_set.go](go/dsa/design/randomized_set.go#L6) |  |  |
-| Design | 381. Insert Delete GetRandom O(1) - Duplicates allowed | [LeetCode](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/) | [design/randomized_set.go](go/dsa/design/randomized_set.go#L58) |  |  |
+| Design | 381. Insert Delete GetRandom O(1) - Duplicates allowed | [LeetCode](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/) | [design/randomized_set.go](go/dsa/design/randomized_set.go#L63) |  |  |
 | Design | 465. Optimal Account Balancing | [LeetCode](https://leetcode.com/problems/optimal-account-balancing/) | [backtracking/optimal_account_balancing_alt.go](go/dsa/backtracking/optimal_account_balancing_alt.go#L6) | [backtracking/optimal_account_balancing_alt.py](python/dsa/backtracking/optimal_account_balancing_alt.py#L6) | [backtracking/optimal_account_balancing_alt.rs](rust/dsa/backtracking/optimal_account_balancing_alt.rs#L7) |
 | Design | 588. Design In-Memory File System | [LeetCode](https://leetcode.com/problems/design-in-memory-file-system/) | [design/file_system.go](go/dsa/design/file_system.go#L9) |  |  |
 | Design | 631. Design Excel Sum Formula | [LeetCode](https://leetcode.com/problems/design-excel-sum-formula/) | [design/lld/excel.go](go/design/lld/excel.go#L1) |  |  |
 | Design | 705. Design HashSet | [LeetCode](https://leetcode.com/problems/design-hashset/) | [design/design_hashmap.go](go/dsa/design/design_hashmap.go#L4) |  |  |
-| Design | 706. Design HashMap | [LeetCode](https://leetcode.com/problems/design-hashmap/) | [design/design_hashmap.go](go/dsa/design/design_hashmap.go#L52) |  |  |
-| Design | 716. Max Stack | [LeetCode](https://leetcode.com/problems/max-stack/) | [design/max_stack.go](go/dsa/design/max_stack.go#L9) |  |  |
+| Design | 706. Design HashMap | [LeetCode](https://leetcode.com/problems/design-hashmap/) | [design/design_hashmap.go](go/dsa/design/design_hashmap.go#L56) |  |  |
+| Design | 716. Max Stack | [LeetCode](https://leetcode.com/problems/max-stack/) | [design/max_stack.go](go/dsa/design/max_stack.go#L10) |  |  |
 | Design | 745. Prefix and Suffix Search | [LeetCode](https://leetcode.com/problems/prefix-and-suffix-search/) | [design/prefix_suffix_search.go](go/dsa/design/prefix_suffix_search.go#L4) |  |  |
 | Design | 895. Maximum Frequency Stack | [LeetCode](https://leetcode.com/problems/maximum-frequency-stack/) | [design/maximum_frequency_stack.go](go/dsa/design/maximum_frequency_stack.go#L4) |  |  |
 | Design | 981. Time Based Key-Value Store | [LeetCode](https://leetcode.com/problems/time-based-key-value-store/) | [design/time_based_kv_store.go](go/dsa/design/time_based_kv_store.go#L6) |  |  |
@@ -186,7 +186,7 @@
 | Linked List | 234. Palindrome Linked List | [LeetCode](https://leetcode.com/problems/palindrome-linked-list/) | [linked_list/fast_slow_ptr.go](go/dsa/linked_list/fast_slow_ptr.go#L46) |  |  |
 | Linked List | 328. Odd Even Linked List | [LeetCode](https://leetcode.com/problems/odd-even-linked-list/) | [linked_list/linked_list.go](go/dsa/linked_list/linked_list.go#L297) |  |  |
 | Linked List | 876. Middle of the Linked List | [LeetCode](https://leetcode.com/problems/middle-of-the-linked-list/) | [linked_list/linked_list.go](go/dsa/linked_list/linked_list.go#L177) |  |  |
-| Linked List | 1429. First Unique Number | [LeetCode](https://leetcode.com/problems/first-unique-number/) | [design/linked_hashmap.go](go/dsa/design/linked_hashmap.go#L42) |  |  |
+| Linked List | 1429. First Unique Number | [LeetCode](https://leetcode.com/problems/first-unique-number/) | [design/linked_hashmap.go](go/dsa/design/linked_hashmap.go#L9) |  |  |
 | Math | 36. Valid Sudoku | [LeetCode](https://leetcode.com/problems/valid-sudoku/) | [hash_table/valid_sudoku.go](go/dsa/hash_table/valid_sudoku.go#L4) |  |  |
 | Math | 169. Majority Element | [LeetCode](https://leetcode.com/problems/majority-element/) | [counting/majority_vote.go](go/dsa/counting/majority_vote.go#L4) | [counting/majority_vote.py](python/dsa/counting/majority_vote.py#L10) | [counting/majority_vote.rs](rust/dsa/counting/majority_vote.rs#L7) |
 | Math | 311. Sparse Matrix Multiplication | [LeetCode](https://leetcode.com/problems/sparse-matrix-multiplication/) | [matrix/sparse_matrix_multiplication.go](go/dsa/matrix/sparse_matrix_multiplication.go#L4) |  |  |

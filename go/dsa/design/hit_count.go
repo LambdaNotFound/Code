@@ -1,16 +1,16 @@
 package design
 
-/*
+/**
  * 362. Design Hit Counter
  *
  * Design a hit counter that records timestamps of incoming hits and efficiently queries
  * the number of hits within the past 5 minutes (300 seconds) using a sliding window.
+ * Timestamps arrive in non-decreasing order.
  *
  * 0. Hashmap + queue
  * 1. circular buffer
  *
  * follow up: accessed by multi-thread
- *
  */
 
 type HitCounter struct {
@@ -26,8 +26,8 @@ func NewHitCounter() HitCounter {
 	}
 }
 
-// Time: O(1)
-// Space: O(W) W = number of distinct timestamps
+// Time: Hit O(1); GetHits O(1) amortized, since each timestamp leaves the queue once
+// Space: O(W) for W distinct timestamps not yet evicted (at most 300 right after GetHits)
 func (hc *HitCounter) Hit(timestamp int) {
 	hc.counts[timestamp]++
 	hc.total++
@@ -45,12 +45,10 @@ func (hc *HitCounter) GetHits(timestamp int) int {
 	return hc.total
 }
 
-/*
- * Circular Buffer (alternative implementation)
- *
- * Time: O(1)
- * Space: O(1)
- */
+// CircularBufferHitCounter: one slot per second of the window, keyed by
+// timestamp % 300. A slot holding an older timestamp is stale and gets reset.
+// Time: Hit O(1), GetHits O(300)
+// Space: O(300)
 type CircularBufferHitCounter struct {
 	timestamps [300]int
 	counts     [300]int

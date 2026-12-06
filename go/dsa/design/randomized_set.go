@@ -5,12 +5,17 @@ import "math/rand"
 /**
  * 380. Insert Delete GetRandom O(1)
  *
- * hashmap + array
+ * hashmap + array: the array makes getRandom one random index, and the map
+ * finds a value's index, so remove can move the last element into its slot
+ * and shrink the array by one.
+ *
+ * Time: O(1) average for each operation
+ * Space: O(n)
  */
 
 type RandomizedSet struct {
 	array   []int
-	indices map[int]int // val → index in nums
+	indices map[int]int // val → index in array
 }
 
 func ConstructorRandomizedSet() RandomizedSet {
@@ -38,7 +43,7 @@ func (rs *RandomizedSet) Remove(val int) bool {
 	// swap val with last element
 	lastPos := len(rs.array) - 1
 	if idx != lastPos {
-		last := rs.array[len(rs.array)-1]
+		last := rs.array[lastPos]
 		rs.array[idx] = last
 		rs.indices[last] = idx
 	}
@@ -57,7 +62,13 @@ func (rs *RandomizedSet) GetRandom() int {
 /**
  * 381. Insert Delete GetRandom O(1) - Duplicates allowed
  *
- * hashmap -> hashset + array
+ * hashmap -> hashset + array: as in 380, but each value maps to the set of
+ * indices holding it. When the last element is itself a copy of the value
+ * being removed, remove that copy: moving it into another copy's slot and
+ * then deleting that slot's index would lose a copy the array still holds.
+ *
+ * Time: O(1) average for each operation
+ * Space: O(n)
  */
 type RandomizedCollection struct {
 	array   []int

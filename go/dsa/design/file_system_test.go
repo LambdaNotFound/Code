@@ -62,6 +62,33 @@ func Test_FileSystem(t *testing.T) {
 
 	t.Run("leetcode_example", func(t *testing.T) {
 		fs := ConstructorFileSystem()
+		assert.Equal(t, []string{}, fs.Ls("/"))
+		fs.Mkdir("/a/b/c")
+		fs.AddContentToFile("/a/b/c/d", "hello")
+		assert.Equal(t, []string{"a"}, fs.Ls("/"))
+		assert.Equal(t, "hello", fs.ReadContentFromFile("/a/b/c/d"))
+		assert.Equal(t, []string{"d"}, fs.Ls("/a/b/c"))
+	})
+
+	t.Run("file_at_root_lists_beside_directories", func(t *testing.T) {
+		fs := ConstructorFileSystem()
+		fs.Mkdir("/b")
+		fs.AddContentToFile("/a", "x")
+		fs.AddContentToFile("/c", "y")
+		assert.Equal(t, []string{"a", "b", "c"}, fs.Ls("/"))
+		assert.Equal(t, []string{"a"}, fs.Ls("/a"))
+	})
+
+	t.Run("mkdir_beside_existing_directory_keeps_its_contents", func(t *testing.T) {
+		fs := ConstructorFileSystem()
+		fs.AddContentToFile("/a/b/f", "data")
+		fs.Mkdir("/a/c")
+		assert.Equal(t, []string{"b", "c"}, fs.Ls("/a"))
+		assert.Equal(t, "data", fs.ReadContentFromFile("/a/b/f"))
+	})
+
+	t.Run("nested_dirs_and_file", func(t *testing.T) {
+		fs := ConstructorFileSystem()
 		fs.Mkdir("/a/b/c")
 		fs.AddContentToFile("/a/b/file.txt", "hello")
 		assert.Equal(t, []string{"c", "file.txt"}, fs.Ls("/a/b"))

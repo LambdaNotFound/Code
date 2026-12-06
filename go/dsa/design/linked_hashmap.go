@@ -5,8 +5,23 @@ import (
 	"sync"
 )
 
+/**
+ * 1429. First Unique Number
+ * You have a queue of integers, you need to retrieve the first unique integer in the queue.
+ * Implement the FirstUnique class:
+ *
+ * FirstUnique(nums) — initializes the object with the numbers in the queue
+ * showFirstUnique() — returns the value of the first unique integer, or -1 if none exists
+ * add(value) — inserts value into the queue
+ *
+ * HashMap    → O(1) key lookup
+ * LinkedList → maintains insertion order
+ *
+ * Time: constructor O(n); Add, ShowFirstUnique O(1)
+ * Space: O(distinct values), since freq remembers every value ever added
+ */
 type LinkedHashMap struct {
-	nodes map[int]*Node // num → linked list node
+	nodes map[int]*Node // num → linked list node, while num is unique
 	head  *Node         // sentinel
 	tail  *Node         // sentinel
 
@@ -38,25 +53,12 @@ func (lhm *LinkedHashMap) first() *Node {
 	return lhm.head.Next
 }
 
-/**
- * 1429. First Unique Number
- * You have a queue of integers, you need to retrieve the first unique integer in the queue.
- * Implement the FirstUnique class:
- *
- * FirstUnique(nums) — initializes the object with the numbers in the queue
- * showFirstUnique() — returns the value of the first unique integer, or -1 if none exists
- * add(value) — inserts value into the queue
- *
- * HashMap    → O(1) key lookup
- * LinkedList → maintains insertion order
- *
- */
 type FirstUnique struct {
 	freq map[int]int    // num → count
 	lhm  *LinkedHashMap // pointer: FirstUnique is returned by value, and a sync.RWMutex must not be copied
 }
 
-func ConstructorLinkedHashmap(nums []int) FirstUnique {
+func ConstructorFirstUnique(nums []int) FirstUnique {
 	fu := FirstUnique{
 		freq: make(map[int]int),
 		lhm: &LinkedHashMap{
@@ -87,6 +89,7 @@ func (fu *FirstUnique) Add(num int) {
 	} else if fu.freq[num] == 2 {
 		// became duplicate — remove from linked list
 		fu.lhm.remove(fu.lhm.nodes[num])
+		delete(fu.lhm.nodes, num)
 	}
 	// freq > 2: already removed, nothing to do
 }
@@ -95,8 +98,8 @@ func (fu *FirstUnique) ShowFirstUnique() int {
 	fu.lhm.mu.RLock() // shared read lock — multiple readers allowed
 	defer fu.lhm.mu.RUnlock()
 
-	if fu.lhm.head.Next == fu.lhm.tail {
-		return -1
+	if node := fu.lhm.first(); node != nil {
+		return node.Val
 	}
-	return fu.lhm.head.Next.Val
+	return -1
 }

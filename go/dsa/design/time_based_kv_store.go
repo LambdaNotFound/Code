@@ -16,14 +16,20 @@ import "sort"
  * If there are multiple such values, it returns the value associated with
  * the largest timestamp_prev. If there are no values, it returns "".
  *
+ * set is called with strictly increasing timestamps, so each key's entries are
+ * sorted; get binary-searches for the first entry past timestamp (the upper
+ * bound) and returns the one before it.
+ *
+ * Time: Set O(1) amortized, Get O(log k) for k entries under the key
+ * Space: O(total sets)
  */
 type TimeMap struct {
-	store map[string][]entry // Map → store: lowercase, descriptive
+	store map[string][]entry
 }
 
-type entry struct { // Pair → entry: domain-specific name
-	timestamp int    // Time → timestamp: matches the problem's language
-	value     string // Val → value: full word
+type entry struct {
+	timestamp int
+	value     string
 }
 
 func ConstructorTimeMap() TimeMap {
@@ -42,17 +48,6 @@ func (tm *TimeMap) Get(key string, timestamp int) string {
 		return ""
 	}
 
-	/*
-		left := sort.Search(len(entries), func(i int) bool {
-			return entries[i].timestamp > timestamp
-		})
-
-		if left == 0 {
-			return ""
-		}
-		return entries[left-1].value
-	*/
-
 	left, right := 0, len(entries)
 	for left < right {
 		mid := left + (right-left)/2
@@ -70,24 +65,16 @@ func (tm *TimeMap) Get(key string, timestamp int) string {
 	return entries[left-1].value
 }
 
-/*
- * // lower bound (original sort.Search)
- * sort.Search(len(arr), func(i int) bool {
- *    return arr[i].timestamp >= timestamp  // lands ON target
- * })
- *
- * // upper bound (your version)
- * sort.Search(len(arr), func(i int) bool {
- *    return arr[i].timestamp > timestamp   // lands PAST target
- * })
- */
-
+// GetByUpperBound: the same upper bound with sort.Search.
+//
+//	lower bound: sort.Search(n, func(i int) bool { return arr[i].timestamp >= t }) lands ON t
+//	upper bound: sort.Search(n, func(i int) bool { return arr[i].timestamp > t })  lands PAST t
 func (tm *TimeMap) GetByUpperBound(key string, timestamp int) string {
-	if _, found := tm.store[key]; !found {
+	arr, found := tm.store[key]
+	if !found {
 		return ""
 	}
 
-	arr := tm.store[key]
 	index := sort.Search(len(arr), func(i int) bool {
 		return arr[i].timestamp > timestamp
 	})

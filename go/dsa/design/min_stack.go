@@ -10,8 +10,14 @@ package design
  *     int getMin() retrieves the minimum element in the stack.
  *
  * You must implement a solution with O(1) time complexity for each function.
+ *
+ * A second stack holds the minimums: push a value there when it is <= the
+ * current minimum, and pop it when it leaves the main stack. The <= keeps one
+ * copy per duplicate of the minimum, so popping one copy leaves the others.
+ *
+ * Time: O(1) for each operation
+ * Space: O(n)
  */
-
 type MinStack struct {
 	data []int // elements stack
 	mins []int // minimums stack

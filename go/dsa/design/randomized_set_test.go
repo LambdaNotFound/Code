@@ -1,6 +1,7 @@
 package design
 
 import (
+	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -136,4 +137,76 @@ func Test_RandomizedCollection(t *testing.T) {
 			assert.True(t, allowed[rc.GetRandom()])
 		}
 	})
+}
+
+func Test_RandomizedCollection_leetcodeExample(t *testing.T) {
+	rc := ConstructorRandomizedCollection()
+	assert.True(t, rc.Insert(1))
+	assert.False(t, rc.Insert(1))
+	assert.True(t, rc.Insert(2))
+	assert.Contains(t, []int{1, 2}, rc.GetRandom())
+	assert.True(t, rc.Remove(1))
+	assert.Contains(t, []int{1, 2}, rc.GetRandom())
+	assert.ElementsMatch(t, []int{1, 2}, rc.array)
+}
+
+// Test_RandomizedSet_matchesModel runs random inserts and removes against a
+// plain map, and after each step checks that array and indices agree.
+func Test_RandomizedSet_matchesModel(t *testing.T) {
+	r := rand.New(rand.NewSource(380))
+	rs := ConstructorRandomizedSet()
+	model := map[int]bool{}
+	for step := 0; step < 3000; step++ {
+		v := r.Intn(30)
+		if r.Intn(2) == 0 {
+			assert.Equal(t, !model[v], rs.Insert(v), "step %d: Insert(%d)", step, v)
+			model[v] = true
+		} else {
+			assert.Equal(t, model[v], rs.Remove(v), "step %d: Remove(%d)", step, v)
+			delete(model, v)
+		}
+
+		assert.Len(t, rs.array, len(model), "step %d", step)
+		assert.Len(t, rs.indices, len(model), "step %d", step)
+		for i, val := range rs.array {
+			assert.True(t, model[val], "step %d: array holds removed %d", step, val)
+			assert.Equal(t, i, rs.indices[val], "step %d: index of %d", step, val)
+		}
+	}
+}
+
+// Test_RandomizedCollection_matchesModel runs random inserts and removes
+// against a map of counts, and after each step checks that every index in
+// indices points at its value and that each value has one index per copy.
+func Test_RandomizedCollection_matchesModel(t *testing.T) {
+	r := rand.New(rand.NewSource(381))
+	rc := ConstructorRandomizedCollection()
+	counts := map[int]int{}
+	total := 0
+	for step := 0; step < 3000; step++ {
+		v := r.Intn(8) // few values, so the last element is often a copy of v
+		if r.Intn(2) == 0 {
+			assert.Equal(t, counts[v] == 0, rc.Insert(v), "step %d: Insert(%d)", step, v)
+			counts[v]++
+			total++
+		} else {
+			assert.Equal(t, counts[v] > 0, rc.Remove(v), "step %d: Remove(%d)", step, v)
+			if counts[v] > 0 {
+				counts[v]--
+				total--
+			}
+			if counts[v] == 0 {
+				delete(counts, v)
+			}
+		}
+
+		assert.Len(t, rc.array, total, "step %d", step)
+		assert.Len(t, rc.indices, len(counts), "step %d: values with an index set", step)
+		for val, set := range rc.indices {
+			assert.Len(t, set, counts[val], "step %d: copies of %d", step, val)
+			for i := range set {
+				assert.Equal(t, val, rc.array[i], "step %d: indices[%d] holds %d", step, val, i)
+			}
+		}
+	}
 }

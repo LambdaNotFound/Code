@@ -199,7 +199,7 @@ func Test_FirstUnique(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			fu := ConstructorLinkedHashmap(tc.init)
+			fu := ConstructorFirstUnique(tc.init)
 			for stepIdx, o := range tc.ops {
 				switch o.kind {
 				case opAdd:
@@ -209,6 +209,14 @@ func Test_FirstUnique(t *testing.T) {
 						"step %d: ShowFirstUnique()", stepIdx)
 				}
 			}
+			// nodes holds exactly the values that are still unique
+			unique := 0
+			for _, count := range fu.freq {
+				if count == 1 {
+					unique++
+				}
+			}
+			assert.Len(t, fu.lhm.nodes, unique)
 		})
 	}
 }
@@ -253,7 +261,7 @@ func Test_FirstUnique_Concurrent(t *testing.T) {
 	//    ShowFirstUnique must return a valid value (not -1) and must not race.
 	// ---------------------------------------------------------------------------
 	t.Run("concurrent_adds_distinct_values", func(t *testing.T) {
-		fu := ConstructorLinkedHashmap([]int{})
+		fu := ConstructorFirstUnique([]int{})
 
 		var wg sync.WaitGroup
 		for i := 1; i <= goroutines; i++ {
@@ -276,7 +284,7 @@ func Test_FirstUnique_Concurrent(t *testing.T) {
 	//    the same value (no torn reads, no stale state).
 	// ---------------------------------------------------------------------------
 	t.Run("concurrent_reads_only", func(t *testing.T) {
-		fu := ConstructorLinkedHashmap([]int{7, 3, 5}) // 7 is first unique
+		fu := ConstructorFirstUnique([]int{7, 3, 5}) // 7 is first unique
 
 		results := make([]int, goroutines)
 		var wg sync.WaitGroup
@@ -303,7 +311,7 @@ func Test_FirstUnique_Concurrent(t *testing.T) {
 	//    return either -1 or a value that was actually added (not garbage).
 	// ---------------------------------------------------------------------------
 	t.Run("concurrent_mixed_reads_and_writes", func(t *testing.T) {
-		fu := ConstructorLinkedHashmap([]int{})
+		fu := ConstructorFirstUnique([]int{})
 
 		// Writers add values 1..goroutines, each exactly once.
 		addedVals := make(map[int]bool, goroutines)
@@ -345,7 +353,7 @@ func Test_FirstUnique_Concurrent(t *testing.T) {
 	//    After the WaitGroup drains, 1 must be gone and 2 must lead.
 	// ---------------------------------------------------------------------------
 	t.Run("concurrent_same_value_becomes_duplicate", func(t *testing.T) {
-		fu := ConstructorLinkedHashmap([]int{1, 2}) // freq[1]=1, freq[2]=1
+		fu := ConstructorFirstUnique([]int{1, 2}) // freq[1]=1, freq[2]=1
 
 		var wg sync.WaitGroup
 		for i := 0; i < goroutines; i++ {

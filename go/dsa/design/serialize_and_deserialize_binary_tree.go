@@ -1,7 +1,6 @@
 package design
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 
@@ -10,6 +9,13 @@ import (
 
 /**
  * 297. Serialize and Deserialize Binary Tree
+ *
+ * Level order (BFS): serialize writes each dequeued node's value, or a
+ * marker for a missing child; deserialize reads the tokens back two at a time
+ * as the children of the next node in its own queue.
+ *
+ * Time: O(n) for both
+ * Space: O(n)
  */
 type Codec struct {
 }
@@ -32,7 +38,7 @@ func (this *Codec) serialize(root *TreeNode) string {
 		if top == nil {
 			res = append(res, "nil")
 		} else {
-			res = append(res, fmt.Sprintf("%d", top.Val))
+			res = append(res, strconv.Itoa(top.Val))
 			q = append(q, top.Left)
 			q = append(q, top.Right)
 		}
@@ -74,6 +80,8 @@ func (this *Codec) deserialize(data string) *TreeNode {
 	return head
 }
 
+// serializeClaude and deserializeClaude: the same level order with LeetCode's
+// "null" marker, read back through a readNext helper.
 func (this *Codec) serializeClaude(root *TreeNode) string {
 	tokens := []string{}
 	queue := []*TreeNode{root}

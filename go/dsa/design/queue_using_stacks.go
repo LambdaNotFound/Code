@@ -2,6 +2,12 @@ package design
 
 /**
  * 232. Implement Queue using Stacks
+ *
+ * Push onto inbox. Pop and peek read outbox, refilling it from inbox only when
+ * it is empty; the refill reverses inbox, so the oldest element ends on top.
+ *
+ * Time: Push, Empty O(1); Pop, Peek O(1) amortized, since each element moves once
+ * Space: O(n)
  */
 type MyQueue struct {
 	inbox  []int // push stack

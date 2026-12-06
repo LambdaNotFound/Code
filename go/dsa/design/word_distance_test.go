@@ -10,8 +10,8 @@ func Test_WordDistance(t *testing.T) {
 	wordsDict := []string{"practice", "makes", "perfect", "coding", "makes"}
 	wd := NewWordDistance(wordsDict)
 
-	assert.Equal(t, 3, wd.shortest("coding", "practice"))
-	assert.Equal(t, 1, wd.shortest("makes", "coding"))
+	assert.Equal(t, 3, wd.Shortest("coding", "practice"))
+	assert.Equal(t, 1, wd.Shortest("makes", "coding"))
 }
 
 func Test_WordDistance_adjacentDuplicates(t *testing.T) {
@@ -19,7 +19,7 @@ func Test_WordDistance_adjacentDuplicates(t *testing.T) {
 	wordsDict := []string{"a", "b", "a", "b"}
 	wd := NewWordDistance(wordsDict)
 
-	assert.Equal(t, 1, wd.shortest("a", "b"))
+	assert.Equal(t, 1, wd.Shortest("a", "b"))
 }
 
 func Test_WordDistance_repeatedQueries(t *testing.T) {
@@ -27,9 +27,9 @@ func Test_WordDistance_repeatedQueries(t *testing.T) {
 	wordsDict := []string{"a", "c", "b", "b", "a"}
 	wd := NewWordDistance(wordsDict)
 
-	assert.Equal(t, 1, wd.shortest("a", "b"))
-	assert.Equal(t, 1, wd.shortest("a", "b")) // same query again
-	assert.Equal(t, 1, wd.shortest("a", "c"))
+	assert.Equal(t, 1, wd.Shortest("a", "b"))
+	assert.Equal(t, 1, wd.Shortest("a", "b")) // same query again
+	assert.Equal(t, 1, wd.Shortest("a", "c"))
 }
 
 func Test_WordDistance_singleOccurrence(t *testing.T) {
@@ -37,7 +37,7 @@ func Test_WordDistance_singleOccurrence(t *testing.T) {
 	wordsDict := []string{"x", "y", "z"}
 	wd := NewWordDistance(wordsDict)
 
-	assert.Equal(t, 1, wd.shortest("x", "y"))
-	assert.Equal(t, 2, wd.shortest("x", "z"))
-	assert.Equal(t, 1, wd.shortest("y", "z"))
+	assert.Equal(t, 1, wd.Shortest("x", "y"))
+	assert.Equal(t, 2, wd.Shortest("x", "z"))
+	assert.Equal(t, 1, wd.Shortest("y", "z"))
 }
