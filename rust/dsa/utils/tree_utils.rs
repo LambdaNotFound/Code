@@ -25,6 +25,19 @@ pub fn build_tree(vals: &[Option<i32>]) -> Option<Rc<RefCell<TreeNode>>> {
     Some(root)
 }
 
+/// Builds a tree from LeetCode's text for one, such as
+/// `"[3,9,20,null,null,15,7]"`, so a test case reads as LeetCode prints it.
+pub fn parse_tree(text: &str) -> Option<Rc<RefCell<TreeNode>>> {
+    let inner = text.trim().trim_start_matches('[').trim_end_matches(']');
+    let vals: Vec<Option<i32>> = inner
+        .split(',')
+        .map(str::trim)
+        .filter(|val| !val.is_empty())
+        .map(|val| (val != "null").then(|| val.parse().expect("a number or null")))
+        .collect();
+    build_tree(&vals)
+}
+
 /// The node holding `val`, in any binary tree.
 pub fn find_node(root: &Option<Rc<RefCell<TreeNode>>>, val: i32) -> Option<Rc<RefCell<TreeNode>>> {
     let rc = root.as_ref()?;
