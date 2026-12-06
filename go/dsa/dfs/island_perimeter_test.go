@@ -39,6 +39,21 @@ func Test_islandPerimeter(t *testing.T) {
 			grid:     [][]int{{1, 1}, {1, 1}},
 			expected: 8,
 		},
+		{
+			name:     "leetcode_example3",
+			grid:     [][]int{{1, 0}},
+			expected: 4,
+		},
+		{
+			name:     "away_from_the_border",
+			grid:     [][]int{{0, 0, 0}, {0, 1, 0}, {0, 0, 0}},
+			expected: 4,
+		},
+		{
+			name:     "l_shape",
+			grid:     [][]int{{1, 0}, {1, 1}},
+			expected: 8,
+		},
 	}
 
 	for _, tt := range tests {

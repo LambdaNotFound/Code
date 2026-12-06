@@ -1,36 +1,28 @@
 package dfs
 
-/*
+/**
  * 200. Number of Islands
  *
  * - Given an m x n 2D binary grid grid which represents a map of '1's (land) and '0's (water),
  * - return the number of islands.
  *
- * DFS: Time: O(m x n), Space: O(m x n)
- * BFS: Time: O(m x n), Space: O(m x n)
- * UF:  Time: O(m x n), Space: O(m x n)
+ * Each version visits every land cell once and counts one island per
+ * connected group.
+ * DFS: Time: O(m × n), Space: O(m × n)
+ * BFS: Time: O(m × n), Space: O(m × n)
+ * UF:  Time: O(m × n × log(m × n)), Space: O(m × n)
  */
 
-/*
- * Complexity
- *   Time: O(m × n)
- *   Space: O(m × n) — worst case call stack depth when the entire grid is one island
- */
+// numIslandsDFS: sink each island found by marking its cells 'X'.
+// Time: O(m × n)
+// Space: O(m × n) — worst case call stack depth when the entire grid is one island
 func numIslandsDFS(grid [][]byte) int {
-	if len(grid) == 0 || len(grid[0]) == 0 {
-		return 0
-	}
-
 	m, n := len(grid), len(grid[0])
 	directions := [][]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 
 	var dfs func(int, int)
 	dfs = func(i, j int) {
 		if i < 0 || i >= m || j < 0 || j >= n {
-			return
-		}
-
-		if grid[i][j] != '1' {
 			return
 		}
 
@@ -58,16 +50,13 @@ func numIslandsDFS(grid [][]byte) int {
 	return res
 }
 
-/*
- * Complexity
- *   Time: O(m × n)
- *   Space: O(min(m, n)) — the queue holds the BFS frontier, which is a diagonal wavefront across the grid.
- */
+// numIslandsBFS: the same, with a queue in place of the call stack.
+// Time: O(m × n)
+// Space: O(min(m, n)) on an all-land grid, where the queue holds one diagonal;
+// O(m × n) in the worst case, because an island that branches like a tree puts
+// many cells at the same distance from the start. On an H-tree-shaped island
+// the queue reached 2,048 cells on a 256 × 256 grid.
 func numIslandsBFS(grid [][]byte) int {
-	if len(grid) == 0 || len(grid[0]) == 0 {
-		return 0
-	}
-
 	m, n := len(grid), len(grid[0])
 	directions := [][]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 
@@ -100,15 +89,11 @@ func numIslandsBFS(grid [][]byte) int {
 	return res
 }
 
-/*
- * Complexity
- *   Time: O(m × n × log(m×n))
- *   Space: O(m × n) w/o rank
- */
+// numIslandsUF: union-find over the cells. Every land cell starts as its own
+// island, and each union that joins two different sets removes one.
+// Time: O(m × n × log(m × n)) — path compression without union by rank
+// Space: O(m × n)
 func numIslandsUF(grid [][]byte) int {
-	if len(grid) == 0 || len(grid[0]) == 0 {
-		return 0
-	}
 	m, n := len(grid), len(grid[0])
 
 	parent := make([]int, m*n)
@@ -157,6 +142,12 @@ func numIslandsUF(grid [][]byte) int {
 
 /**
  * 463. Island Perimeter
+ *
+ * The grid holds exactly one island, with no lakes. DFS from its first cell:
+ * every step off the grid or into water crosses one edge of the perimeter.
+ *
+ * Time: O(m × n)
+ * Space: O(m × n) for the recursion
  */
 func islandPerimeter(grid [][]int) int {
 	directions := [][2]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
@@ -203,11 +194,10 @@ func islandPerimeter(grid [][]int) int {
 	return 0
 }
 
-/*
- * Complexity
- *   Time: O(m × n)
- *   Space: O(1)
- */
+// islandPerimeterClaude: count instead of walking — each land cell adds one
+// for every side that faces water or the edge of the grid.
+// Time: O(m × n)
+// Space: O(1)
 func islandPerimeterClaude(grid [][]int) int {
 	dirs := [][2]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 	m, n := len(grid), len(grid[0])

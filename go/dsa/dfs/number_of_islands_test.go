@@ -54,6 +54,27 @@ func Test_numIslandsAllImpl(t *testing.T) {
 			grid:     [][]byte{{'1', '0', '1'}, {'0', '1', '0'}, {'1', '0', '1'}},
 			expected: 5,
 		},
+		{
+			name: "snake_is_one_island",
+			grid: [][]byte{
+				{'1', '1', '1', '1', '1'},
+				{'0', '0', '0', '0', '1'},
+				{'1', '1', '1', '1', '1'},
+				{'1', '0', '0', '0', '0'},
+				{'1', '1', '1', '1', '1'},
+			},
+			expected: 1,
+		},
+		{
+			name:     "ring_around_a_lake",
+			grid:     [][]byte{{'1', '1', '1'}, {'1', '0', '1'}, {'1', '1', '1'}},
+			expected: 1,
+		},
+		{
+			name:     "land_only_on_the_far_edges",
+			grid:     [][]byte{{'1', '0', '0', '1'}, {'0', '0', '0', '0'}, {'1', '0', '0', '1'}},
+			expected: 4,
+		},
 	}
 
 	for _, tt := range tests {

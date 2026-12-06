@@ -57,6 +57,23 @@ func Test_largestIsland(t *testing.T) {
 			grid:     [][]int{{0}},
 			expected: 1,
 		},
+		{
+			name:     "leetcode_example2",
+			grid:     [][]int{{1, 1}, {1, 0}},
+			expected: 4,
+		},
+		{
+			// the center touches one island from four sides; counting it four
+			// times would give 1 + 4×8 = 33
+			name:     "ring counts once",
+			grid:     [][]int{{1, 1, 1}, {1, 0, 1}, {1, 1, 1}},
+			expected: 9,
+		},
+		{
+			name:     "u shape plus a separate island",
+			grid:     [][]int{{1, 0, 1, 0}, {1, 0, 1, 0}, {1, 1, 1, 0}, {0, 0, 0, 1}},
+			expected: 9, // flip (2,3) or (3,2): the U (7) + the corner (1) + 1
+		},
 	}
 
 	for _, tt := range tests {
