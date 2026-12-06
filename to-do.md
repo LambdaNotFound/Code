@@ -27,7 +27,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [ ] | `design` | 18 | 19 | 0 | 0 |
 | [ ] | `dfs` | 4 | 6 | 0 | 0 |
 | [ ] | `divide_and_conquer` | 4 | 3 | 0 | 0 |
-| [ ] | `dp` | 19 | 30 | 4 | 1 |
+| [ ] | `dp` | 19 | 30 | 6 | 1 |
 | [ ] | `graph` | 1 | 1 | 0 | 0 |
 | [ ] | `greedy` | 2 | 6 | 0 | 0 |
 | [ ] | `hash_table` | 5 | 8 | 3 | 1 |
@@ -97,7 +97,7 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 
 ## Known issues
 
-- [ ] `python/dsa/dp/lcs.py` is a 4-line stub with no method, but the README links it as 1143's Python solution.
+- [x] `python/dsa/dp/lcs.py` was a 4-line stub that the README linked as 1143's Python solution. It now translates all of `go/dsa/dp/lcs.go` (1143, 718, 1048), 12-06-2026; Rust waits for the `dp` folder.
 - [x] 252 Meeting Rooms, 253 Meeting Rooms II and 759 Employee Free Time had no README row, so the practice page showed no "My solution" link for them. Rows added 12-06-2026.
 - [x] The Maze problems were numbered the wrong way round: LeetCode's 505 is The Maze II and 499 is The Maze III (confirmed against doocs/leetcode). Fixed in the README and `go/dsa/shortest_path/dijkstra.go` 12-06-2026.
 - [ ] The README's tag sections predate the 11-26 folder reorganization. 48, 54 and 73 sit under Array but live in `matrix/`. 102, 103, 199, 863 and 958 sit under Graph (BFS) but live in `binary_tree/`. 105's slicing version sits under Design.
