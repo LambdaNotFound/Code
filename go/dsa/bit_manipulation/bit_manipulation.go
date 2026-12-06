@@ -1,7 +1,6 @@
 package bitmanipulation
 
-/*
- *
+/**
  * 371. Sum of Two Integers
  *
  * a ^ b stands for the sum of each digit (w/o carry)
@@ -9,6 +8,11 @@ package bitmanipulation
  *
  * add carry over (a & b) << 1 repeatedly into the higher bit
  * until no carry over occurred
+ *
+ * A negative operand ends too: each round moves the carry one bit left,
+ * and after at most 64 rounds it shifts out of Go's 64-bit int.
+ *
+ * Time: O(1), at most 64 rounds Space: O(1)
  */
 func getSum(a int, b int) int {
 	sum, carry := a^b, a&b
@@ -19,11 +23,13 @@ func getSum(a int, b int) int {
 	return sum
 }
 
-/*
+/**
  * 191. Number of 1 Bits
- * Time Complexity:
- * If you treat the input as an arbitrary n and measure by its value,
- * the number of bits is about log₂(n), so you get O(log n) iterations.
+ *
+ * LeetCode guarantees 1 <= n <= 2^31 - 1. A negative n would never reach
+ * 0, since >> copies the sign bit.
+ *
+ * Time: O(log n), one round per bit up to the highest set one Space: O(1)
  */
 func hammingWeight(n int) int {
 	count := 0
@@ -37,8 +43,10 @@ func hammingWeight(n int) int {
 	return count
 }
 
-/*
+/**
  * 338. Counting Bits
+ *
+ * i has the bits of i>>1, plus its own lowest bit.
  *
  * 0  --> 0    --> 0
  * 1  --> 1    --> 1
@@ -54,6 +62,8 @@ func hammingWeight(n int) int {
  * 11 --> 1011 --> 3
  * 12 --> 1100 --> 2
  * 13 --> 1101 --> 3
+ *
+ * Time: O(n) Space: O(1) besides the output
  */
 func countBits(n int) []int {
 	ans := make([]int, n+1)
@@ -63,13 +73,15 @@ func countBits(n int) []int {
 	return ans
 }
 
-/*
+/**
  * 268. Missing Number
  *
  * The key insight is that XOR has a special property: a ^ a = 0
  * and a ^ 0 = a. If we XOR all numbers from 0 to n
  * with all numbers in the array, the duplicates will cancel out,
  * leaving only the missing number.
+ *
+ * Time: O(n) Space: O(1)
  */
 func missingNumber(nums []int) int {
 	n := len(nums)
@@ -81,10 +93,15 @@ func missingNumber(nums []int) int {
 	return ans
 }
 
-/*
+/**
  * 190. Reverse Bits
  *
  * bitwise OR: res |= (n & 1) << (31 - i)
+ *
+ * Reverses the low 32 bits of n. LeetCode now limits n to even values
+ * below 2^31, so the result fits in an int32 too.
+ *
+ * Time: O(1), 32 rounds Space: O(1)
  */
 func reverseBits(n int) int {
 	ans := 0

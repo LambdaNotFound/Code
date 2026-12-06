@@ -2,9 +2,15 @@ package bitmask
 
 import "math"
 
-/*
- * Variant 1: Hamiltonian Path (open) — Visit every city exactly once, minimize total distance. You stop at the last city. [COMMON]
+/**
+ * Traveling Salesman, open variant: a Hamiltonian path. Start at city 0,
+ * visit every other city exactly once, minimize the total distance, and
+ * stop at the last city.
  *
+ * dp[mask][i] = the shortest path from city 0 that visits exactly the
+ * cities in mask and ends at city i
+ *
+ * Time: O(2ⁿ·n²) Space: O(2ⁿ·n)
  */
 func tspOpen(dist [][]int) int {
 	n := len(dist)
@@ -48,9 +54,12 @@ func tspOpen(dist [][]int) int {
 	return ans
 }
 
-/*
- * Variant 2: Hamiltonian Cycle (closed) — Visit every city exactly once and return to the starting city, minimize total distance. This is the classical TSP. [COMMON]
+/**
+ * Traveling Salesman, closed variant: a Hamiltonian cycle, the classical
+ * TSP. Visit every city exactly once and return to city 0, minimizing the
+ * total distance. The same table as tspOpen, plus the leg back to city 0.
  *
+ * Time: O(2ⁿ·n²) Space: O(2ⁿ·n)
  */
 func tspClosed(dist [][]int) int {
 	n := len(dist)

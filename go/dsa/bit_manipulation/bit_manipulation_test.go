@@ -22,6 +22,10 @@ func Test_getSum(t *testing.T) {
 		{name: "both_negative", a: -2, b: -3, expected: -5},
 		{name: "large_numbers", a: 1000, b: 2000, expected: 3000},
 		{name: "carry_chain", a: 15, b: 1, expected: 16},
+		// the carry ripples off the top of the int
+		{name: "opposites_cancel", a: -1, b: 1, expected: 0},
+		{name: "leetcode_limits", a: -1000, b: 1000, expected: 0},
+		{name: "both_limits_negative", a: -1000, b: -1000, expected: -2000},
 	}
 
 	for _, tt := range tests {
@@ -47,6 +51,10 @@ func Test_hammingWeight(t *testing.T) {
 		{name: "all_ones_16bit", n: 0xFFFF, expected: 16},
 		{name: "power_of_two", n: 1024, expected: 1},
 		{name: "alternating_bits", n: 0b10101010, expected: 4},
+		// LeetCode's examples
+		{name: "leetcode_1", n: 11, expected: 3},
+		{name: "leetcode_2", n: 128, expected: 1},
+		{name: "leetcode_3", n: 2147483645, expected: 30},
 	}
 
 	for _, tt := range tests {
@@ -118,6 +126,8 @@ func Test_reverseBits(t *testing.T) {
 		{name: "all_ones_32bit", n: 0xFFFFFFFF, expected: 0xFFFFFFFF},
 		// bit 31 set → bit 0 set = 1
 		{name: "msb_set", n: 1 << 31, expected: 1},
+		// LeetCode's example 2: 0x7FFFFFFC → 0x3FFFFFFE
+		{name: "leetcode_example2", n: 2147483644, expected: 1073741822},
 	}
 
 	for _, tt := range tests {

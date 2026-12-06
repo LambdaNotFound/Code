@@ -43,7 +43,9 @@ func Test_tspOpen(t *testing.T) {
 				{15, 35, 0, 30},
 				{20, 25, 30, 0},
 			},
-			// Best open path: 0->1->3->2 = 10+25+30=65
+			// Best open path: 0->1->3->2 = 10+25+30=65. A path free to
+			// start anywhere could do 2->0->1->3 = 15+10+25 = 50; this one
+			// starts at city 0.
 			want: 65,
 		},
 		{

@@ -20,6 +20,9 @@ func Test_majorityElement(t *testing.T) {
 		{name: "majority_at_start", nums: []int{3, 3, 3, 1, 2}, expected: 3},
 		{name: "majority_at_end", nums: []int{1, 2, 4, 4, 4}, expected: 4},
 		{name: "large_majority", nums: []int{3, 3, 4, 2, 4, 4, 2, 4, 4}, expected: 4},
+		{name: "negative_values", nums: []int{-1, 5, -1}, expected: -1},
+		// the candidate changes twice before the majority settles in
+		{name: "candidate_changes", nums: []int{1, 2, 3, 3, 3}, expected: 3},
 	}
 
 	for _, tt := range tests {
