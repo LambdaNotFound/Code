@@ -24,7 +24,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `bit_manipulation` | 1 | 5 | 5 | 5 |
 | [x] | `bitmask` | 1 | 0 | 0 | 0 |
 | [x] | `counting` | 1 | 1 | 1 | 1 |
-| [ ] | `design` | 18 | 19 | 0 | 0 |
+| [x] | `design` | 18 | 19 | 19 | 19 |
 | [ ] | `dfs` | 4 | 6 | 0 | 0 |
 | [ ] | `divide_and_conquer` | 4 | 3 | 0 | 0 |
 | [ ] | `dp` | 19 | 30 | 6 | 1 |
@@ -63,36 +63,36 @@ Decided 12-06-2026: a problem LeetCode offers no Rust template for gets no Rust 
 
 ### Premium problems, not checked
 
-LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The six marked "has Rust" already have a Rust solution here, written before the check.
+LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The twelve marked "has Rust" already have a Rust solution here, written before the check.
 
 - [ ] 157 Read N Characters Given Read4
 - [ ] 163 Missing Ranges (has Rust)
-- [ ] 244 Shortest Word Distance II
+- [ ] 244 Shortest Word Distance II (has Rust)
 - [ ] 252 Meeting Rooms
 - [ ] 253 Meeting Rooms II
 - [ ] 261 Graph Valid Tree
 - [ ] 269 Alien Dictionary
-- [ ] 271 Encode and Decode Strings
+- [ ] 271 Encode and Decode Strings (has Rust)
 - [ ] 285 Inorder Successor in BST (has Rust)
 - [ ] 311 Sparse Matrix Multiplication
 - [ ] 323 Number of Connected Components in an Undirected Graph
 - [ ] 339 Nested List Weight Sum
 - [ ] 340 Longest Substring with At Most K Distinct Characters
-- [ ] 362 Design Hit Counter
+- [ ] 362 Design Hit Counter (has Rust)
 - [ ] 408 Valid Word Abbreviation
 - [ ] 465 Optimal Account Balancing (has Rust)
 - [ ] 499 The Maze III
 - [ ] 505 The Maze II
-- [ ] 588 Design In-Memory File System
+- [ ] 588 Design In-Memory File System (has Rust)
 - [ ] 631 Design Excel Sum Formula
-- [ ] 716 Max Stack
+- [ ] 716 Max Stack (has Rust)
 - [ ] 759 Employee Free Time
 - [ ] 772 Basic Calculator III
 - [ ] 1087 Brace Expansion (has Rust)
 - [ ] 1152 Analyze User Website Visit Pattern
 - [ ] 1197 Minimum Knight Moves (has Rust)
 - [ ] 1229 Meeting Scheduler (has Rust)
-- [ ] 1429 First Unique Number
+- [ ] 1429 First Unique Number (has Rust)
 - [ ] 1570 Dot Product of Two Sparse Vectors
 
 ## Known issues
