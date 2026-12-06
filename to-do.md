@@ -21,9 +21,9 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `binary_search` | 5 | 13 | 13 | 13 |
 | [x] | `binary_tree` | 8 | 24 | 24 | 24 |
 | [x] | `bst` | 3 | 6 | 6 | 6 |
-| [ ] | `bit_manipulation` | 1 | 5 | 1 | 0 |
-| [ ] | `bitmask` | 1 | 0 | 0 | 0 |
-| [ ] | `counting` | 1 | 1 | 0 | 0 |
+| [x] | `bit_manipulation` | 1 | 5 | 5 | 5 |
+| [x] | `bitmask` | 1 | 0 | 0 | 0 |
+| [x] | `counting` | 1 | 1 | 1 | 1 |
 | [ ] | `design` | 18 | 19 | 0 | 0 |
 | [ ] | `dfs` | 4 | 6 | 0 | 0 |
 | [ ] | `divide_and_conquer` | 4 | 3 | 0 | 0 |
