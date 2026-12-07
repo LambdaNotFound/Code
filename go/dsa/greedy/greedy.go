@@ -1,7 +1,6 @@
 package greedy
 
 import (
-	"math"
 	"sort"
 )
 
@@ -11,6 +10,17 @@ import (
 
 /**
  * 55. Jump Game
+ *
+ * Each element is the longest jump from its index; return whether the last
+ * index can be reached from the first.
+ *
+ * The reachable indices always form a prefix, so one number, the end of that
+ * prefix, stands for all of them: index i is reachable while
+ * i <= reachablePosition, and it stretches the prefix to i + nums[i].
+ * dp/jump_game.go has the table version.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func canJump(nums []int) bool {
 	reachablePosition := 0
@@ -27,6 +37,16 @@ func canJump(nums []int) bool {
 
 /**
  * 45. Jump Game II
+ *
+ * Return the fewest jumps to reach the last index; it is always reachable.
+ *
+ * BFS by levels without a queue: curJump ends the stretch of indices reachable
+ * with `jumps` jumps, and farthestJump the stretch reachable with one more.
+ * Reaching curJump finishes a level, so the next jump extends the reach to
+ * farthestJump. dp/jump_game.go has the O(n²) table version.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func jump(nums []int) int {
 	curJump, farthestJump, jumps := 0, 0, 0
@@ -46,22 +66,7 @@ func jump(nums []int) int {
 		}
 	}
 
-	return 0
-}
-
-func jumpDP(nums []int) int {
-	dp := make([]int, len(nums))
-	for i := range dp {
-		dp[i] = math.MaxInt32
-	}
-	dp[0] = 0
-
-	for i := 0; i < len(nums); i++ {
-		for j := i; j <= i+nums[i] && j < len(nums); j++ {
-			dp[j] = min(dp[j], 1+dp[i])
-		}
-	}
-	return dp[len(nums)-1]
+	return 0 // a single index: already at the end
 }
 
 /**
@@ -73,6 +78,15 @@ func jumpDP(nums []int) int {
  * Given two integer arrays gas and cost, return the starting gas station's index
  * if you can travel around the circuit once in the clockwise direction,
  * otherwise return -1
+ *
+ * If the total gas covers the total cost, some start works. Going round from
+ * start, if the tank goes negative at station i, no station from start to i
+ * can be the start either: each arrives at i with no more gas than start
+ * did, since start reached it with a tank of at least 0. So the next
+ * candidate is i + 1, and one pass finds the start.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func canCompleteCircuit(gas []int, cost []int) int {
 	totalTank, currTank, start := 0, 0, 0
@@ -97,7 +111,11 @@ func canCompleteCircuit(gas []int, cost []int) int {
 	return start
 }
 
-func canCompleteCircuitBruteForce(gas []int, cost []int) int {
+// canCompleteCircuitNaive: try every start and drive round until the tank
+// goes negative. For comparison: LeetCode's 10⁵ stations make it 10¹⁰ steps.
+// Time: O(n²)
+// Space: O(1)
+func canCompleteCircuitNaive(gas []int, cost []int) int {
 	n := len(gas)
 
 	for start := 0; start < n; start++ {
@@ -126,12 +144,19 @@ func canCompleteCircuitBruteForce(gas []int, cost []int) int {
  *
  * Return the minimum number of clips needed so that we can cut the clips into segments that cover the entire sporting event [0, time]. If the task is impossible, return -1.
  *
+ * Sort the clips by start. Each round takes, among the clips that start by
+ * the end covered so far, the one that reaches farthest: 45's greedy, with
+ * clips as the jumps.
+ *
  * [currStart             currEnd]
  *  i:               <-     ->
  *  j:                 <-            ->
  *  k:                 <-                   ->
  *
  *  next, need to expand                   <-     ->
+ *
+ * Time: O(n log n) for the sort
+ * Space: O(1) beyond the sort
  */
 func videoStitching(clips [][]int, time int) int {
 	sort.Slice(clips, func(i, j int) bool {
@@ -159,6 +184,11 @@ func videoStitching(clips [][]int, time int) int {
 	return clipCount
 }
 
+// videoStitchingWithinRange: a variant, not a LeetCode problem, that covers
+// [timeRange[0], timeRange[1]] instead of [0, time]. Clips that end before
+// the range starts never stretch the reach, so they drop out on their own.
+// Time: O(n log n) for the sort
+// Space: O(1) beyond the sort
 func videoStitchingWithinRange(clips [][]int, timeRange []int) int {
 	rangeStart, rangeEnd := timeRange[0], timeRange[1]
 	sort.Slice(clips, func(i, j int) bool {
@@ -186,6 +216,11 @@ func videoStitchingWithinRange(clips [][]int, timeRange []int) int {
 	return clipCount
 }
 
+// videoStitchingJumpGame: 45's jump game without the sort. maxEnd[t] is the
+// farthest any clip starting at t reaches, the longest jump from t; then
+// jumps are counted across [0, time] level by level, as in 45.
+// Time: O(n + time)
+// Space: O(time)
 func videoStitchingJumpGame(clips [][]int, time int) int {
 	maxEnd := make([]int, time+1)
 	for _, clip := range clips {
@@ -215,27 +250,37 @@ func videoStitchingJumpGame(clips [][]int, time int) int {
 /**
  * 621. Task Scheduler
  *
- * but there's a constraint: there has to be a gap of at least n intervals between two tasks with the same label.
+ * Given CPU tasks as capital letters and a cooldown n, return the fewest
+ * intervals that run them all, but there's a constraint: there has to be a
+ * gap of at least n intervals between two tasks with the same label. The CPU
+ * may sit idle.
+ *
+ * The most frequent task sets a frame: maxFreq - 1 parts of n + 1 slots, each
+ * opened by it, then a last run of the maxFreqCount tasks that share the top
+ * frequency. The other tasks fill the idle slots; when they outnumber the
+ * slots, no slot needs to stay idle and the answer is len(tasks).
+ *
+ * Time: O(len(tasks))
+ * Space: O(1), one counter per letter
  */
 func leastInterval(tasks []byte, n int) int {
+	var counts [26]int
 	maxFreq := 0
-	dict := make(map[byte]int)
-
-	for i := 0; i < len(tasks); i++ {
-		dict[tasks[i]]++
-		maxFreq = max(maxFreq, dict[tasks[i]])
+	for _, task := range tasks {
+		counts[task-'A']++
+		maxFreq = max(maxFreq, counts[task-'A'])
 	}
 
 	maxFreqCount := 0
 	// if there are tasks with equal freq, then time increases
-	for _, value := range dict {
-		if value == maxFreq {
+	for _, count := range counts {
+		if count == maxFreq {
 			maxFreqCount++
 		}
 	}
 
 	partCount := maxFreq - 1
-	partLength := n - (maxFreqCount - 1) // idol slots in each part
+	partLength := n - (maxFreqCount - 1) // idle slots in each part
 	emptySlots := partCount * partLength
 	availableTasks := len(tasks) - maxFreq*maxFreqCount
 	idles := max(0, emptySlots-availableTasks)

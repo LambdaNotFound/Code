@@ -81,7 +81,7 @@
 | Divide and Conquer | 215. Kth Largest Element in an Array | [LeetCode](https://leetcode.com/problems/kth-largest-element-in-an-array/) | [divide_and_conquer/find_kth_largest.go](go/dsa/divide_and_conquer/find_kth_largest.go#L6) | [divide_and_conquer/find_kth_largest.py](python/dsa/divide_and_conquer/find_kth_largest.py#L12) | [divide_and_conquer/find_kth_largest.rs](rust/dsa/divide_and_conquer/find_kth_largest.rs#L11) |
 | Dynamic Programming | 5. Longest Palindromic Substring | [LeetCode](https://leetcode.com/problems/longest-palindromic-substring/) | [dp/palindrome.go](go/dsa/dp/palindrome.go#L4) | [dp/palindrome.py](python/dsa/dp/palindrome.py#L3) | [dp/palindrome.rs](rust/dsa/dp/palindrome.rs#L5) |
 | Dynamic Programming | 44. Wildcard Matching | [LeetCode](https://leetcode.com/problems/wildcard-matching/) | [dp/wildcard_matching.go](go/dsa/dp/wildcard_matching.go#L4) | [dp/wildcard_matching.py](python/dsa/dp/wildcard_matching.py#L10) | [dp/wildcard_matching.rs](rust/dsa/dp/wildcard_matching.rs#L7) |
-| Dynamic Programming | 45. Jump Game II | [LeetCode](https://leetcode.com/problems/jump-game-ii/) | [dp/jump_game.go](go/dsa/dp/jump_game.go#L47) | [dp/jump_game.py](python/dsa/dp/jump_game.py#L50) | [dp/jump_game.rs](rust/dsa/dp/jump_game.rs#L52) |
+| Dynamic Programming | 45. Jump Game II | [LeetCode](https://leetcode.com/problems/jump-game-ii/) | [dp/jump_game.go](go/dsa/dp/jump_game.go#L31) | [dp/jump_game.py](python/dsa/dp/jump_game.py#L38) | [dp/jump_game.rs](rust/dsa/dp/jump_game.rs#L37) |
 | Dynamic Programming | 55. Jump Game | [LeetCode](https://leetcode.com/problems/jump-game/) | [dp/jump_game.go](go/dsa/dp/jump_game.go#L6) | [dp/jump_game.py](python/dsa/dp/jump_game.py#L10) | [dp/jump_game.rs](rust/dsa/dp/jump_game.rs#L7) |
 | Dynamic Programming | 62. Unique Paths | [LeetCode](https://leetcode.com/problems/unique-paths/) | [dp/unique_paths.go](go/dsa/dp/unique_paths.go#L6) | [dp/unique_paths.py](python/dsa/dp/unique_paths.py#L12) | [dp/unique_paths.rs](rust/dsa/dp/unique_paths.rs#L7) |
 | Dynamic Programming | 64. Minimum Path Sum | [LeetCode](https://leetcode.com/problems/minimum-path-sum/) | [dp/unique_paths.go](go/dsa/dp/unique_paths.go#L56) | [dp/unique_paths.py](python/dsa/dp/unique_paths.py#L45) | [dp/unique_paths.rs](rust/dsa/dp/unique_paths.rs#L47) |
@@ -145,12 +145,12 @@
 | Graph (Topological Sort) | 269. Alien Dictionary | [LeetCode](https://leetcode.com/problems/alien-dictionary/) | [topological_sort/alien_dictionary.go](go/dsa/topological_sort/alien_dictionary.go#L1) |  |  |
 | Graph (Topological Sort) | 310. Minimum Height Trees | [LeetCode](https://leetcode.com/problems/minimum-height-trees/) | [topological_sort/find_min_height_trees.go](go/dsa/topological_sort/find_min_height_trees.go#L4) |  |  |
 | Graph (Topological Sort) | 329. Longest Increasing Path in a Matrix | [LeetCode](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/) | [topological_sort/longest_increasing_path.go](go/dsa/topological_sort/longest_increasing_path.go#L4) |  |  |
-| Graph (Topological Sort) | 630. Course Schedule III | [LeetCode](https://leetcode.com/problems/course-schedule-iii/) | [greedy/course_schedule_iii.go](go/dsa/greedy/course_schedule_iii.go#L30) |  |  |
-| Greedy | 45. Jump Game II | [LeetCode](https://leetcode.com/problems/jump-game-ii/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L29) |  |  |
-| Greedy | 55. Jump Game | [LeetCode](https://leetcode.com/problems/jump-game/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L13) |  |  |
-| Greedy | 134. Gas Station | [LeetCode](https://leetcode.com/problems/gas-station/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L72) |  |  |
-| Greedy | 621. Task Scheduler | [LeetCode](https://leetcode.com/problems/task-scheduler/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L216) |  |  |
-| Greedy | 1024. Video Stitching | [LeetCode](https://leetcode.com/problems/video-stitching/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L125) |  |  |
+| Graph (Topological Sort) | 630. Course Schedule III | [LeetCode](https://leetcode.com/problems/course-schedule-iii/) | [greedy/course_schedule_iii.go](go/dsa/greedy/course_schedule_iii.go#L9) |  |  |
+| Greedy | 45. Jump Game II | [LeetCode](https://leetcode.com/problems/jump-game-ii/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L39) |  |  |
+| Greedy | 55. Jump Game | [LeetCode](https://leetcode.com/problems/jump-game/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L12) |  |  |
+| Greedy | 134. Gas Station | [LeetCode](https://leetcode.com/problems/gas-station/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L77) |  |  |
+| Greedy | 621. Task Scheduler | [LeetCode](https://leetcode.com/problems/task-scheduler/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L251) |  |  |
+| Greedy | 1024. Video Stitching | [LeetCode](https://leetcode.com/problems/video-stitching/) | [greedy/greedy.go](go/dsa/greedy/greedy.go#L143) |  |  |
 | Hash Table | 1. Two Sum | [LeetCode](https://leetcode.com/problems/two-sum/) | [hash_table/hashmap.go](go/dsa/hash_table/hashmap.go#L6) | [hash_table/hashmap.py](python/dsa/hash_table/hashmap.py#L7) | [hash_table/hashmap.rs](rust/dsa/hash_table/hashmap.rs#L7) |
 | Hash Table | 128. Longest Consecutive Sequence | [LeetCode](https://leetcode.com/problems/longest-consecutive-sequence/) | [hash_table/set.go](go/dsa/hash_table/set.go#L4) |  |  |
 | Hash Table | 217. Contains Duplicate | [LeetCode](https://leetcode.com/problems/contains-duplicate/) | [hash_table/set.go](go/dsa/hash_table/set.go#L33) |  |  |

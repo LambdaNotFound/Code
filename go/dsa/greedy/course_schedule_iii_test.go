@@ -1,6 +1,8 @@
 package greedy
 
 import (
+	"math/rand/v2"
+	"sort"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -69,11 +71,58 @@ func Test_scheduleCourse(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := scheduleCourseHeap(tc.courses)
-			assert.Equal(t, tc.expected, got)
-
-			got = scheduleCourse(tc.courses)
-			assert.Equal(t, tc.expected, got)
+			assert.Equal(t, tc.expected, scheduleCourse(tc.courses))
 		})
 	}
+}
+
+// mostCourses tries every set of courses. A set can be taken exactly when
+// taking it in deadline order meets every deadline.
+func mostCourses(courses [][]int) int {
+	best := 0
+	for mask := 0; mask < 1<<len(courses); mask++ {
+		var chosen [][]int
+		for i, c := range courses {
+			if mask&(1<<i) != 0 {
+				chosen = append(chosen, c)
+			}
+		}
+		sort.Slice(chosen, func(i, j int) bool { return chosen[i][1] < chosen[j][1] })
+		day, ok := 0, true
+		for _, c := range chosen {
+			if day += c[0]; day > c[1] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			best = max(best, len(chosen))
+		}
+	}
+	return best
+}
+
+func Test_scheduleCourse_matchesBruteForce(t *testing.T) {
+	r := rand.New(rand.NewPCG(630, 0))
+	for trial := 0; trial < 300; trial++ {
+		courses := make([][]int, 1+r.IntN(9))
+		for i := range courses {
+			courses[i] = []int{1 + r.IntN(6), 1 + r.IntN(15)}
+		}
+		want := mostCourses(courses) // before scheduleCourse sorts courses
+		assert.Equal(t, want, scheduleCourse(courses), "%v", courses)
+	}
+}
+
+func Test_scheduleCourse_largestInput(t *testing.T) {
+	// LeetCode's 10⁴ courses: course i takes 1 day and is due on day i+1, so
+	// all fit; doubling every duration halves what fits
+	n := 10_000
+	fit, doubled := make([][]int, n), make([][]int, n)
+	for i := range fit {
+		fit[i] = []int{1, i + 1}
+		doubled[i] = []int{2, i + 1}
+	}
+	assert.Equal(t, n, scheduleCourse(fit))
+	assert.Equal(t, n/2, scheduleCourse(doubled))
 }

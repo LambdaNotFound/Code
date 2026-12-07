@@ -6,28 +6,11 @@ import (
 )
 
 /**
- * Adjacency List + Topological Sort | DAGs and topo sort
- *
- * in-degree map + adjacent map + BFS search
- *
- *    indegree := make(map[int][]int) => make(map[int]int)
- *    adjacent := make(map[int][]int)
- *    count := 0
- *
- *    for _,  prerequisite := range  prerequisites {
- *        src, dst :=  prerequisite[1], prerequisite[0]
- *
- *        indegree[dst] = append(indegree[dst], src) => indegree[dst] += 1
- *        adjacent[src] = append(adjacent[src], dst)
- *    }
- *
- * Time Complexity: O(n)
- * Space Complexity: O(n)
- *
- */
-
-/**
  * 630. Course Schedule III
+ *
+ * courses[i] = [duration, lastDay]: course i takes duration days, one course
+ * at a time, and must be finished by lastDay. Return the most courses you can
+ * take.
  *
  * Greedy + max‑heap
  *
@@ -37,14 +20,15 @@ import (
  * longest duration (top of the max‑heap). The number of courses remaining
  * in the heap is the maximum count.
  *
- * This mirrors the classic optimal solution and matches `scheduleCourseHeap`
- * so both implementations return the same result for the tests.
+ * Dropping the longest course frees the most time for one lost course, and
+ * the total fits again at once: the dropped course is at least as long as the
+ * current one, so the total is back to at most what it was before, which met
+ * an earlier deadline.
+ *
+ * Time: O(n log n)
+ * Space: O(n) for the heap
  */
 func scheduleCourse(courses [][]int) int {
-	if len(courses) == 0 {
-		return 0
-	}
-
 	day, maxHeap := 0, &MaxHeap{}
 
 	// Sort by deadline (earliest first)
@@ -68,35 +52,14 @@ func scheduleCourse(courses [][]int) int {
 	return maxHeap.Len()
 }
 
+// MaxHeap is a container/heap of ints with the largest on top.
 type MaxHeap []int
 
 func (h *MaxHeap) Less(i, j int) bool { return (*h)[i] > (*h)[j] }
 func (h *MaxHeap) Swap(i, j int)      { (*h)[i], (*h)[j] = (*h)[j], (*h)[i] }
 func (h *MaxHeap) Len() int           { return len(*h) }
-func (h *MaxHeap) Pop() (v interface{}) {
+func (h *MaxHeap) Pop() (v any) {
 	*h, v = (*h)[:h.Len()-1], (*h)[h.Len()-1]
 	return v
 }
-func (h *MaxHeap) Push(v interface{}) { *h = append(*h, v.(int)) }
-
-func scheduleCourseHeap(courses [][]int) int {
-	day, maxHeap := 0, &MaxHeap{}
-	sort.Slice(courses, func(i, j int) bool {
-		return courses[i][1] < courses[j][1]
-	})
-
-	for _, course := range courses {
-		heap.Push(maxHeap, course[0])
-		day += course[0]
-
-		if day > course[1] {
-			day -= heap.Pop(maxHeap).(int)
-		}
-
-		if day > course[1] {
-			return maxHeap.Len()
-		}
-	}
-
-	return maxHeap.Len()
-}
+func (h *MaxHeap) Push(v any) { *h = append(*h, v.(int)) }

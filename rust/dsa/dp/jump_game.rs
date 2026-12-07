@@ -12,7 +12,8 @@ impl Solution {
      *
      * table[i] is whether index i can be reached. Walk forward from each
      * reachable index, marking every index its jump covers with one slice fill,
-     * and stop at the first index nothing reaches.
+     * and stop at the first index nothing reaches. greedy/greedy.rs has the
+     * O(n) greedy version.
      *
      * Time: O(n × max jump), O(n²) at worst
      * Space: O(n)
@@ -30,22 +31,6 @@ impl Solution {
             table[i + 1..=end].fill(true); // empty when the jump is 0
         }
         table[n - 1]
-    }
-
-    // can_jump_greedy: the reachable indices always form a prefix, so the
-    // table collapses to its end, max_reach. Index i is reachable while
-    // i <= max_reach, and it stretches max_reach to i + nums[i].
-    // Time: O(n)
-    // Space: O(1)
-    pub fn can_jump_greedy(nums: Vec<i32>) -> bool {
-        let mut max_reach = 0;
-        for (i, &num) in nums.iter().enumerate() {
-            if i > max_reach {
-                return false;
-            }
-            max_reach = max_reach.max(i + num as usize);
-        }
-        true
     }
 
     /**
@@ -76,18 +61,12 @@ impl Solution {
 }
 
 /**
- * Tests: Go's cases from go/dsa/dp/jump_game_test.go, a check that 55's two
- * versions agree, and LeetCode's longest arrays.
+ * Tests: Go's cases from go/dsa/dp/jump_game_test.go, a check of both
+ * problems against BFS over indices, and LeetCode's longest arrays.
  */
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    type CanJump = fn(Vec<i32>) -> bool;
-    const CAN_JUMP: [(&str, CanJump); 2] = [
-        ("table", Solution::can_jump),
-        ("greedy", Solution::can_jump_greedy),
-    ];
 
     #[test]
     fn can_jump() {
@@ -103,15 +82,29 @@ mod tests {
             (&[1, 0, 1, 0], false),
             (&[2, 0, 0], true),
         ];
-        for (name, can_jump) in CAN_JUMP {
-            for (nums, want) in cases {
-                assert_eq!(can_jump(nums.to_vec()), want, "{name}: {nums:?}");
-            }
+        for (nums, want) in cases {
+            assert_eq!(Solution::can_jump(nums.to_vec()), want, "{nums:?}");
         }
     }
 
+    /// The fewest jumps from index 0 to each index, by BFS, or None where none reaches.
+    fn jumps_bfs(nums: &[i32]) -> Vec<Option<i32>> {
+        let mut dist = vec![None; nums.len()];
+        dist[0] = Some(0);
+        let mut queue = std::collections::VecDeque::from([0]);
+        while let Some(i) = queue.pop_front() {
+            for j in i + 1..=(i + nums[i] as usize).min(nums.len() - 1) {
+                if dist[j].is_none() {
+                    dist[j] = dist[i].map(|d| d + 1);
+                    queue.push_back(j);
+                }
+            }
+        }
+        dist
+    }
+
     #[test]
-    fn can_jump_versions_agree() {
+    fn jump_game_matches_bfs() {
         let mut state: u64 = 55;
         let mut next = |n: u64| {
             state = state
@@ -121,11 +114,15 @@ mod tests {
         };
         for _ in 0..300 {
             let nums: Vec<i32> = (0..1 + next(15)).map(|_| next(4) as i32).collect();
+            let last = jumps_bfs(&nums)[nums.len() - 1];
             assert_eq!(
                 Solution::can_jump(nums.clone()),
-                Solution::can_jump_greedy(nums.clone()),
-                "{nums:?}"
+                last.is_some(),
+                "55: {nums:?}"
             );
+            if let Some(jumps) = last {
+                assert_eq!(Solution::jump(nums.clone()), jumps, "45: {nums:?}");
+            }
         }
     }
 
@@ -149,10 +146,8 @@ mod tests {
     fn jump_game_largest_inputs() {
         // LeetCode's longest arrays, 10⁴ elements; with jumps of 1000, 45's
         // table does about 10⁷ relaxations
-        for (name, can_jump) in CAN_JUMP {
-            assert!(can_jump(vec![1; 10_000]), "{name}");
-            assert!(!can_jump(vec![0; 10_000]), "{name}");
-        }
+        assert!(Solution::can_jump(vec![1; 10_000]));
+        assert!(!Solution::can_jump(vec![0; 10_000]));
         assert_eq!(Solution::jump(vec![1; 10_000]), 9_999);
         assert_eq!(Solution::jump(vec![1000; 10_000]), 10); // ceil(9999 / 1000)
     }

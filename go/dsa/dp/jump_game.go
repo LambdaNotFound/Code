@@ -11,7 +11,7 @@ import "math"
  *
  * table[i] is whether index i can be reached. Walk forward from each
  * reachable index, marking every index its jump covers, and stop at the first
- * index nothing reaches.
+ * index nothing reaches. greedy/greedy.go has the O(n) greedy version.
  *
  * Time: O(n × max jump), O(n²) at worst
  * Space: O(n)
@@ -25,22 +25,6 @@ func canJump(nums []int) bool {
 		}
 	}
 	return table[len(nums)-1]
-}
-
-// canJumpGreedy: the reachable indices always form a prefix, so the table
-// collapses to its end, maxReach. Index i is reachable while i <= maxReach,
-// and it stretches maxReach to i + nums[i].
-// Time: O(n)
-// Space: O(1)
-func canJumpGreedy(nums []int) bool {
-	maxReach := 0
-	for i, num := range nums {
-		if i > maxReach {
-			return false
-		}
-		maxReach = max(maxReach, i+num)
-	}
-	return true
 }
 
 /**

@@ -16,6 +16,7 @@ class Solution:
     table[i] is whether index i can be reached. Walk forward from each
     reachable index, marking every index its jump covers, and stop at the first
     index nothing reaches. A slice assignment marks a whole jump at once.
+    greedy/greedy.py has the O(n) greedy version.
 
     Time: O(n × max jump), O(n²) at worst
     Space: O(n)
@@ -32,19 +33,6 @@ class Solution:
             end = min(i + nums[i], n - 1)
             table[i + 1:end + 1] = [True] * (end - i)
         return table[-1]
-
-    # canJumpGreedy: the reachable indices always form a prefix, so the table
-    # collapses to its end, max_reach. Index i is reachable while
-    # i <= max_reach, and it stretches max_reach to i + nums[i].
-    # Time: O(n)
-    # Space: O(1)
-    def canJumpGreedy(self, nums: list[int]) -> bool:
-        max_reach = 0
-        for i, num in enumerate(nums):
-            if i > max_reach:
-                return False
-            max_reach = max(max_reach, i + num)
-        return True
 
     """
     45. Jump Game II

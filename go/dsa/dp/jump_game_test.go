@@ -27,8 +27,7 @@ func Test_canJump(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, canJump(tt.nums), "table")
-			assert.Equal(t, tt.expected, canJumpGreedy(tt.nums), "greedy")
+			assert.Equal(t, tt.expected, canJump(tt.nums))
 		})
 	}
 }
@@ -54,14 +53,40 @@ func Test_jump(t *testing.T) {
 	}
 }
 
-func Test_canJump_versionsAgree(t *testing.T) {
+// jumpsBFS is the fewest jumps from index 0 to each index, by BFS over
+// indices, or -1 where none reaches; it checks 55 and 45.
+func jumpsBFS(nums []int) []int {
+	dist := make([]int, len(nums))
+	for i := range dist {
+		dist[i] = -1
+	}
+	dist[0] = 0
+	queue := []int{0}
+	for len(queue) > 0 {
+		i := queue[0]
+		queue = queue[1:]
+		for j := i + 1; j <= i+nums[i] && j < len(nums); j++ {
+			if dist[j] == -1 {
+				dist[j] = dist[i] + 1
+				queue = append(queue, j)
+			}
+		}
+	}
+	return dist
+}
+
+func Test_jumpGame_matchesBFS(t *testing.T) {
 	r := rand.New(rand.NewPCG(55, 0))
 	for trial := 0; trial < 300; trial++ {
 		nums := make([]int, 1+r.IntN(15))
 		for i := range nums {
 			nums[i] = r.IntN(4) // zeros are common, so some arrays get stuck
 		}
-		assert.Equal(t, canJump(nums), canJumpGreedy(nums), "%v", nums)
+		last := jumpsBFS(nums)[len(nums)-1]
+		assert.Equal(t, last != -1, canJump(nums), "55: %v", nums)
+		if last != -1 {
+			assert.Equal(t, last, jump(nums), "45: %v", nums)
+		}
 	}
 }
 
@@ -73,7 +98,6 @@ func Test_jumpGame_largestInputs(t *testing.T) {
 		ones[i] = 1
 	}
 	assert.True(t, canJump(ones))
-	assert.True(t, canJumpGreedy(ones))
 	assert.Equal(t, 9_999, jump(ones))
 
 	far := make([]int, 10_000)
@@ -84,5 +108,4 @@ func Test_jumpGame_largestInputs(t *testing.T) {
 
 	stuck := make([]int, 10_000) // all zeros: stuck at index 0
 	assert.False(t, canJump(stuck))
-	assert.False(t, canJumpGreedy(stuck))
 }
