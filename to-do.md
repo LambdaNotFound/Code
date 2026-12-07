@@ -31,7 +31,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `graph` | 1 | 1 | 1 | 0 |
 | [x] | `greedy` | 2 | 6 | 6 | 6 |
 | [x] | `hash_table` | 5 | 8 | 8 | 8 |
-| [ ] | `heap` | 11 | 11 | 2 | 0 |
+| [x] | `heap` | 11 | 11 | 11 | 11 |
 | [ ] | `linked_list` | 4 | 15 | 0 | 0 |
 | [ ] | `math` | 2 | 3 | 0 | 0 |
 | [ ] | `matrix` | 2 | 4 | 0 | 0 |
