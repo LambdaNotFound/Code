@@ -3,6 +3,11 @@ package divideandconquer
 /**
  * QuickSelect
  *
+ * Returns the k-th smallest element (0-indexed) of nums, reordering nums in
+ * place. The textbook version: the last element is the pivot, and only the
+ * side holding k is searched further. findKthLargest in find_kth_largest.go
+ * is the hardened version, with a random pivot and a three-way split.
+ *
  * Time average O(n) — each partition eliminates roughly half the remaining
  *                      range, and only the side containing k is recursed into
  * Time worst case O(n²) — bad pivot choices (e.g. already-sorted input with a
@@ -14,10 +19,10 @@ package divideandconquer
  *
  */
 func QuickSelect(nums []int, k int) int {
-	var quickSelect func(nums []int, lo, hi, k int) int
-
-	// qs returns the k-th smallest element (0-indexed) in nums[lo..hi].
-	quickSelect = func(nums []int, lo, hi, k int) int {
+	// quickSelect returns the k-th smallest element (0-indexed) of nums,
+	// which lies in nums[lo..hi].
+	var quickSelect func(lo, hi int) int
+	quickSelect = func(lo, hi int) int {
 		if lo == hi {
 			return nums[lo]
 		}
@@ -36,10 +41,10 @@ func QuickSelect(nums []int, k int) int {
 		if k == p {
 			return nums[p]
 		} else if k < p {
-			return quickSelect(nums, lo, p-1, k)
+			return quickSelect(lo, p-1)
 		}
-		return quickSelect(nums, p+1, hi, k)
+		return quickSelect(p+1, hi)
 	}
 
-	return quickSelect(nums, 0, len(nums)-1, k)
+	return quickSelect(0, len(nums)-1)
 }

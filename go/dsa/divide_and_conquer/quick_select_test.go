@@ -1,17 +1,12 @@
 package divideandconquer
 
 import (
+	"math/rand/v2"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
-
-// helper: copy before calling so the caller's slice is not mutated.
-func quickSelect(nums []int, k int) int {
-	cp := make([]int, len(nums))
-	copy(cp, nums)
-	return QuickSelect(cp, k)
-}
 
 func Test_QuickSelect(t *testing.T) {
 	tests := []struct {
@@ -101,7 +96,22 @@ func Test_QuickSelect(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, quickSelect(tt.nums, tt.k))
+			// a copy, so the table's slice is not reordered
+			assert.Equal(t, tt.expected, QuickSelect(slices.Clone(tt.nums), tt.k))
 		})
+	}
+}
+
+func Test_QuickSelect_matchesSort(t *testing.T) {
+	r := rand.New(rand.NewPCG(4, 0))
+	for trial := 0; trial < 300; trial++ {
+		nums := make([]int, 1+r.IntN(30))
+		for i := range nums {
+			nums[i] = r.IntN(11) - 5
+		}
+		sorted := sortedCopy(nums)
+		for k := range nums {
+			assert.Equal(t, sorted[k], QuickSelect(slices.Clone(nums), k), "%v k=%d", nums, k)
+		}
 	}
 }
