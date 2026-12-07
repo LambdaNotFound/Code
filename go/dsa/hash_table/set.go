@@ -5,6 +5,13 @@ package hashtable
  *
  * Hash Set: map[int]bool
  *     iterate through keys
+ *
+ * Only a number with no num-1 in the set starts a run, so each run is walked
+ * once, from its start, and every number is visited a constant number of
+ * times overall.
+ *
+ * Time: O(n)
+ * Space: O(n)
  */
 func longestConsecutive(nums []int) int {
 	numSet := make(map[int]bool)
@@ -31,6 +38,9 @@ func longestConsecutive(nums []int) int {
 
 /**
  * 217. Contains Duplicate
+ *
+ * Time: O(n)
+ * Space: O(n)
  */
 func containsDuplicate(nums []int) bool {
 	seen := make(map[int]struct{})

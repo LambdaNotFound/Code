@@ -3,10 +3,20 @@ package hashtable
 import "sort"
 
 /**
- * Analyze User Website Visit Pattern
+ * 1152. Analyze User Website Visit Pattern
  *
+ * Each visit is username[i], timestamp[i] and website[i]. A pattern is three
+ * websites in order, and its score is the number of users who visited them in
+ * that order, not necessarily one right after another. Return the pattern
+ * with the highest score, the lexicographically smallest on a tie.
+ *
+ * Group the visits by user and sort each user's by time, then count every
+ * ordered triple of a user's websites once per user: a set per user makes a
+ * user who repeats a pattern still add only 1.
+ *
+ * Time: O(n log n + U × L³), U users with at most L visits each
+ * Space: O(P), P the distinct patterns
  */
-
 func mostVisitedPattern(username []string, timestamp []int, website []string) []string {
 	type log struct {
 		username  string
@@ -39,17 +49,22 @@ func mostVisitedPattern(username []string, timestamp []int, website []string) []
 		}
 	}
 
-	// counting patterns
+	// counting patterns, each once per user
 	patternScore := make(map[[3]string]int)
 	for _, sequence := range sequenceByUser {
 		if len(sequence) < 3 {
 			continue
 		}
 
+		seen := make(map[[3]string]bool)
 		for i := 0; i < len(sequence); i++ {
 			for j := i + 1; j < len(sequence); j++ {
 				for k := j + 1; k < len(sequence); k++ {
-					patternScore[[3]string{sequence[i], sequence[j], sequence[k]}]++
+					pattern := [3]string{sequence[i], sequence[j], sequence[k]}
+					if !seen[pattern] {
+						seen[pattern] = true
+						patternScore[pattern]++
+					}
 				}
 			}
 		}
@@ -80,6 +95,11 @@ func mostVisitedPattern(username []string, timestamp []int, website []string) []
 	return res[0]
 }
 
+// mostVisitedPatternClaude: the same once-per-user count, with each user's
+// visits kept as (time, site) pairs, and one pass over the counts that keeps
+// the best pattern so far instead of collecting and sorting every tie.
+// Time: O(n log n + U × L³)
+// Space: O(P)
 func mostVisitedPatternClaude(username []string, timestamp []int, website []string) []string {
 	type visit struct {
 		time int
@@ -130,6 +150,7 @@ func mostVisitedPatternClaude(username []string, timestamp []int, website []stri
 	return []string{best[0], best[1], best[2]}
 }
 
+// lessPattern reports whether pattern a sorts before pattern b.
 func lessPattern(a, b [3]string) bool {
 	if a[0] != b[0] {
 		return a[0] < b[0]

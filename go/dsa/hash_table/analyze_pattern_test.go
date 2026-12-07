@@ -1,6 +1,9 @@
 package hashtable
 
 import (
+	"math/rand/v2"
+	"slices"
+	"sort"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -74,6 +77,15 @@ func Test_mostVisitedPattern(t *testing.T) {
 			website:   []string{"a", "b", "c", "a", "b", "d"},
 			expected:  []string{"a", "b", "c"},
 		},
+		{
+			// u1 visits x, y, z twice: four ordered triples of one pattern, but
+			// one user, so (x, y, z) scores 1 while (a, b, c) scores 2
+			name:      "user_repeating_a_pattern_counts_once",
+			username:  []string{"u1", "u1", "u1", "u1", "u1", "u1", "u2", "u2", "u2", "u3", "u3", "u3"},
+			timestamp: []int{1, 2, 3, 4, 5, 6, 1, 2, 3, 1, 2, 3},
+			website:   []string{"x", "y", "z", "x", "y", "z", "a", "b", "c", "a", "b", "c"},
+			expected:  []string{"a", "b", "c"},
+		},
 	}
 
 	for _, tt := range tests {
@@ -132,5 +144,77 @@ func Test_lessPattern(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, lessPattern(tt.a, tt.b))
 		})
+	}
+}
+
+// mostVisitedReference scores every possible pattern by asking each user
+// whether it is a subsequence of their visits in time order.
+func mostVisitedReference(username []string, timestamp []int, website []string) []string {
+	order := make([]int, len(username))
+	for i := range order {
+		order[i] = i
+	}
+	sort.Slice(order, func(a, b int) bool { return timestamp[order[a]] < timestamp[order[b]] })
+	visits := map[string][]string{}
+	sites := map[string]bool{}
+	for _, i := range order {
+		visits[username[i]] = append(visits[username[i]], website[i])
+		sites[website[i]] = true
+	}
+	var names []string
+	for site := range sites {
+		names = append(names, site)
+	}
+	sort.Strings(names) // patterns are tried in lexicographic order
+
+	isSubsequence := func(pattern []string, seq []string) bool {
+		k := 0
+		for _, site := range seq {
+			if k < len(pattern) && site == pattern[k] {
+				k++
+			}
+		}
+		return k == len(pattern)
+	}
+	var best []string
+	bestScore := 0
+	for _, a := range names {
+		for _, b := range names {
+			for _, c := range names {
+				pattern := []string{a, b, c}
+				score := 0
+				for _, seq := range visits {
+					if isSubsequence(pattern, seq) {
+						score++
+					}
+				}
+				if score > bestScore {
+					best, bestScore = pattern, score
+				}
+			}
+		}
+	}
+	return best
+}
+
+func Test_mostVisitedPattern_matchesReference(t *testing.T) {
+	r := rand.New(rand.NewPCG(1152, 0))
+	users := []string{"ann", "bob", "cid"}
+	sites := []string{"a", "b", "c", "d"}
+	for trial := 0; trial < 300; trial++ {
+		n := 3 + r.IntN(10)
+		username, timestamp, website := make([]string, n), r.Perm(n), make([]string, n)
+		for i := range username {
+			username[i] = users[r.IntN(len(users))]
+			website[i] = sites[r.IntN(len(sites))]
+		}
+		username[0], username[1], username[2] = "ann", "ann", "ann" // someone has 3 visits
+		want := mostVisitedReference(username, timestamp, website)
+		for name, visited := range map[string]func([]string, []int, []string) []string{
+			"original": mostVisitedPattern, "claude": mostVisitedPatternClaude,
+		} {
+			got := visited(slices.Clone(username), slices.Clone(timestamp), slices.Clone(website))
+			assert.Equal(t, want, got, "%s: %v %v %v", name, username, timestamp, website)
+		}
 	}
 }

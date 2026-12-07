@@ -20,6 +20,12 @@ import "slices"
  *    then s1+s2 is palindrome. <= abcded + cba
  *    [0: cut] [cut+1: ]
  *     reverse  palin
+ *
+ * idxMap maps each word's reverse to its index, so each case is one lookup.
+ *
+ * Time: O(n × k²), k the longest word: each of a word's k cuts checks a
+ * palindrome and builds a substring
+ * Space: O(n × k) for the map
  */
 func palindromePairs(words []string) [][]int {
 	idxMap := make(map[string]int)
