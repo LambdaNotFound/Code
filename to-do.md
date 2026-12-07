@@ -30,7 +30,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `dp` | 18 | 29 | 29 | 29 |
 | [x] | `graph` | 1 | 1 | 1 | 0 |
 | [x] | `greedy` | 2 | 6 | 6 | 6 |
-| [ ] | `hash_table` | 5 | 8 | 3 | 1 |
+| [x] | `hash_table` | 5 | 8 | 8 | 8 |
 | [ ] | `heap` | 11 | 11 | 2 | 0 |
 | [ ] | `linked_list` | 4 | 15 | 0 | 0 |
 | [ ] | `math` | 2 | 3 | 0 | 0 |
@@ -63,7 +63,7 @@ Decided 12-06-2026: a problem LeetCode offers no Rust template for gets no Rust 
 
 ### Premium problems, not checked
 
-LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The thirteen marked "has Rust" already have a Rust solution here, written before the check.
+LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The fourteen marked "has Rust" already have a Rust solution here, written before the check.
 
 - [ ] 157 Read N Characters Given Read4
 - [ ] 163 Missing Ranges (has Rust)
@@ -89,7 +89,7 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [ ] 759 Employee Free Time
 - [ ] 772 Basic Calculator III
 - [ ] 1087 Brace Expansion (has Rust)
-- [ ] 1152 Analyze User Website Visit Pattern
+- [ ] 1152 Analyze User Website Visit Pattern (has Rust)
 - [ ] 1197 Minimum Knight Moves (has Rust)
 - [ ] 1229 Meeting Scheduler (has Rust)
 - [ ] 1429 First Unique Number (has Rust)
