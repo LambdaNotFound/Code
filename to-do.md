@@ -29,7 +29,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `divide_and_conquer` | 4 | 3 | 3 | 3 |
 | [x] | `dp` | 18 | 29 | 29 | 29 |
 | [x] | `graph` | 1 | 1 | 1 | 0 |
-| [ ] | `greedy` | 2 | 6 | 0 | 0 |
+| [x] | `greedy` | 2 | 6 | 6 | 6 |
 | [ ] | `hash_table` | 5 | 8 | 3 | 1 |
 | [ ] | `heap` | 11 | 11 | 2 | 0 |
 | [ ] | `linked_list` | 4 | 15 | 0 | 0 |
