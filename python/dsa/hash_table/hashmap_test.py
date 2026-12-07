@@ -1,10 +1,11 @@
 """
-Unit tests for hashmap.py — Two Sum (1), Ransom Note (383), Valid Anagram (242)
+Unit tests for hashmap.py — Two Sum (1), Ransom Note (383), Valid Anagram (242),
+and the digit-count encoding
 """
 
 import pytest
 
-from dsa.hash_table.hashmap import Solution
+from dsa.hash_table.hashmap import Solution, encode
 
 # ── 1. Two Sum ────────────────────────────────────────────────────────────────
 
@@ -29,7 +30,8 @@ from dsa.hash_table.hashmap import Solution
     # large values; 1_000_000 + 1 = 1_000_001
     ([1_000_000, 999_999, 1],       1_000_001,  [0, 2]),
     # no valid pair → None
-    ([1, 2, 3],                     10,         None),
+    # no answer: an empty list, where Go returns nil
+    ([1, 2, 3],                     10,         []),
 ])
 def test_two_sum(nums, target, want):
     assert Solution().twoSum(nums, target) == want
@@ -108,3 +110,16 @@ def test_can_construct(ransom_note, magazine, want):
 ])
 def test_isAnagram(s, t, want):
     assert Solution().isAnagram(s, t) == want
+
+
+@pytest.mark.parametrize("s, want", [
+    # same cases as Test_encode in go/dsa/hash_table/hashmap_test.go
+    ("13612344", "2123161112132414"),
+    ("aaa",      "3a2a1a"),
+    ("abc",      "1a1b1c"),
+    ("z",        "1z"),
+    ("aabb",     "2a1a2b1b"),
+    ("aba",      "2a1b1a"),
+])
+def test_encode(s, want):
+    assert encode(s) == want
