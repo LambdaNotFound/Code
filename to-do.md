@@ -25,7 +25,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `bitmask` | 1 | 0 | 0 | 0 |
 | [x] | `counting` | 1 | 1 | 1 | 1 |
 | [x] | `design` | 18 | 19 | 19 | 19 |
-| [ ] | `dfs` | 4 | 6 | 0 | 0 |
+| [x] | `dfs` | 4 | 6 | 6 | 6 |
 | [ ] | `divide_and_conquer` | 4 | 3 | 0 | 0 |
 | [ ] | `dp` | 19 | 30 | 6 | 1 |
 | [ ] | `graph` | 1 | 1 | 0 | 0 |
@@ -63,7 +63,7 @@ Decided 12-06-2026: a problem LeetCode offers no Rust template for gets no Rust 
 
 ### Premium problems, not checked
 
-LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The twelve marked "has Rust" already have a Rust solution here, written before the check.
+LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The thirteen marked "has Rust" already have a Rust solution here, written before the check.
 
 - [ ] 157 Read N Characters Given Read4
 - [ ] 163 Missing Ranges (has Rust)
@@ -76,7 +76,7 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [ ] 285 Inorder Successor in BST (has Rust)
 - [ ] 311 Sparse Matrix Multiplication
 - [ ] 323 Number of Connected Components in an Undirected Graph
-- [ ] 339 Nested List Weight Sum
+- [ ] 339 Nested List Weight Sum (has Rust)
 - [ ] 340 Longest Substring with At Most K Distinct Characters
 - [ ] 362 Design Hit Counter (has Rust)
 - [ ] 408 Valid Word Abbreviation
