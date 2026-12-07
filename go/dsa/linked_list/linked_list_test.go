@@ -1,8 +1,12 @@
 package linkedlist
 
 import (
+	"fmt"
 	. "gocode/dsa/types"
 	"gocode/dsa/utils"
+	"math/big"
+	"math/rand/v2"
+	"slices"
 
 	"testing"
 
@@ -28,9 +32,8 @@ func Test_reverseList(t *testing.T) {
 				name string
 				fn   func(*ListNode) *ListNode
 			}{
-				{"iterative", reverseList_iterative},
-				{"recursive", reverseList_recursive},
-				{"recursive_alt", reverseList},
+				{"iterative", reverseList},
+				{"recursive", reverseListRecursive},
 			}
 			for _, impl := range impls {
 				head := utils.CreateLinkedList(tc.input)
@@ -297,81 +300,59 @@ func Test_copyRandomList(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			head := tt.build()
-			got := copyRandomList(head)
-
-			assert.True(t, verifyCopyRandomList(head, got))
+			for name, copyList := range map[string]func(*Node) *Node{"weaving": copyRandomList, "hash_map": copyRandomListHashMap} {
+				head := tt.build()
+				before := randomListShape(head)
+				got := copyList(head)
+				assert.True(t, verifyCopyRandomList(head, got), name)
+				assert.Equal(t, before, randomListShape(head), "%s changed its input", name)
+			}
 		})
 	}
 }
 
-// verifyCopyRandomList checks that got is a valid deep copy of head:
-// same structure (Next chain), same values, same Random relationships,
-// and no shared node pointers between original and copy.
-//
-// TODO: simplify this method.
+// verifyCopyRandomList checks that got is a deep copy of head: the same
+// values, Random pointers aimed at the same positions, and no node shared.
 func verifyCopyRandomList(head, got *Node) bool {
-	if head == nil && got == nil {
-		return true
-	}
-	if head == nil || got == nil {
+	originals, originalAt := indexRandomList(head)
+	copies, copyAt := indexRandomList(got)
+	if len(originals) != len(copies) {
 		return false
 	}
-
-	// Build index map for original list: node -> index
-	origIdx := make(map[*Node]int)
-	for i, cur := 0, head; cur != nil; cur, i = cur.Next, i+1 {
-		origIdx[cur] = i
-	}
-
-	// Build ordered slice of original nodes by index
-	n := len(origIdx)
-	origNodes := make([]*Node, n)
-	for cur := head; cur != nil; cur = cur.Next {
-		origNodes[origIdx[cur]] = cur
-	}
-
-	// Traverse copy and verify structure + deep-copy property
-	copyCur := got
-	for i := 0; copyCur != nil; copyCur, i = copyCur.Next, i+1 {
-		if i >= n {
+	for i, c := range copies {
+		if _, shared := originalAt[c]; shared {
 			return false
 		}
-		orig := origNodes[i]
-
-		// Deep copy: copy node must not be in original set
-		if _, inOrig := origIdx[copyCur]; inOrig {
+		o := originals[i]
+		j, inCopy := copyAt[c.Random] // a Random into the original list is not in copyAt
+		if c.Val != o.Val || !inCopy || j != originalAt[o.Random] {
 			return false
 		}
-		// Same value
-		if copyCur.Val != orig.Val {
-			return false
-		}
-		// Random: if orig has random at index j, copy must have random pointing to copy node at j
-		if orig.Random != nil {
-			if copyCur.Random == nil {
-				return false
-			}
-			j := origIdx[orig.Random]
-			// copyCur.Random must be the j-th copy node; verify by walking
-			copyJ := got
-			for k := 0; k < j && copyJ != nil; k++ {
-				copyJ = copyJ.Next
-			}
-			if copyJ != copyCur.Random {
-				return false
-			}
-		} else {
-			if copyCur.Random != nil {
-				return false
-			}
-		}
 	}
-	if copyCur != nil {
-		return false
-	}
-
 	return true
+}
+
+// indexRandomList lists a 138 list's nodes and maps each to its position,
+// and nil to -1.
+func indexRandomList(head *Node) ([]*Node, map[*Node]int) {
+	var nodes []*Node
+	at := map[*Node]int{nil: -1}
+	for cur := head; cur != nil; cur = cur.Next {
+		at[cur] = len(nodes)
+		nodes = append(nodes, cur)
+	}
+	return nodes, at
+}
+
+// randomListShape is each node's value and its Random's position, to check
+// that a copy left the original as it was.
+func randomListShape(head *Node) [][2]int {
+	nodes, at := indexRandomList(head)
+	shape := make([][2]int, len(nodes))
+	for i, node := range nodes {
+		shape[i] = [2]int{node.Val, at[node.Random]}
+	}
+	return shape
 }
 
 func Test_removeNthFromEnd(t *testing.T) {
@@ -409,6 +390,7 @@ func Test_rotateRight(t *testing.T) {
 		{"k=length", []int{1, 2, 3}, 3, []int{1, 2, 3}},
 		{"k_gt_length", []int{1, 2, 3}, 5, []int{2, 3, 1}}, // 5 % 3 = 2, last 2 move to front
 		{"single_node", []int{1}, 10, []int{1}},
+		{"empty", []int{}, 3, []int{}},
 		{"two_nodes", []int{1, 2}, 1, []int{2, 1}},
 	}
 
@@ -460,7 +442,7 @@ func Test_oddEvenList(t *testing.T) {
 			got := oddEvenList(utils.CreateLinkedList(tc.input))
 			assert.True(t, utils.VerifyLinkedLists(utils.CreateLinkedList(tc.expected), got))
 
-			got = oddEvenListCalude(utils.CreateLinkedList(tc.input))
+			got = oddEvenListClaude(utils.CreateLinkedList(tc.input))
 			assert.True(t, utils.VerifyLinkedLists(utils.CreateLinkedList(tc.expected), got))
 		})
 	}
@@ -486,4 +468,211 @@ func Test_reverseKGroup(t *testing.T) {
 			assert.True(t, utils.VerifyLinkedLists(utils.CreateLinkedList(tc.expected), got))
 		})
 	}
+}
+
+// values reads a list into a slice, nil for an empty list.
+func values(head *ListNode) []int {
+	var vals []int
+	for ; head != nil; head = head.Next {
+		vals = append(vals, head.Val)
+	}
+	return vals
+}
+
+// randomValues is up to maxLen values from 0 to maxVal, nil when empty, as
+// values returns for an empty list.
+func randomValues(r *rand.Rand, maxLen, maxVal int) []int {
+	n := r.IntN(maxLen + 1)
+	if n == 0 {
+		return nil
+	}
+	vals := make([]int, n)
+	for i := range vals {
+		vals[i] = r.IntN(maxVal + 1)
+	}
+	return vals
+}
+
+func Test_linkedList_matchesSlices(t *testing.T) {
+	// each function against the same change made to a plain slice
+	r := rand.New(rand.NewPCG(206, 0))
+	for trial := 0; trial < 300; trial++ {
+		vals := randomValues(r, 12, 9)
+		n := len(vals)
+
+		reversed := slices.Clone(vals)
+		slices.Reverse(reversed)
+		assert.Equal(t, reversed, values(reverseList(utils.CreateLinkedList(vals))), "206: %v", vals)
+		assert.Equal(t, reversed, values(reverseListRecursive(utils.CreateLinkedList(vals))), "206 recursive: %v", vals)
+
+		swapped := slices.Clone(vals)
+		for i := 0; i+1 < n; i += 2 {
+			swapped[i], swapped[i+1] = swapped[i+1], swapped[i]
+		}
+		assert.Equal(t, swapped, values(swapPairs(utils.CreateLinkedList(vals))), "24: %v", vals)
+
+		k := 1 + r.IntN(30)
+		var rotated []int
+		if n > 0 {
+			rotated = append(slices.Clone(vals[n-k%n:]), vals[:n-k%n]...)
+		}
+		assert.Equal(t, rotated, values(rotateRight(utils.CreateLinkedList(vals), k)), "61: %v k=%d", vals, k)
+
+		var oddEven []int
+		for i := 0; i < n; i += 2 {
+			oddEven = append(oddEven, vals[i])
+		}
+		for i := 1; i < n; i += 2 {
+			oddEven = append(oddEven, vals[i])
+		}
+		assert.Equal(t, oddEven, values(oddEvenList(utils.CreateLinkedList(vals))), "328: %v", vals)
+		assert.Equal(t, oddEven, values(oddEvenListClaude(utils.CreateLinkedList(vals))), "328 claude: %v", vals)
+
+		if n == 0 {
+			continue // 25, 19 and 876 promise at least one node
+		}
+
+		k = 1 + r.IntN(n)
+		grouped := slices.Clone(vals)
+		for i := 0; i+k <= n; i += k {
+			slices.Reverse(grouped[i : i+k])
+		}
+		assert.Equal(t, grouped, values(reverseKGroup(utils.CreateLinkedList(vals), k)), "25: %v k=%d", vals, k)
+
+		fromEnd := 1 + r.IntN(n)
+		removed := slices.Delete(slices.Clone(vals), n-fromEnd, n-fromEnd+1)
+		if len(removed) == 0 {
+			removed = nil
+		}
+		assert.Equal(t, removed, values(removeNthFromEnd(utils.CreateLinkedList(vals), fromEnd)), "19: %v n=%d", vals, fromEnd)
+
+		assert.Equal(t, vals[n/2:], values(middleNode(utils.CreateLinkedList(vals))), "876: %v", vals)
+	}
+}
+
+func Test_mergeTwoLists_matchesSorting(t *testing.T) {
+	r := rand.New(rand.NewPCG(21, 0))
+	for trial := 0; trial < 300; trial++ {
+		a, b := randomValues(r, 8, 9), randomValues(r, 8, 9)
+		slices.Sort(a)
+		slices.Sort(b)
+		want := slices.Sorted(slices.Values(append(slices.Clone(a), b...)))
+		if len(want) == 0 {
+			want = nil
+		}
+		assert.Equal(t, want, values(mergeTwoLists(utils.CreateLinkedList(a), utils.CreateLinkedList(b))), "%v %v", a, b)
+	}
+}
+
+// digitsOf is a number's digits, lowest first, as 2 stores them.
+func digitsOf(number *big.Int) []int {
+	text := number.String()
+	digits := make([]int, len(text))
+	for i := range text {
+		digits[len(text)-1-i] = int(text[i] - '0')
+	}
+	return digits
+}
+
+func Test_addTwoNumbers_matchesBigInt(t *testing.T) {
+	r := rand.New(rand.NewPCG(2, 0))
+	for trial := 0; trial < 300; trial++ {
+		a, b := new(big.Int), new(big.Int)
+		a.SetString(fmt.Sprint(r.Uint64()>>r.IntN(64)), 10)
+		b.SetString(fmt.Sprint(r.Uint64()>>r.IntN(64)), 10)
+		want := digitsOf(new(big.Int).Add(a, b))
+		got := values(addTwoNumbers(utils.CreateLinkedList(digitsOf(a)), utils.CreateLinkedList(digitsOf(b))))
+		assert.Equal(t, want, got, "%v + %v", a, b)
+	}
+	// LeetCode's longest numbers, 100 digits: 10¹⁰⁰ - 1 plus 1
+	nines := []int{}
+	for range 100 {
+		nines = append(nines, 9)
+	}
+	want := append(make([]int, 100), 1)
+	assert.Equal(t, want, values(addTwoNumbers(utils.CreateLinkedList(nines), utils.CreateLinkedList([]int{1}))))
+}
+
+func Test_hasCycle_random(t *testing.T) {
+	// the tail links back to node pos, or to nothing when pos is -1
+	r := rand.New(rand.NewPCG(141, 0))
+	for trial := 0; trial < 300; trial++ {
+		n := r.IntN(12)
+		nodes := make([]*ListNode, n)
+		for i := range nodes {
+			nodes[i] = &ListNode{Val: i}
+			if i > 0 {
+				nodes[i-1].Next = nodes[i]
+			}
+		}
+		pos := -1
+		if n > 0 && r.IntN(2) == 0 {
+			pos = r.IntN(n)
+			nodes[n-1].Next = nodes[pos]
+		}
+		var head *ListNode
+		if n > 0 {
+			head = nodes[0]
+		}
+		assert.Equal(t, pos != -1, hasCycle(head), "n=%d pos=%d", n, pos)
+	}
+}
+
+func Test_copyRandomList_random(t *testing.T) {
+	r := rand.New(rand.NewPCG(138, 0))
+	for trial := 0; trial < 300; trial++ {
+		build := func(seed uint64) *Node {
+			pick := rand.New(rand.NewPCG(seed, 0))
+			nodes := make([]*Node, pick.IntN(12))
+			for i := range nodes {
+				nodes[i] = &Node{Val: pick.IntN(5)}
+				if i > 0 {
+					nodes[i-1].Next = nodes[i]
+				}
+			}
+			for _, node := range nodes {
+				if j := pick.IntN(len(nodes) + 1); j < len(nodes) {
+					node.Random = nodes[j]
+				}
+			}
+			if len(nodes) == 0 {
+				return nil
+			}
+			return nodes[0]
+		}
+		seed := r.Uint64()
+		for name, copyList := range map[string]func(*Node) *Node{"weaving": copyRandomList, "hash_map": copyRandomListHashMap} {
+			head := build(seed)
+			before := randomListShape(head)
+			got := copyList(head)
+			assert.True(t, verifyCopyRandomList(head, got), "%s: %v", name, before)
+			assert.Equal(t, before, randomListShape(head), "%s changed its input", name)
+		}
+	}
+}
+
+func Test_linkedList_largestInputs(t *testing.T) {
+	// 206: LeetCode's 5000 nodes, 5000 frames deep for the recursive version
+	vals := make([]int, 5000)
+	for i := range vals {
+		vals[i] = i
+	}
+	reversed := slices.Clone(vals)
+	slices.Reverse(reversed)
+	assert.Equal(t, reversed, values(reverseList(utils.CreateLinkedList(vals))))
+	assert.Equal(t, reversed, values(reverseListRecursive(utils.CreateLinkedList(vals))))
+
+	// 138: LeetCode's 1000 nodes, each Random aimed at its mirror
+	nodes := make([]*Node, 1000)
+	for i := range nodes {
+		nodes[i] = &Node{Val: i}
+		if i > 0 {
+			nodes[i-1].Next = nodes[i]
+		}
+	}
+	for i, node := range nodes {
+		node.Random = nodes[len(nodes)-1-i]
+	}
+	assert.True(t, verifyCopyRandomList(nodes[0], copyRandomList(nodes[0])))
+	assert.True(t, verifyCopyRandomList(nodes[0], copyRandomListHashMap(nodes[0])))
 }

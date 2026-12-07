@@ -6,7 +6,12 @@ import (
 
 /**
  * 21. Merge Two Sorted Lists
- * 23. Merge k Sorted Lists
+ *
+ * Link the smaller head onto a dummy node's tail until one list runs out,
+ * then attach the rest of the other. heap/merge_k_lists.go merges k lists.
+ *
+ * Time: O(m + n)
+ * Space: O(1)
  */
 func mergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
 	dummy := ListNode{}
@@ -34,24 +39,14 @@ func mergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
 
 /**
  * 206. Reverse Linked List
- * 1). iterative impl
- * 2). recursive impl
+ *
+ * Walk the list once, pointing each node back at the one before it.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func reverseList(head *ListNode) *ListNode {
-	if head == nil || head.Next == nil {
-		return head
-	}
-
-	tail := head.Next
-	newHead := reverseList(tail)
-	head.Next = nil // reset pointer
-	tail.Next = head
-
-	return newHead
-}
-
-func reverseList_iterative(head *ListNode) *ListNode {
-	pre := (*ListNode)(nil)
+	var pre *ListNode
 	for cur := head; cur != nil; {
 		next := cur.Next
 		cur.Next = pre
@@ -61,14 +56,19 @@ func reverseList_iterative(head *ListNode) *ListNode {
 	return pre
 }
 
-func reverseList_recursive(head *ListNode) *ListNode {
+// reverseListRecursive: reverse everything after head, whose first node,
+// tail, becomes the reversed part's last; then hang head after tail.
+// Time: O(n)
+// Space: O(n) for the recursion, 5000 frames at LeetCode's limit
+func reverseListRecursive(head *ListNode) *ListNode {
 	if head == nil || head.Next == nil {
 		return head
 	}
 
-	newHead := reverseList_recursive(head.Next)
-	head.Next.Next = head
-	head.Next = nil
+	tail := head.Next
+	newHead := reverseListRecursive(tail)
+	head.Next = nil // reset pointer
+	tail.Next = head
 
 	return newHead
 }
@@ -76,12 +76,16 @@ func reverseList_recursive(head *ListNode) *ListNode {
 /**
  * 24. Swap Nodes in Pairs
  *
- * //    node1    node2    node3
- * //    nTail    nHead
- * //    nHead.Next        nTail.Next
- * //             pre.Next
- * //    pre      nTail
+ * pre is the node before the pair, a dummy at first. Each swap relinks
  *
+ *     pre -> newTail -> newHead -> rest
+ * into
+ *     pre -> newHead -> newTail -> rest
+ *
+ * and pre moves on to newTail, now the pair's second node.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func swapPairs(head *ListNode) *ListNode {
 	dummy := ListNode{Next: head}
@@ -102,6 +106,14 @@ func swapPairs(head *ListNode) *ListNode {
 
 /**
  * 25. Reverse Nodes in k-Group
+ *
+ * Count the nodes, then reverse each of the count / k full groups in place:
+ * the group's first node, curr, stays put while each node after it moves to
+ * the group's front, right after prev. A last group shorter than k stays as
+ * it is.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func reverseKGroup(head *ListNode, k int) *ListNode {
 	var count int
@@ -130,6 +142,13 @@ func reverseKGroup(head *ListNode, k int) *ListNode {
 
 /**
  * 19. Remove Nth Node From End of List
+ *
+ * fast starts n nodes ahead, so when it runs off the end, slow is the nth
+ * node from the end and pre the node before it, the dummy when slow is the
+ * head.
+ *
+ * Time: O(L), one pass
+ * Space: O(1)
  */
 func removeNthFromEnd(head *ListNode, n int) *ListNode {
 	fast, slow := head, head
@@ -158,8 +177,11 @@ func removeNthFromEnd(head *ListNode, n int) *ListNode {
  *     1. the faster pointer is 1 step behind the slow pointer
  *     2. the faster pointer is 2 step behind the slow pointer
  *
- * in case 1, fater pointer will meet slow pointer in next step
+ * in case 1, faster pointer will meet slow pointer in next step
  * in case 2, it will reduces to case 1 in next step
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func hasCycle(head *ListNode) bool {
 	fast, slow := head, head
@@ -175,6 +197,12 @@ func hasCycle(head *ListNode) bool {
 
 /**
  * 876. Middle of the Linked List
+ *
+ * fast moves two nodes for each one slow moves, so slow is halfway when fast
+ * reaches the end: the second middle on an even length, as LeetCode asks.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func middleNode(head *ListNode) *ListNode {
 	fast, slow := head, head
@@ -189,9 +217,15 @@ func middleNode(head *ListNode) *ListNode {
 /**
  * 138. Copy List with Random Pointer
  *
- * 1. Hash map. O(n) time and O(n) space.
- * 2. In-place weaving. No extra space needed.
+ * 1. Hash map from each node to its copy: O(n) time and O(n) space;
+ *    copyRandomListHashMap below.
+ * 2. In-place weaving: put each copy right after its original, so an
+ *    original's Random.Next is its random node's copy. Set the copies'
+ *    Random pointers that way, then unweave the two lists, which leaves the
+ *    input as it was.
  *
+ * Time: O(n)
+ * Space: O(1) beyond the copies
  */
 func copyRandomList(head *Node) *Node {
 	for cur := head; cur != nil; { // Weave copied nodes into the original list
@@ -228,8 +262,32 @@ func copyRandomList(head *Node) *Node {
 	return dummy.Next
 }
 
+// copyRandomListHashMap: map each node to a new copy in one pass, then set
+// each copy's Next and Random through the map in a second. nil maps to nil,
+// so neither pointer needs a check.
+// Time: O(n)
+// Space: O(n) for the map
+func copyRandomListHashMap(head *Node) *Node {
+	copies := map[*Node]*Node{nil: nil}
+	for cur := head; cur != nil; cur = cur.Next {
+		copies[cur] = &Node{Val: cur.Val}
+	}
+	for cur := head; cur != nil; cur = cur.Next {
+		copies[cur].Next = copies[cur.Next]
+		copies[cur].Random = copies[cur.Random]
+	}
+	return copies[head]
+}
+
 /**
  * 61. Rotate List
+ *
+ * One pass finds the length and the tail. Rotating by k moves the last
+ * k % length nodes to the front: cut before node length - k % length, and
+ * hang the old head after the old tail.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func rotateRight(head *ListNode, k int) *ListNode {
 	if head == nil {
@@ -264,6 +322,12 @@ func rotateRight(head *ListNode, k int) *ListNode {
 
 /**
  * 2. Add Two Numbers
+ *
+ * The lists hold the digits lowest first, so add them as on paper, from the
+ * front, carrying into the next node; a carry left at the end adds a node.
+ *
+ * Time: O(max(m, n))
+ * Space: O(1) beyond the answer
  */
 func addTwoNumbers(l1 *ListNode, l2 *ListNode) *ListNode {
 	dummy := &ListNode{}
@@ -295,6 +359,12 @@ func addTwoNumbers(l1 *ListNode, l2 *ListNode) *ListNode {
 
 /**
  * 328. Odd Even Linked List
+ *
+ * Unlink the nodes into an odd-position list and an even-position list, each
+ * behind a dummy, then hang the even list after the odd list's last node.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func oddEvenList(head *ListNode) *ListNode {
 	if head == nil || head.Next == nil {
@@ -327,7 +397,11 @@ func oddEvenList(head *ListNode) *ListNode {
 	return dummyOdd.Next
 }
 
-func oddEvenListCalude(head *ListNode) *ListNode {
+// oddEvenListClaude: the same split without dummies. odd and even walk the
+// list in step, each skipping over the other's next node.
+// Time: O(n)
+// Space: O(1)
+func oddEvenListClaude(head *ListNode) *ListNode {
 	if head == nil || head.Next == nil {
 		return head
 	}

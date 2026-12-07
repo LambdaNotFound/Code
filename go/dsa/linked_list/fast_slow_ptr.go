@@ -6,6 +6,12 @@ import (
 
 /**
  * 143. Reorder List
+ *
+ * L0 → Ln → L1 → Ln-1 → …: cut the list at its middle, reverse the second
+ * half, then interleave the halves.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func reorderList(head *ListNode) {
 	if head == nil || head.Next == nil {
@@ -44,6 +50,14 @@ func reorderList(head *ListNode) {
 
 /**
  * 234. Palindrome Linked List
+ *
+ * Reverse the second half in place with 206's reverseList and compare it
+ * with the first half, then reverse it back, so the caller gets its list
+ * back whole. The first half's last node keeps pointing at the middle node
+ * throughout, which is what lets the second reversal reconnect the halves.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func isPalindrome(head *ListNode) bool {
 	// Step 1: find middle via fast/slow pointers
@@ -54,23 +68,18 @@ func isPalindrome(head *ListNode) bool {
 	}
 
 	// Step 2: reverse second half
-	var prev *ListNode
-	for cur := slow; cur != nil; {
-		next := cur.Next
-		cur.Next = prev
-		prev = cur
-		cur = next
-	}
+	secondHalf := reverseList(slow)
 
 	// Step 3: compare first and reversed second half
-	left, right := head, prev
-	for right != nil {
+	palindrome := true
+	for left, right := head, secondHalf; right != nil; left, right = left.Next, right.Next {
 		if left.Val != right.Val {
-			return false
+			palindrome = false
+			break
 		}
-		left = left.Next
-		right = right.Next
 	}
 
-	return true
+	// Step 4: restore the second half
+	reverseList(secondHalf)
+	return palindrome
 }

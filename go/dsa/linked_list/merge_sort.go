@@ -6,6 +6,13 @@ import (
 
 /**
  * 148. Sort List
+ *
+ * Top-down merge sort: cut the list at its middle with slow and fast
+ * pointers, sort each half, and merge the halves by relinking their nodes.
+ * divide_and_conquer/merge_sort.go has the same approach.
+ *
+ * Time: O(n log n)
+ * Space: O(log n) for the recursion
  */
 func sortList(head *ListNode) *ListNode {
 	if head == nil || head.Next == nil {
@@ -47,4 +54,46 @@ func sortList(head *ListNode) *ListNode {
 	l1 := sortList(head)
 	l2 := sortList(mid)
 	return merge(l1, l2)
+}
+
+// sortListBottomUp: LeetCode's follow-up, O(1) space. Merge runs of width 1,
+// 2, 4, … in passes over the list: each step cuts two runs off the front of
+// what is left, merges them with 21's mergeTwoLists, and appends the result
+// to the part already passed over. A pass whose run covers the whole list
+// is the last.
+// Time: O(n log n)
+// Space: O(1)
+func sortListBottomUp(head *ListNode) *ListNode {
+	length := 0
+	for cur := head; cur != nil; cur = cur.Next {
+		length++
+	}
+
+	// cut detaches the first n nodes of list and returns the rest.
+	cut := func(list *ListNode, n int) *ListNode {
+		for ; list != nil && n > 1; n-- {
+			list = list.Next
+		}
+		if list == nil {
+			return nil
+		}
+		rest := list.Next
+		list.Next = nil
+		return rest
+	}
+
+	dummy := &ListNode{Next: head}
+	for width := 1; width < length; width *= 2 {
+		tail, rest := dummy, dummy.Next
+		for rest != nil {
+			left := rest
+			right := cut(left, width)
+			rest = cut(right, width)
+			tail.Next = mergeTwoLists(left, right)
+			for tail.Next != nil {
+				tail = tail.Next
+			}
+		}
+	}
+	return dummy.Next
 }

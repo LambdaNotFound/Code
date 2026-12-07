@@ -1,6 +1,8 @@
 package linkedlist
 
 import (
+	"math/rand/v2"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -142,5 +144,62 @@ func Test_LRUCache(t *testing.T) {
 				ei++
 			}
 		})
+	}
+}
+
+func Test_LRUCache_matchesModel(t *testing.T) {
+	// the model keeps keys in a slice, least recently used first
+	r := rand.New(rand.NewPCG(146, 0))
+	for trial := 0; trial < 200; trial++ {
+		capacity := 1 + r.IntN(4)
+		cache := Constructor(capacity)
+		var order []int
+		vals := map[int]int{}
+		touch := func(key int) {
+			if i := slices.Index(order, key); i >= 0 {
+				order = slices.Delete(order, i, i+1)
+			}
+			order = append(order, key)
+		}
+		for step := 0; step < 100; step++ {
+			key := r.IntN(6)
+			if r.IntN(2) == 0 {
+				want := -1
+				if _, ok := vals[key]; ok {
+					want = vals[key]
+					touch(key)
+				}
+				assert.Equal(t, want, cache.Get(key), "trial %d step %d get %d", trial, step, key)
+				continue
+			}
+			value := r.IntN(100)
+			cache.Put(key, value)
+			vals[key] = value
+			touch(key)
+			if len(order) > capacity {
+				delete(vals, order[0])
+				order = order[1:]
+			}
+		}
+	}
+}
+
+func Test_LRUCache_largestInput(t *testing.T) {
+	// LeetCode's limits: capacity 3000, keys up to 10⁴, 2 × 10⁵ calls.
+	// 10⁵ puts of key i % 10001 leave the last 3000 puts, i from 97000:
+	// keys 6991 to 9990, each holding 90009 + key
+	cache := Constructor(3000)
+	for i := 0; i < 100_000; i++ {
+		cache.Put(i%10_001, i)
+	}
+	for i := 0; i < 100_000; i++ {
+		key := i % 10_001
+		want := -1
+		if key >= 6_991 && key <= 9_990 {
+			want = 90_009 + key
+		}
+		if got := cache.Get(key); got != want {
+			t.Fatalf("get %d: got %d, want %d", key, got, want)
+		}
 	}
 }
