@@ -26,7 +26,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `counting` | 1 | 1 | 1 | 1 |
 | [x] | `design` | 18 | 19 | 19 | 19 |
 | [x] | `dfs` | 4 | 6 | 6 | 6 |
-| [ ] | `divide_and_conquer` | 4 | 3 | 0 | 0 |
+| [x] | `divide_and_conquer` | 4 | 3 | 3 | 3 |
 | [ ] | `dp` | 19 | 30 | 6 | 1 |
 | [ ] | `graph` | 1 | 1 | 0 | 0 |
 | [ ] | `greedy` | 2 | 6 | 0 | 0 |
