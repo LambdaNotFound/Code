@@ -1,9 +1,12 @@
 """
 Unit tests for top_k_frequent.py — LeetCode 347 (Top K Frequent Elements)
 """
+import random
+from collections import Counter
+
 import pytest
 
-from dsa.heap.top_k_frequent import Solution
+from dsa.heap.top_k_frequent import Solution, sanitize, top_k_frequent_words_in_sentence
 
 
 @pytest.mark.parametrize("nums, k, want", [
@@ -41,3 +44,39 @@ def test_topKFrequentClaude(nums, k, want):
     result_set = set(Solution().topKFrequentClaude(nums, k))
     assert len(result_set) == k
     assert result_set <= want
+
+
+def test_top_k_frequent_versions_match_counts():
+    # ties at the kth count make several answers right, so compare counts
+    rng = random.Random(347)
+    for _ in range(200):
+        nums = [rng.randint(0, 5) for _ in range(rng.randint(1, 20))]
+        count = Counter(nums)
+        counts = sorted(count.values(), reverse=True)
+        k = rng.randint(1, len(counts))
+        for method in ["topKFrequent", "topKFrequentClaude", "topKFrequentMaxHeap"]:
+            got = sorted((count[num] for num in getattr(Solution(), method)(nums, k)), reverse=True)
+            assert got == counts[:k], (method, nums, k)
+
+
+@pytest.mark.parametrize("word, want", [
+    # same cases as Test_sanitize in go/dsa/heap/top_k_frequent_test.go
+    ("abc",      "abc"),
+    ("a!@#b!@c", "abc"),
+    ("!@x#@yz",  "xyz"),
+    ("def!@#",   "def"),
+    ("!@#$%",    ""),
+    ("",         ""),
+    ("AbC",      "AbC"),  # not in Go's table: capitals are letters too
+])
+def test_sanitize(word, want):
+    assert sanitize(word) == want
+
+
+def test_top_k_frequent_words_in_sentence():
+    # same cases as Test_topKFrequentWordsInSentence in go/dsa/heap/top_k_frequent_test.go
+    sentence = "    a!@#b!@c    d#@!e!#@f!@    !@x#@yz    d!@#ef$#@!   x#@y!@z$   !@d$#e!f g$@h!i"
+    assert top_k_frequent_words_in_sentence(sentence, 2) == ["def", "xyz"]
+    assert top_k_frequent_words_in_sentence(sentence, 4) == ["def", "xyz", "abc", "ghi"]  # ties alphabetical
+    assert top_k_frequent_words_in_sentence("!!! bb a b!b #", 2) == ["bb", "a"]  # no letters, no word
+
