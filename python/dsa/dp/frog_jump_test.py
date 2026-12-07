@@ -23,6 +23,8 @@ METHODS = ["canCross", "canCrossBFS", "canCrossDFS"]
     ([0, 1, 3, 6, 10, 13, 15],       True),   # 1, 2, 3, 4, 3, 2
     ([0, 1, 3, 6, 10, 15, 16],       False),  # can't slow from 5 to 1
     ([0, 1, 1000],                   False),
+    ([0, 1, 3, 4],                   True),   # only by slowing down: 1, 2, then 1
+    ([0, 1, 3, 6, 8],                True),   # 1, 2, 3, then 2; 15 above is also a jump of 5
 ])
 def test_can_cross(method, stones, want):
     assert getattr(Solution(), method)(stones) is want

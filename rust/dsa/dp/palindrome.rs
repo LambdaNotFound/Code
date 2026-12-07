@@ -58,6 +58,36 @@ impl Solution {
 
         s[start..start + length].to_string()
     }
+
+    /**
+     * 647. Palindromic Substrings
+     *
+     * Given a string s, return the number of palindromic substrings in it.
+     *
+     * The same table as 5: dp[left][right] is whether s[left..=right] is a
+     * palindrome, and every true entry counts once.
+     *
+     * Time: O(n²)
+     * Space: O(n²)
+     * translated from go/dsa/dp/palindrome.go
+     */
+    pub fn count_substrings(s: String) -> i32 {
+        let b = s.as_bytes();
+        let n = b.len();
+        let mut dp = vec![vec![false; n]; n];
+        let mut count = 0;
+        for right in 0..n {
+            for left in 0..=right {
+                // one or two characters (right - left < 2) need only matching
+                // ends; that is checked first, so right - 1 never underflows
+                if b[left] == b[right] && (right - left < 2 || dp[left + 1][right - 1]) {
+                    dp[left][right] = true;
+                    count += 1;
+                }
+            }
+        }
+        count
+    }
 }
 
 #[cfg(test)]
@@ -99,5 +129,67 @@ mod tests {
                 assert_eq!(got.len(), want.len(), "case {name}, {method}: {got}");
             }
         }
+    }
+
+    #[test]
+    fn count_substrings() {
+        // same cases as Test_countSubstrings in go/dsa/dp/palindrome_test.go
+        let cases = [
+            ("a", 1),
+            ("aa", 3),
+            ("ab", 2),
+            ("abc", 3),
+            ("aaa", 6),
+            ("aba", 4),
+        ];
+        for (s, want) in cases {
+            assert_eq!(Solution::count_substrings(s.to_string()), want, "{s}");
+        }
+    }
+
+    #[test]
+    fn palindromes_match_brute_force() {
+        let mut state: u64 = 5;
+        let mut next = |n: u64| {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 33) % n
+        };
+        for _ in 0..300 {
+            let s: String = (0..1 + next(16))
+                .map(|_| (b'a' + next(3) as u8) as char)
+                .collect();
+            let b = s.as_bytes();
+            let (mut count, mut longest) = (0, 0);
+            for i in 0..b.len() {
+                for j in i + 1..=b.len() {
+                    if b[i..j].iter().eq(b[i..j].iter().rev()) {
+                        count += 1;
+                        longest = longest.max(j - i);
+                    }
+                }
+            }
+            assert_eq!(Solution::count_substrings(s.clone()), count, "{s}");
+            assert_eq!(
+                Solution::longest_palindrome(s.clone()).len(),
+                longest,
+                "{s}"
+            );
+            assert_eq!(
+                Solution::longest_palindrome_optimized(s.clone()).len(),
+                longest,
+                "{s}"
+            );
+        }
+    }
+
+    #[test]
+    fn palindromes_largest_inputs() {
+        // LeetCode's longest strings, 1000 characters for 5 and 647
+        let same = "a".repeat(1000);
+        assert_eq!(Solution::longest_palindrome(same.clone()), same);
+        assert_eq!(Solution::longest_palindrome_optimized(same.clone()), same);
+        assert_eq!(Solution::count_substrings(same), 1000 * 1001 / 2); // every substring
     }
 }

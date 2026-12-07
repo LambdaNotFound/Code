@@ -65,6 +65,19 @@ func Test_canCross(t *testing.T) {
 			stones:   []int{0, 1, 1000},
 			expected: false,
 		},
+		{
+			// only by slowing down: 1, 2, then 1. Above, 15 can also be reached
+			// from 10 with a jump of 5, so that case never has to slow down.
+			name:     "must_slow_down_once",
+			stones:   []int{0, 1, 3, 4},
+			expected: true,
+		},
+		{
+			// 1, 2, 3, then 2
+			name:     "must_slow_down_late",
+			stones:   []int{0, 1, 3, 6, 8},
+			expected: true,
+		},
 	}
 
 	solutions := map[string]func([]int) bool{
