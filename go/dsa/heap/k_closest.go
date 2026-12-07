@@ -1,10 +1,17 @@
 package heap
 
-/**
- * 973. K Closest Points to Origin
- */
 import "container/heap"
 
+/**
+ * 973. K Closest Points to Origin
+ *
+ * A max-heap of the k closest points so far, by squared distance (no square
+ * root needed to compare): a new point replaces the farthest when it is
+ * closer.
+ *
+ * Time: O(n log k)
+ * Space: O(k)
+ */
 func kClosest(points [][]int, k int) [][]int {
 	maxHeap := &Heap[[2]int]{
 		items: make([][2]int, 0, k),

@@ -10,20 +10,18 @@ import (
  *
  * Two Heaps + Lazy Deletion for Sliding Window Median
  *
+ * maxHeap holds the lower half of the window and minHeap the upper half, with
+ * the lower half one larger when k is odd, so the median sits on the tops.
+ * The value leaving the window is only marked deleted (Heap's Delete) on the
+ * half that owns it, and dropped once it reaches a top (Purge); maxSize and
+ * minSize count the live values, which is what the balance needs.
+ *
+ * Time: O(n log n)
+ * Space: O(n), since marked values linger until they surface
  */
 func medianSlidingWindow(nums []int, k int) []float64 {
-	maxHeap := &HeapLazy{
-		less: func(a, b int) bool {
-			return a > b
-		},
-		deleted: make(map[int]int),
-	}
-	minHeap := &HeapLazy{
-		less: func(a, b int) bool {
-			return a < b
-		},
-		deleted: make(map[int]int),
-	}
+	maxHeap := NewHeap(func(a, b int) bool { return a > b }) // the lower half
+	minHeap := NewHeap(func(a, b int) bool { return a < b }) // the upper half
 
 	maxSize, minSize := 0, 0
 	rebalance := func() {
@@ -48,7 +46,7 @@ func medianSlidingWindow(nums []int, k int) []float64 {
 	add := func(val int) {
 		// route to correct half based on value
 		maxHeap.Purge()
-		if maxHeap.Len() == 0 || val <= maxHeap.Top() {
+		if maxHeap.Len() == 0 || val <= maxHeap.Peek() {
 			heap.Push(maxHeap, val)
 			maxSize++
 		} else {
@@ -61,7 +59,7 @@ func medianSlidingWindow(nums []int, k int) []float64 {
 	remove := func(val int) {
 		// tombstone on the heap that logically owns this value
 		maxHeap.Purge()
-		if val <= maxHeap.Top() {
+		if val <= maxHeap.Peek() {
 			maxHeap.Delete(val)
 			maxSize--
 		} else {
@@ -75,9 +73,9 @@ func medianSlidingWindow(nums []int, k int) []float64 {
 		maxHeap.Purge()
 		minHeap.Purge()
 		if k%2 == 1 {
-			return float64(maxHeap.Top())
+			return float64(maxHeap.Peek())
 		}
-		return float64(maxHeap.Top()+minHeap.Top()) / 2.0
+		return float64(maxHeap.Peek()+minHeap.Peek()) / 2.0
 	}
 
 	// seed the first window
@@ -98,40 +96,10 @@ func medianSlidingWindow(nums []int, k int) []float64 {
 	return result
 }
 
-type HeapLazy struct {
-	items   []int
-	less    func(a, b int) bool
-	deleted map[int]int
-}
-
-func (h *HeapLazy) Len() int           { return len(h.items) }
-func (h *HeapLazy) Swap(i, j int)      { h.items[i], h.items[j] = h.items[j], h.items[i] }
-func (h *HeapLazy) Less(i, j int) bool { return h.less(h.items[i], h.items[j]) }
-
-func (h *HeapLazy) Push(item any) { h.items = append(h.items, item.(int)) }
-
-func (h *HeapLazy) Pop() any {
-	item := h.items[len(h.items)-1]
-	h.items = h.items[:len(h.items)-1]
-	return item
-}
-
-func (h *HeapLazy) Top() int { return h.items[0] }
-
-// Purge(), Amortized O(log n)
-func (h *HeapLazy) Purge() {
-	for h.Len() > 0 && h.deleted[h.Top()] > 0 {
-		h.deleted[h.Top()]--
-		heap.Pop(h)
-	}
-}
-
-// Delete(), O(1) — just increments a counter in the map:
-func (h *HeapLazy) Delete(val int) {
-	h.deleted[val]++
-}
-
-// naive
+// medianSlidingWindowInsertion: naive. Keep the window sorted, insert each
+// new value and remove the old one by binary search plus a shift.
+// Time: O(n × k)
+// Space: O(k)
 func medianSlidingWindowInsertion(nums []int, k int) []float64 {
 	window := make([]int, k)
 	copy(window, nums[:k])

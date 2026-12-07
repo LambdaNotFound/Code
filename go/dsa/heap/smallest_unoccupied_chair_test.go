@@ -1,6 +1,7 @@
 package heap
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -68,5 +69,58 @@ func Test_smallestChair(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.want, smallestChair(tt.times, tt.targetFriend))
 		})
+	}
+}
+
+// chairBySimulation steps through time: at each moment people leave first,
+// then each arrival takes the smallest empty chair.
+func chairBySimulation(times [][]int, targetFriend int) int {
+	end := 0
+	for _, t := range times {
+		end = max(end, t[1])
+	}
+	var chairs []int // chairs[c] = the friend sitting there, or -1
+	for moment := 0; moment <= end; moment++ {
+		for c, friend := range chairs {
+			if friend != -1 && times[friend][1] == moment {
+				chairs[c] = -1
+			}
+		}
+		for friend, t := range times {
+			if t[0] != moment {
+				continue
+			}
+			c := 0
+			for c < len(chairs) && chairs[c] != -1 {
+				c++
+			}
+			if c == len(chairs) {
+				chairs = append(chairs, -1)
+			}
+			chairs[c] = friend
+			if friend == targetFriend {
+				return c
+			}
+		}
+	}
+	return -1
+}
+
+func Test_smallestChair_matchesSimulation(t *testing.T) {
+	r := rand.New(rand.NewPCG(1942, 0))
+	for trial := 0; trial < 300; trial++ {
+		n := 2 + r.IntN(8)
+		arrivals := r.Perm(20)[:n] // distinct arrival times, as LeetCode promises
+		times := make([][]int, n)
+		for i, a := range arrivals {
+			times[i] = []int{a, a + 1 + r.IntN(8)}
+		}
+		target := r.IntN(n)
+		want := chairBySimulation(times, target)
+		copied := make([][]int, n)
+		for i, t := range times {
+			copied[i] = []int{t[0], t[1]}
+		}
+		assert.Equal(t, want, smallestChair(copied, target), "%v target=%d", times, target)
 	}
 }

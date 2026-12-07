@@ -4,6 +4,14 @@ import "container/heap"
 
 /**
  * 295. Find Median from Data Stream
+ *
+ * smallHeap, a max-heap, holds the smaller half and largeHeap, a min-heap,
+ * the larger half, with smallHeap one larger after an odd count. Each new
+ * number passes through one heap into the other, which keeps every value in
+ * smallHeap at most every value in largeHeap.
+ *
+ * Time: O(log n) for AddNum, O(1) for FindMedian
+ * Space: O(n)
  */
 type MedianFinder struct {
 	largeHeap *Heap[int] // MinHeap, intended to hold the larger half
@@ -43,53 +51,3 @@ func (this *MedianFinder) FindMedian() float64 {
 	}
 	return float64(this.smallHeap.Peek())
 }
-
-/** to support delete number
-
-type MedianFinder struct {
-    maxHeap  *Heap[int]
-    minHeap  *Heap[int]
-    deleted  map[int]int  // num → count of pending deletions
-    maxCount int          // effective size of maxHeap
-    minCount int          // effective size of minHeap
-}
-
-func (mf *MedianFinder) Delete(num int) {
-    mf.deleted[num]++
-
-    // determine which heap it logically belongs to and decrement count
-    if num <= mf.maxHeap.items[0] {
-        mf.maxCount--
-    } else {
-        mf.minCount--
-    }
-
-    mf.rebalance()
-}
-
-// prune removes logically deleted tops from heaps
-func (mf *MedianFinder) prune(h *Heap[int]) {
-    for h.Len() > 0 && mf.deleted[h.items[0]] > 0 {
-        mf.deleted[h.items[0]]--
-        heap.Pop(h)
-    }
-}
-
-func (mf *MedianFinder) rebalance() {
-    // prune stale tops before rebalancing
-    mf.prune(mf.maxHeap)
-    mf.prune(mf.minHeap)
-
-    if mf.maxCount > mf.minCount+1 {
-        mf.minCount++
-        mf.maxCount--
-        heap.Push(mf.minHeap, heap.Pop(mf.maxHeap))
-        mf.prune(mf.maxHeap)
-    } else if mf.minCount > mf.maxCount {
-        mf.maxCount++
-        mf.minCount--
-        heap.Push(mf.maxHeap, heap.Pop(mf.minHeap))
-        mf.prune(mf.minHeap)
-    }
-}
-*/

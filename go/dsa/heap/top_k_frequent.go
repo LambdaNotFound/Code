@@ -13,7 +13,7 @@ type Pair struct {
 /*
  * 347. Top K Frequent Elements
  *
- * follow up: what if there is a steam of words?
+ * follow up: what if there is a stream of words?
  */
 
 // maxHeap: O(n + m log m) time, O(m) space. Better when k is close to m — you're popping most of the heap anyway,
@@ -73,9 +73,28 @@ func topKFrequentClaude(nums []int, k int) []int {
 
 /*
  * Given a space-delimited string sentence and an integer k, output a list of the k most frequent words in descending order.
+ * Not a LeetCode problem: words are the letters of each space-separated token,
+ * with everything else stripped, and ties go in alphabetical order, as in 692.
  *
- * Example: `"    a!@#b!@c    d#@!e!#@f!@    !@x#@yz    d!@#ef$#@!   x#@y!@z$   !@d$#e!f g$@h!i", 2` ⇒ `["def", xyz"]`
+ * Example: `"    a!@#b!@c    d#@!e!#@f!@    !@x#@yz    d!@#ef$#@!   x#@y!@z$   !@d$#e!f g$@h!i", 2` ⇒ `["def", "xyz"]`
+ *
+ * Clean each token with sanitize, drop the ones with no letters, and hand the
+ * words to 692's heap, which counts and orders them.
+ *
+ * Time: O(n + m log k), n the sentence's length and m the distinct words
+ * Space: O(n)
  */
+func topKFrequentWordsInSentence(sentence string, k int) []string {
+	var words []string
+	for _, token := range strings.Fields(sentence) {
+		if word := sanitize(token); word != "" {
+			words = append(words, word)
+		}
+	}
+	return topKFrequentWords(words, k)
+}
+
+// sanitize keeps a token's letters and drops everything else.
 func sanitize(word string) string {
 	var b strings.Builder
 	for _, ch := range word {
@@ -85,16 +104,3 @@ func sanitize(word string) string {
 	}
 	return b.String()
 }
-
-/*
-var (
-    nonAlpha   = regexp.MustCompile(`[^a-zA-Z\s]`)
-    multiSpace = regexp.MustCompile(`\s+`)
-)
-
-func sanitizeInput(s string) string {
-    s = nonAlpha.ReplaceAllString(s, "")     // strip special chars, keep letters and spaces
-    s = multiSpace.ReplaceAllString(s, " ")  // collapse runs of whitespace to one space
-    return strings.TrimSpace(s)              // drop leading/trailing space before Split
-}
-*/

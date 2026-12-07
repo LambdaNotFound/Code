@@ -1,5 +1,7 @@
 package heap
 
+import "container/heap"
+
 /**
  * 621. Task Scheduler
  *
@@ -11,8 +13,13 @@ package heap
  * Heap to track the next highest freq task
  * Queue to queue(FIFO) the tasks
  *
+ * Simulate the CPU one interval at a time: run the most frequent task that is
+ * off cooldown, and park it in the queue until n intervals have passed.
+ * Running the most frequent first keeps the idle slots fewest.
+ *
+ * Time: O(T log 26), T the intervals run, at most len(tasks) × (n + 1)
+ * Space: O(1), at most 26 kinds of task
  */
-import "container/heap"
 
 type Task struct {
 	name        byte
@@ -58,13 +65,12 @@ func leastInterval(tasks []byte, n int) int {
 	return elapsed
 }
 
-func leastIntervalCalude(tasks []byte, n int) int {
-	type Task struct {
-		name        byte
-		freq        int
-		availableAt int
-	}
-
+// leastIntervalClaude: the same simulation, but when nothing is off cooldown
+// it jumps straight to the next task's time instead of idling one interval
+// at a time.
+// Time: O(len(tasks) log 26)
+// Space: O(1)
+func leastIntervalClaude(tasks []byte, n int) int {
 	freqMap := make(map[byte]int)
 	for _, t := range tasks {
 		freqMap[t]++

@@ -10,6 +10,13 @@ import (
  *
  * Return the answer sorted by the frequency from highest to lowest.
  * Sort the words with the same frequency by their lexicographical order.
+ *
+ * Count the words, then keep the k best in a min-heap whose worst is on top:
+ * lower frequency first, and on a tie the later word. The heap pops worst
+ * first, so the answer is reversed at the end.
+ *
+ * Time: O(n + m log k), m the distinct words
+ * Space: O(m)
  */
 func topKFrequentWords(words []string, k int) []string {
 	type Item struct {

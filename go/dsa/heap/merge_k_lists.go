@@ -7,6 +7,12 @@ import (
 
 /**
  * 23. Merge k Sorted Lists
+ *
+ * A min-heap holds each list's current head; pop the smallest, link it, and
+ * push its successor.
+ *
+ * Time: O(N log k), N nodes in all
+ * Space: O(k)
  */
 func mergeKLists(lists []*ListNode) *ListNode {
 	minHeap := &Heap[*ListNode]{

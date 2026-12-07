@@ -7,6 +7,13 @@ import (
 
 /**
  * 1942. The Number of the Smallest Unoccupied Chair
+ *
+ * Sweep arrivals in time order. One heap holds who is sitting where, by
+ * leaving time, to free chairs as people leave; the other holds the freed
+ * chairs, by number, so each arrival takes the smallest.
+ *
+ * Time: O(n log n)
+ * Space: O(n)
  */
 func smallestChair(times [][]int, targetFriend int) int {
 	// Record before sorting — sort destroys the original index mapping.

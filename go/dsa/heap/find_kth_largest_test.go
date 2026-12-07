@@ -1,6 +1,8 @@
 package heap
 
 import (
+	"math/rand/v2"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -29,4 +31,24 @@ func Test_findKthLargest(t *testing.T) {
 			assert.Equal(t, tt.expected, result)
 		})
 	}
+}
+
+func Test_findKthLargest_matchesSorting(t *testing.T) {
+	r := rand.New(rand.NewPCG(215, 0))
+	for trial := 0; trial < 200; trial++ {
+		nums := make([]int, 1+r.IntN(20))
+		for i := range nums {
+			nums[i] = r.IntN(11) - 5
+		}
+		sorted := slices.Sorted(slices.Values(nums))
+		for k := 1; k <= len(nums); k++ {
+			assert.Equal(t, sorted[len(nums)-k], findKthLargest(slices.Clone(nums), k), "%v k=%d", nums, k)
+		}
+	}
+	// LeetCode's 10⁵ numbers
+	big := make([]int, 100_000)
+	for i := range big {
+		big[i] = i%20_001 - 10_000
+	}
+	assert.Equal(t, 10_000, findKthLargest(big, 1))
 }

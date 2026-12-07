@@ -1,6 +1,8 @@
 package heap
 
 import (
+	"math/rand/v2"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -59,5 +61,43 @@ func Test_sanitize(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, sanitize(tt.input))
 		})
+	}
+}
+
+func Test_topKFrequentWordsInSentence(t *testing.T) {
+	sentence := "    a!@#b!@c    d#@!e!#@f!@    !@x#@yz    d!@#ef$#@!   x#@y!@z$   !@d$#e!f g$@h!i"
+	assert.Equal(t, []string{"def", "xyz"}, topKFrequentWordsInSentence(sentence, 2))
+	assert.Equal(t, []string{"def", "xyz", "abc", "ghi"}, topKFrequentWordsInSentence(sentence, 4)) // ties alphabetical
+	assert.Equal(t, []string{"bb", "a"}, topKFrequentWordsInSentence("!!! bb a b!b #", 2))          // "!!!" and "#" have no letters
+}
+
+func Test_topKFrequent_matchesSorting(t *testing.T) {
+	// ties at the kth count make several answers right, so compare counts
+	r := rand.New(rand.NewPCG(347, 0))
+	for trial := 0; trial < 200; trial++ {
+		nums := make([]int, 1+r.IntN(20))
+		for i := range nums {
+			nums[i] = r.IntN(6)
+		}
+		count := map[int]int{}
+		for _, num := range nums {
+			count[num]++
+		}
+		var counts []int
+		for _, c := range count {
+			counts = append(counts, c)
+		}
+		slices.Sort(counts)
+		slices.Reverse(counts)
+		k := 1 + r.IntN(len(counts))
+		for name, top := range map[string]func([]int, int) []int{"max_heap": topKFrequent, "min_heap": topKFrequentClaude} {
+			var got []int
+			for _, num := range top(nums, k) {
+				got = append(got, count[num])
+			}
+			slices.Sort(got)
+			slices.Reverse(got)
+			assert.Equal(t, counts[:k], got, "%s: %v k=%d", name, nums, k)
+		}
 	}
 }

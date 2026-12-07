@@ -7,6 +7,15 @@ import (
 
 /**
  * 632. Smallest Range Covering Elements from K Lists
+ *
+ * The heap holds one number from each list; the range from its minimum to the
+ * largest of them covers every list. Advancing the list that holds the
+ * minimum is the only move that can shrink the range, so try each such range
+ * until a list runs out. Strictly smaller widths replace the best, so on a
+ * tie the earlier range, with the smaller start, stays.
+ *
+ * Time: O(N log k), N numbers in all
+ * Space: O(k)
  */
 func smallestRange(nums [][]int) []int {
 	type NumItem struct {
