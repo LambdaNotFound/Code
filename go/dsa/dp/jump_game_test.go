@@ -1,6 +1,7 @@
 package dp
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -26,7 +27,8 @@ func Test_canJump(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, canJump(tt.nums))
+			assert.Equal(t, tt.expected, canJump(tt.nums), "table")
+			assert.Equal(t, tt.expected, canJumpGreedy(tt.nums), "greedy")
 		})
 	}
 }
@@ -50,4 +52,37 @@ func Test_jump(t *testing.T) {
 			assert.Equal(t, tt.expected, jump(tt.nums))
 		})
 	}
+}
+
+func Test_canJump_versionsAgree(t *testing.T) {
+	r := rand.New(rand.NewPCG(55, 0))
+	for trial := 0; trial < 300; trial++ {
+		nums := make([]int, 1+r.IntN(15))
+		for i := range nums {
+			nums[i] = r.IntN(4) // zeros are common, so some arrays get stuck
+		}
+		assert.Equal(t, canJump(nums), canJumpGreedy(nums), "%v", nums)
+	}
+}
+
+func Test_jumpGame_largestInputs(t *testing.T) {
+	// LeetCode's largest arrays, 10⁴ elements; with jumps of 1000, 45's table
+	// does about 10⁷ relaxations
+	ones := make([]int, 10_000)
+	for i := range ones {
+		ones[i] = 1
+	}
+	assert.True(t, canJump(ones))
+	assert.True(t, canJumpGreedy(ones))
+	assert.Equal(t, 9_999, jump(ones))
+
+	far := make([]int, 10_000)
+	for i := range far {
+		far[i] = 1000
+	}
+	assert.Equal(t, 10, jump(far)) // ceil(9999 / 1000)
+
+	stuck := make([]int, 10_000) // all zeros: stuck at index 0
+	assert.False(t, canJump(stuck))
+	assert.False(t, canJumpGreedy(stuck))
 }

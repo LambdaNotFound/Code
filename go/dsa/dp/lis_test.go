@@ -1,6 +1,7 @@
 package dp
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -29,4 +30,27 @@ func Test_lengthOfLIS(t *testing.T) {
 			assert.Equal(t, tt.expected, lengthOfLISBinarySearch(tt.nums))
 		})
 	}
+}
+
+func Test_lengthOfLIS_versionsAgree(t *testing.T) {
+	r := rand.New(rand.NewPCG(300, 0))
+	for trial := 0; trial < 300; trial++ {
+		nums := make([]int, 1+r.IntN(30))
+		for i := range nums {
+			nums[i] = r.IntN(21) - 10
+		}
+		assert.Equal(t, lengthOfLIS(nums), lengthOfLISBinarySearch(nums), "%v", nums)
+	}
+}
+
+func Test_lengthOfLIS_largestInput(t *testing.T) {
+	// LeetCode's largest array, 2500 values; a zigzag 0, 2, 1, 3, 2, 4, ...
+	// rises by one every two steps
+	nums := make([]int, 2500)
+	for i := range nums {
+		nums[i] = i/2 + i%2*2
+	}
+	want := lengthOfLIS(nums)
+	assert.Equal(t, want, lengthOfLISBinarySearch(nums))
+	assert.GreaterOrEqual(t, want, 1250)
 }

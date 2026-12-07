@@ -5,6 +5,12 @@ package dp
  *
  * Given an m x n binary matrix filled with 0's and 1's, find the largest square containing only 1's and return its area.
  *
+ * dp[r][c] is the side of the largest all-1 square whose bottom-right corner
+ * is cell (r-1, c-1): one more than the smallest of the squares ending above,
+ * to the left and diagonally above-left.
+ *
+ * Time: O(m × n)
+ * Space: O(m × n)
  */
 func maximalSquare(matrix [][]byte) int {
 	m, n := len(matrix), len(matrix[0])

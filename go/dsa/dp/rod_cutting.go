@@ -3,8 +3,14 @@ package dp
 import "slices"
 
 /**
- * Rod Cutting problem <= unbounded knapsack shape, 1-D Tabulation
+ * Rod Cutting problem <= unbounded knapsack shape, 1-D Tabulation; not a
+ * LeetCode problem
  *
+ * dp[i] is the best price for a rod of length i: the best over every length l
+ * of the first piece, salePrice[l-1] plus the best for the rest.
+ *
+ * Time: O(length²)
+ * Space: O(length)
  */
 func maxProfitRodCutting(length int, salePrice []int) int {
 	dp := make([]int, length+1)

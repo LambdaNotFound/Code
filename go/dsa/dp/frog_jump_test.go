@@ -1,6 +1,7 @@
 package dp
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -36,7 +37,7 @@ func Test_canCross(t *testing.T) {
 			expected: false,
 		},
 		{
-			// same rule through the general path, past the two-stone shortcut
+			// same rule with a stone past the gap
 			name:     "no_stone_at_1",
 			stones:   []int{0, 2, 3},
 			expected: false,
@@ -78,5 +79,40 @@ func Test_canCross(t *testing.T) {
 				assert.Equal(t, tt.expected, solve(tt.stones), name)
 			}
 		})
+	}
+}
+
+var canCrossFuncs = map[string]func([]int) bool{
+	"dp":       canCross,
+	"bfs":      canCrossBFS,
+	"dfs_memo": canCrossDFS,
+}
+
+func Test_canCross_versionsAgree(t *testing.T) {
+	r := rand.New(rand.NewPCG(403, 0))
+	for trial := 0; trial < 300; trial++ {
+		stones := []int{0}
+		for len(stones) < 2+r.IntN(12) {
+			stones = append(stones, stones[len(stones)-1]+1+r.IntN(4)) // gaps of 1 to 4
+		}
+		want := canCross(stones)
+		for name, cross := range canCrossFuncs {
+			assert.Equal(t, want, cross(stones), "%s: %v", name, stones)
+		}
+	}
+}
+
+func Test_canCross_largestInputs(t *testing.T) {
+	// LeetCode's most stones, 2000. Consecutive stones admit the most jump
+	// sizes per stone; triangular gaps need the frog to speed up every time.
+	consecutive := make([]int, 2000)
+	triangular := make([]int, 2000)
+	for i := range consecutive {
+		consecutive[i] = i
+		triangular[i] = i * (i + 1) / 2
+	}
+	for name, cross := range canCrossFuncs {
+		assert.True(t, cross(consecutive), name)
+		assert.True(t, cross(triangular), name)
 	}
 }

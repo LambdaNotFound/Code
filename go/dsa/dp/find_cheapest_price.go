@@ -5,7 +5,12 @@ import "math"
 /**
  * 787. Cheapest Flights Within K Stops
  *
- * Bellman-Ford is essentially DP.
+ * Bellman-Ford is essentially DP. At most k stops means at most k+1 flights,
+ * so k+1 rounds of relaxing every flight, each round reading only the round
+ * before, so one round never chains two flights.
+ *
+ * Time: O(k × E), E the number of flights
+ * Space: O(k × n)
  */
 func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
 	const INF = math.MaxInt / 2

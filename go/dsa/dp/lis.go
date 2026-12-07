@@ -5,11 +5,13 @@ package dp
  *
  * LIS[i] length of longest increasing subsequence **ending at index i**
  *
+ * Time: O(n²)
+ * Space: O(n)
  */
 func lengthOfLIS(nums []int) int {
 	LIS := make([]int, len(nums))
 	for i := range LIS {
-		LIS[i] = 1 // base case, LIS of single char
+		LIS[i] = 1 // base case: the element on its own
 	}
 
 	res := 1
@@ -25,6 +27,10 @@ func lengthOfLIS(nums []int) int {
 	return res
 }
 
+// lengthOfLISBinarySearch: patience sorting. tails stays sorted, so each
+// number binary-searches for the first tail it can replace.
+// Time: O(n log n)
+// Space: O(n)
 func lengthOfLISBinarySearch(nums []int) int {
 	// tails[i] holds the smallest tail for increasing
 	// subsequence of length i+1

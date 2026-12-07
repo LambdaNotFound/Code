@@ -13,6 +13,8 @@ import "sort"
  *   dp[i][j] = max(dp[i-1][j],   // skip s1[i]
  *                  dp[i][j-1])   // skip s2[j]
  *
+ * Time: O(m × n)
+ * Space: O(m × n)
  */
 func longestCommonSubsequence(text1, text2 string) int {
 	m, n := len(text1), len(text2)
@@ -49,6 +51,8 @@ func longestCommonSubsequence(text1, text2 string) int {
  * else:
  *    dp[i][j] = 0                  // streak broken — reset
  *
+ * Time: O(m × n)
+ * Space: O(m × n)
  */
 func findLength(nums1 []int, nums2 []int) int {
 	m, n := len(nums1), len(nums2)
@@ -77,6 +81,13 @@ func findLength(nums1 []int, nums2 []int) int {
  * Output: 4
  * Explanation: One of the longest word chains is ["a","ba","bda","bdca"].
  *
+ * Sort by length, so every predecessor comes first. dp[word] is the longest
+ * chain ending at word: one more than the best of the words left after
+ * deleting one of its letters.
+ *
+ * Time: O(n log n + n × L²), L the longest word, since each of its L
+ * deletions builds a string of length L
+ * Space: O(n × L)
  */
 func longestStrChain(words []string) int {
 	sort.Slice(words, func(i, j int) bool {
@@ -88,8 +99,8 @@ func longestStrChain(words []string) int {
 	for _, word := range words {
 		dp[word] = 1
 		for i := 0; i < len(word); i++ {
-			prev_word := word[:i] + word[i+1:]
-			if val, exists := dp[prev_word]; exists {
+			prevWord := word[:i] + word[i+1:]
+			if val, exists := dp[prevWord]; exists {
 				dp[word] = max(dp[word], val+1)
 			}
 		}

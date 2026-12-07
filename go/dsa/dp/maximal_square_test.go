@@ -47,13 +47,13 @@ func Test_maximalSquare(t *testing.T) {
 			expected: 9,
 		},
 		{
-			name: "single_row",
-			matrix: [][]byte{{'1', '1', '1', '1'}},
+			name:     "single_row",
+			matrix:   [][]byte{{'1', '1', '1', '1'}},
 			expected: 1,
 		},
 		{
-			name: "single_col",
-			matrix: [][]byte{{'1'}, {'1'}, {'1'}, {'1'}},
+			name:     "single_col",
+			matrix:   [][]byte{{'1'}, {'1'}, {'1'}, {'1'}},
 			expected: 1,
 		},
 		{

@@ -6,9 +6,13 @@ package dp
  * Given an array of distinct integers candidates and a target integer target,
  * return a list of all unique combinations of candidates where the chosen numbers sum to target.
  *
- * Time O(candidates × target × avg combinations)
- * Space O(target × total combinations stored)
+ * dp[amount] holds every combination that sums to amount. Candidates go in the
+ * outer loop, so each combination is built in candidate order and no two
+ * orderings of the same numbers are both counted.
  *
+ * Time: O(candidates × target × C × L) and Space: O(target × C × L), where C
+ * is the most combinations one amount has and L the longest combination,
+ * since each new combination copies the one it extends
  *
  * candidate=2:
  *  amount=2: dp[2-2]=dp[0]={{}}      → dp[2] = [[2]]
@@ -18,7 +22,6 @@ package dp
  * candidate=3:
  *  amount=3: dp[3-3]=dp[0]={{}}      → dp[3] = [[3]]
  *  amount=4: dp[4-3]=dp[1]={}        → dp[4] unchanged  = [[2,2]]
- *
  */
 func combinationSum(candidates []int, target int) [][]int {
 	// dp[i] = all combinations that sum to i
@@ -44,9 +47,15 @@ func combinationSum(candidates []int, target int) [][]int {
 /**
  * 377. Combination Sum IV <- permutations
  *
+ * Given an array of distinct integers nums and a target integer target,
+ * return the number of possible combinations that add up to target.
+ * Different orders count as different combinations.
+ *
  * dp[amount] += dp[amount - num]
  *
- * The possible combination ways are:
+ * Amounts go in the outer loop, so every number can come last in a sequence
+ * summing to amount: that counts orderings. The possible combination ways for
+ * nums = [1, 2, 3], target = 4 are:
  * (1, 1, 1, 1)
  * (1, 1, 2)
  * (1, 2, 1)
@@ -54,6 +63,9 @@ func combinationSum(candidates []int, target int) [][]int {
  * (2, 1, 1)
  * (2, 2)
  * (3, 1)
+ *
+ * Time: O(target × len(nums))
+ * Space: O(target)
  */
 func combinationSum4(nums []int, target int) int {
 	dp := make([]int, target+1)
@@ -69,4 +81,39 @@ func combinationSum4(nums []int, target int) int {
 	}
 
 	return dp[target]
+}
+
+// combinationSum4Memoization: the same count top-down. dfs(remaining) is the
+// number of sequences summing to remaining, the sum over each num of
+// dfs(remaining - num), cached per remaining. It only visits the amounts
+// reachable from target, where the table above fills every amount.
+// Time: O(target × len(nums))
+// Space: O(target) for the cache and the recursion
+func combinationSum4Memoization(nums []int, target int) int {
+	memo := make([]int, target+1)
+	for i := range memo {
+		memo[i] = -1
+	}
+
+	var dfs func(remaining int) int
+	dfs = func(remaining int) int {
+		if remaining < 0 {
+			return 0
+		}
+		if remaining == 0 {
+			return 1
+		}
+		if memo[remaining] != -1 {
+			return memo[remaining]
+		}
+
+		count := 0
+		for _, num := range nums {
+			count += dfs(remaining - num)
+		}
+		memo[remaining] = count
+		return count
+	}
+
+	return dfs(target)
 }

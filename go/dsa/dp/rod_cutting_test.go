@@ -60,11 +60,11 @@ func Test_maxProfitRodCutting(t *testing.T) {
 
 func Test_maxTotalProfit(t *testing.T) {
 	tests := []struct {
-		name        string
-		rods        []int
-		salePrice   float64
-		costPerCut  float64
-		expected    float64
+		name       string
+		rods       []int
+		salePrice  float64
+		costPerCut float64
+		expected   float64
 	}{
 		{
 			// saleLength=6: 1 piece, 0 cuts, revenue=18, profit=18 (best)

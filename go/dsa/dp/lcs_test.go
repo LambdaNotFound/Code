@@ -1,6 +1,7 @@
 package dp
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -205,4 +206,19 @@ func Test_longestStrChain(t *testing.T) {
 			assert.Equal(t, tt.expected, longestStrChain(tt.words))
 		})
 	}
+}
+
+func Test_lcs_largestInputs(t *testing.T) {
+	// LeetCode's longest inputs, 1000 each: 10⁶ table cells
+	text := strings.Repeat("abcde", 200)
+	assert.Equal(t, 1000, longestCommonSubsequence(text, text))
+	assert.Equal(t, 800, longestCommonSubsequence(text, strings.ReplaceAll(text, "c", "z"))) // every c lost
+
+	nums1, nums2 := make([]int, 1000), make([]int, 1000)
+	for i := range nums1 {
+		nums1[i], nums2[i] = i%100, i%100
+	}
+	nums2[500] = -1 // nums1 has no -1, so a match lies in nums2[:500] or nums2[501:]
+	assert.Equal(t, 1000, findLength(nums1, nums1))
+	assert.Equal(t, 500, findLength(nums1, nums2)) // nums2[:500], the longer side
 }

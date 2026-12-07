@@ -31,6 +31,10 @@ func maxSubArray(nums []int) int {
 	return res
 }
 
+// maxSubArrayAlt: Kadane's with the whole dp array kept instead of the
+// previous entry only.
+// Time: O(n)
+// Space: O(n)
 func maxSubArrayAlt(nums []int) int {
 	n := len(nums)
 	dp := make([]int, n)
@@ -73,14 +77,14 @@ func maxProduct(nums []int) int {
  * array into two subsets such that the sum of the elements in both subsets is equal or false otherwise
  *
  * DynamicProgramming, Time: O(n * sum), Space: O(sum)
- *     dp[i] stores if sum i can be partitioned to 2 equal subsets
- *        dp[i] = "can I form sum i using elements seen so far?"
- *     target = sum of the nums in the array / 2
+ *     dp[i] = "can some of the elements seen so far sum to i?"
+ *     target = sum of the nums in the array / 2: one subset reaching it
+ *              leaves the rest summing to it too
  *
  *     Sum1 [a, b, c...], Sum2 [x] => Sum1 == Sum2
  *
- *     dp[i] == true if dp[target - i] is true
- *         base case: dp[0] = 0
+ *     after num: dp[j] == true if dp[j] was already true, or dp[j - num] was
+ *         base case: dp[0] = true
  */
 func canPartition(nums []int) bool {
 	totalSum := 0 // if total sum is odd, can't partition into equal subsets
@@ -105,6 +109,11 @@ func canPartition(nums []int) bool {
 	return dp[target]
 }
 
+// canPartitionMemoization: the same subset sum top-down. validPartition(t, i)
+// asks whether some of nums[i:] sum to t, by skipping or taking nums[i], with
+// each (t, i) cached.
+// Time: O(n × sum)
+// Space: O(n × sum) for the cache
 func canPartitionMemoization(nums []int) bool {
 	sum := 0
 	for _, num := range nums {
@@ -144,6 +153,11 @@ func canPartitionMemoization(nums []int) bool {
  * return the number of ways to assign + and - signs to make the sum equal to target.
  *
  *     dp[index][value] stores num of ways to make the sum equal to value
+ *
+ * Sums run from -total to total, so they are stored at sum + total.
+ *
+ * Time: O(n × total)
+ * Space: O(n × total)
  */
 func findTargetSumWays(nums []int, target int) int {
 	total := 0
@@ -178,6 +192,10 @@ func findTargetSumWays(nums []int, target int) int {
 	return dp[len(nums)][target+offset]
 }
 
+// findTargetSumWaysMemoization: the same count top-down, adding or
+// subtracting each number in turn, with each (index, sum) cached.
+// Time: O(n × total)
+// Space: O(n × total) for the cache
 func findTargetSumWaysMemoization(nums []int, target int) int {
 	memo := map[[2]int]int{}
 

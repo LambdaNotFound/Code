@@ -48,6 +48,10 @@ func wordBreak(s string, wordDict []string) bool {
 	return dp[n]
 }
 
+// wordBreakCharIndex: the same table with dp[0] = true as the base case, so
+// the whole-prefix check folds into the loop, and i indexes characters.
+// Time: O(n² · L)
+// Space: O(n + W)
 func wordBreakCharIndex(s string, wordDict []string) bool {
 	wordMap := make(map[string]bool)
 	for _, word := range wordDict {
@@ -69,7 +73,8 @@ func wordBreakCharIndex(s string, wordDict []string) bool {
 	return dp[len(s)]
 }
 
-// Trie lookup approach:
+// wordBreakTrie: from each reachable position, walk the trie along s and
+// mark every position where a word ends, so no substring is built or hashed.
 // Time: O(n² + W), Space: O(n + W)
 func wordBreakTrie(s string, wordDict []string) bool {
 	root := NewTrie()
@@ -127,6 +132,9 @@ func (t *Trie) Insert(word string) {
  *
  * dp[i]: substr of length i, can be break into the words in the dict
  * table[i]: sentences of substr of length i
+ *
+ * Time and Space: O(n² + S × n), S the number of sentences, which can grow
+ * exponentially with n; LeetCode caps s at 20 characters
  */
 func wordBreak2(s string, wordDict []string) []string {
 	wordMap := make(map[string]bool)
@@ -164,18 +172,11 @@ func wordBreak2(s string, wordDict []string) []string {
  * par2 = "backend" | "frontend" --> T ; backwards --> F
  *        "backback"  --> false,  word can not used multiple times
  *
- * par1 := []string{"back", "end", "backe", "front", "start", "back", "nds", "backend"}
- * par2 := "backend"
- * fmt.Println(wordMatch(par1, par2))
- *
- * par2 = "frontend"
- * fmt.Println(wordMatch(par1, par2))
- *
- * par2 = "backwards"
- * fmt.Println(wordMatch(par1, par2))
- *
- * par2 = "backe nds"
- * fmt.Println(wordMatch(par1, par2))
+ * words := []string{"back", "end", "backe", "front", "start", "back", "nds", "backend"}
+ * wordBreakNoReuse("backend", words)   // true
+ * wordBreakNoReuse("frontend", words)  // true
+ * wordBreakNoReuse("backwards", words) // false
+ * wordBreakNoReuse("backback", words)  // true: "back" is listed twice
  *
  */
 

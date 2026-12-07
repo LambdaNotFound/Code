@@ -31,8 +31,44 @@ func longestPalindrome(s string) string {
 	return s[start : start+length]
 }
 
+// longestPalindromeOptimized: the same table kept one column at a time.
+// dp[i] holds row i of column j-1 until column j overwrites it; i runs upward,
+// so dp[i+1] still holds column j-1's value when dp[i] needs it.
+//
+//	  ->
+//	|           [ i ][ j ]
+//	v [i+1][j-1]
+//
+// Time: O(n²)
+// Space: O(n)
+func longestPalindromeOptimized(s string) string {
+	start, length, size := 0, 1, len(s)
+	dp := make([]bool, size)
+
+	for j := 0; j < size; j++ {
+		for i := 0; i <= j; i++ {
+			dp[i] = (s[i] == s[j]) && (j-i+1 <= 2 || dp[i+1])
+
+			if dp[i] && (length < j-i+1) {
+				length = j - i + 1
+				start = i
+			}
+		}
+	}
+
+	return s[start : start+length]
+}
+
 /**
  * 647. Palindromic Substrings
+ *
+ * Given a string s, return the number of palindromic substrings in it.
+ *
+ * The same table as 5: dp[left][right] is whether s[left..right] is a
+ * palindrome, and every true entry counts once.
+ *
+ * Time: O(n²)
+ * Space: O(n²)
  */
 func countSubstrings(s string) int {
 	n := len(s)
@@ -54,28 +90,4 @@ func countSubstrings(s string) int {
 	}
 
 	return count
-}
-
-/**
- * Optimize space complexity, Space: O(n)
- *    ->
- *  |           [ i ][ j ]
- *  v [i+1][j-1]
- */
-func longestPalindrome_optimized(s string) string {
-	start, length, size := 0, 1, len(s)
-	dp := make([]bool, size)
-
-	for j := 0; j < size; j++ {
-		for i := 0; i <= j; i++ {
-			dp[i] = (s[i] == s[j]) && (j-i+1 <= 2 || dp[i+1])
-
-			if dp[i] && (length < j-i+1) {
-				length = j - i + 1
-				start = i
-			}
-		}
-	}
-
-	return s[start : start+length]
 }

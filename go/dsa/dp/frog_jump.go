@@ -7,12 +7,15 @@ package dp
  *
  * If the frog's last jump was k units, its next jump must be either k - 1, k, or k + 1 units. The frog can only jump in the forward direction.
  *
+ * dp[i] is the set of jump sizes that can land the frog on stone i. Stone 0
+ * starts with {0}, so the first jump can only be 1. Each size k at stone i
+ * offers k-1, k and k+1, and those that land on a stone join its set.
+ *
+ * Time: O(n²), since stone i can be reached with at most i different sizes
+ * Space: O(n²)
  */
 func canCross(stones []int) bool {
 	n := len(stones)
-	if n == 2 {
-		return stones[1]-stones[0] == 1
-	}
 
 	stoneIndex := make(map[int]int, n)
 	for i, pos := range stones {
@@ -44,13 +47,12 @@ func canCross(stones []int) bool {
 	return len(dp[n-1]) > 0
 }
 
-// Time: O(n²) Total states across all stones: Σ (i=1 to n) O(i) = O(1+2+3+...+n) = O(n²/2) = O(n²)
+// canCrossBFS: the same states, (position, last jump), explored breadth-first
+// from (stones[0], 0) until one reaches the last stone.
+// Time: O(n²) total states across all stones: Σ (i=1 to n) O(i) = O(n²)
 // Space: O(n²) (visited + queue)
 func canCrossBFS(stones []int) bool {
 	n := len(stones)
-	if n == 2 {
-		return stones[1]-stones[0] == 1
-	}
 
 	stoneIndex := make(map[int]int, n)
 	for i, pos := range stones {
@@ -98,11 +100,12 @@ func canCrossBFS(stones []int) bool {
 	return false
 }
 
+// canCrossDFS: the same states depth-first, caching whether each one can still
+// reach the last stone.
+// Time: O(n²)
+// Space: O(n²) for the cache, O(n) for the recursion
 func canCrossDFS(stones []int) bool {
 	n := len(stones)
-	if n == 2 {
-		return stones[1]-stones[0] == 1
-	}
 
 	stoneIndex := make(map[int]int, n)
 	for i, pos := range stones {
