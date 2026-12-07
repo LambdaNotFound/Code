@@ -1,3 +1,4 @@
+from bisect import bisect_left
 from typing import List
 
 """
@@ -32,6 +33,22 @@ class Solution:
                     res = max(res, dp[i])
 
         return res
+
+    # lengthOfLISBinarySearch: patience sorting. tails[k] is the smallest tail
+    # of an increasing subsequence of length k + 1, so tails stays sorted and
+    # bisect_left finds the first tail a number can replace.
+    # Time: O(n log n)
+    # Space: O(n)
+    # translated from go/dsa/dp/lis.go
+    def lengthOfLISBinarySearch(self, nums: List[int]) -> int:
+        tails: List[int] = []
+        for num in nums:
+            i = bisect_left(tails, num)
+            if i == len(tails):
+                tails.append(num)  # longer than every subsequence so far
+            else:
+                tails[i] = num  # a smaller tail for length i + 1
+        return len(tails)
 
     """
     compute all LIS

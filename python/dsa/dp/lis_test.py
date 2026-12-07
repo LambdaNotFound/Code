@@ -1,3 +1,5 @@
+import random
+
 import pytest
 
 from dsa.dp.lis import Solution
@@ -16,6 +18,21 @@ from dsa.dp.lis import Solution
 )
 def test_lengthOfLIS(nums, expected):
     assert Solution().lengthOfLIS(nums) == expected
+    assert Solution().lengthOfLISBinarySearch(nums) == expected
+
+
+def test_lengthOfLIS_versions_agree():
+    rng = random.Random(300)
+    for _ in range(300):
+        nums = [rng.randint(-10, 10) for _ in range(rng.randint(1, 30))]
+        assert Solution().lengthOfLIS(nums) == Solution().lengthOfLISBinarySearch(nums), nums
+
+
+def test_lengthOfLISBinarySearch_largest_input():
+    # LeetCode's longest array, 2500 values: 0, 2, 1, 3, 2, 4, ... has an
+    # increasing run of 0 then every odd-index value, 1251 long
+    nums = [i // 2 + i % 2 * 2 for i in range(2500)]
+    assert Solution().lengthOfLISBinarySearch(nums) == 1251
 
 
 @pytest.mark.parametrize(

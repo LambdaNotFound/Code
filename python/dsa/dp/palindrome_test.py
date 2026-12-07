@@ -1,6 +1,9 @@
 """
-Unit tests for palindrome.py — LeetCode 5: Longest Palindromic Substring
+Unit tests for palindrome.py — LeetCode 5: Longest Palindromic Substring,
+and 647: Palindromic Substrings
 """
+
+import random
 
 import pytest
 
@@ -35,3 +38,29 @@ def test_longestPalindrome(method, s, want):
     assert got in s
     assert got == got[::-1]
     assert len(got) == len(want)
+
+
+@pytest.mark.parametrize("s, want", [
+    # same cases as Test_countSubstrings in go/dsa/dp/palindrome_test.go
+    ("a",   1),
+    ("aa",  3),
+    ("ab",  2),
+    ("abc", 3),
+    ("aaa", 6),
+    ("aba", 4),
+])
+def test_countSubstrings(s, want):
+    assert Solution().countSubstrings(s) == want
+
+
+def test_palindromes_match_brute_force():
+    rng = random.Random(5)
+    for _ in range(300):
+        s = "".join(rng.choice("abc") for _ in range(rng.randint(1, 16)))
+        spans = [s[i:j] for i in range(len(s)) for j in range(i + 1, len(s) + 1)]
+        palindromes = [span for span in spans if span == span[::-1]]
+        assert Solution().countSubstrings(s) == len(palindromes), s
+        for method in METHODS:
+            got = getattr(Solution(), method)(s)
+            assert got in palindromes and len(got) == max(map(len, palindromes)), (method, s)
+

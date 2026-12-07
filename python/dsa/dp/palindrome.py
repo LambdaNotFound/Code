@@ -43,3 +43,28 @@ class Solution:
                     start, length = i, j - i + 1
 
         return s[start:start + length]
+
+    """
+    647. Palindromic Substrings
+
+    Given a string s, return the number of palindromic substrings in it.
+
+    The same table as 5: dp[left][right] is whether s[left..right] is a
+    palindrome, and every True entry counts once.
+
+    Time: O(n²)
+    Space: O(n²)
+    translated from go/dsa/dp/palindrome.go
+    """
+
+    def countSubstrings(self, s: str) -> int:
+        n = len(s)
+        dp = [[False] * n for _ in range(n)]
+        count = 0
+        for right in range(n):
+            for left in range(right + 1):
+                # one or two characters need only matching ends
+                if s[left] == s[right] and (right - left + 1 <= 2 or dp[left + 1][right - 1]):
+                    dp[left][right] = True
+                    count += 1
+        return count
