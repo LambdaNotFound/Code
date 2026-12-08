@@ -3,11 +3,11 @@
 | Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source |
 |---|---|---|---|---|---|
 | Array | 41. First Missing Positive | [LeetCode](https://leetcode.com/problems/first-missing-positive/) | [array/array.go](go/dsa/array/array.go#L6) | [array/array.py](python/dsa/array/array.py#L31) | [array/array.rs](rust/dsa/array/array.rs#L7) |
-| Array | 48. Rotate Image | [LeetCode](https://leetcode.com/problems/rotate-image/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L111) |  |  |
-| Array | 54. Spiral Matrix | [LeetCode](https://leetcode.com/problems/spiral-matrix/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L4) |  |  |
+| Array | 48. Rotate Image | [LeetCode](https://leetcode.com/problems/rotate-image/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L133) |  |  |
+| Array | 54. Spiral Matrix | [LeetCode](https://leetcode.com/problems/spiral-matrix/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L6) |  |  |
 | Array | 56. Merge Intervals | [LeetCode](https://leetcode.com/problems/merge-intervals/) | [array/interval.go](go/dsa/array/interval.go#L56) | [array/interval.py](python/dsa/array/interval.py#L18) | [array/interval.rs](rust/dsa/array/interval.rs#L56) |
 | Array | 57. Insert Interval | [LeetCode](https://leetcode.com/problems/insert-interval/) | [array/interval.go](go/dsa/array/interval.go#L35) | [array/interval.py](python/dsa/array/interval.py#L36) | [array/interval.rs](rust/dsa/array/interval.rs#L29) |
-| Array | 73. Set Matrix Zeroes | [LeetCode](https://leetcode.com/problems/set-matrix-zeroes/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L43) |  |  |
+| Array | 73. Set Matrix Zeroes | [LeetCode](https://leetcode.com/problems/set-matrix-zeroes/) | [matrix/matrix.go](go/dsa/matrix/matrix.go#L51) |  |  |
 | Array | 80. Remove Duplicates from Sorted Array II | [LeetCode](https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/) | [array/array.go](go/dsa/array/array.go#L37) | [array/array.py](python/dsa/array/array.py#L54) | [array/array.rs](rust/dsa/array/array.rs#L38) |
 | Array | 163. Missing Ranges | [LeetCode](https://leetcode.com/problems/missing-ranges/) | [array/ranges.go](go/dsa/array/ranges.go#L64) | [array/ranges.py](python/dsa/array/ranges.py#L49) | [array/ranges.rs](rust/dsa/array/ranges.rs#L68) |
 | Array | 189. Rotate Array | [LeetCode](https://leetcode.com/problems/rotate-array/) | [array/rotate_array.go](go/dsa/array/rotate_array.go#L6) | [array/rotate_array.py](python/dsa/array/rotate_array.py#L3) | [array/rotate_array.rs](rust/dsa/array/rotate_array.rs#L5) |

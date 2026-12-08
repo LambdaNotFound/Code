@@ -1,6 +1,7 @@
 package matrix
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"gocode/dsa/utils"
@@ -52,16 +53,61 @@ func Test_setZeroes(t *testing.T) {
 			m2 := utils.DeepCopyMatrix(tt.matrix)
 			setZeroes(m1)
 			assert.Equal(t, tt.expected, m1, "setZeroes")
-			setZeroesOptimal(m2)
-			assert.Equal(t, tt.expected, m2, "setZeroesOptimal")
+			setZeroesMarkers(m2)
+			assert.Equal(t, tt.expected, m2, "setZeroesMarkers")
 		})
 	}
 }
 
-func deepCopyInts(nums []int) []int {
-	cp := make([]int, len(nums))
-	copy(cp, nums)
-	return cp
+// zeroedCopy is 73's answer computed from the untouched input: a cell is 0
+// when its row or its column holds a 0.
+func zeroedCopy(matrix [][]int) [][]int {
+	m, n := len(matrix), len(matrix[0])
+	want := utils.DeepCopyMatrix(matrix)
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			for k := 0; k < n && want[i][j] != 0; k++ {
+				if matrix[i][k] == 0 {
+					want[i][j] = 0
+				}
+			}
+			for k := 0; k < m && want[i][j] != 0; k++ {
+				if matrix[k][j] == 0 {
+					want[i][j] = 0
+				}
+			}
+		}
+	}
+	return want
+}
+
+func Test_setZeroes_matchesDefinition(t *testing.T) {
+	r := rand.New(rand.NewPCG(73, 0))
+	randomMatrix := func(m, n, zeroOneIn int) [][]int {
+		matrix := make([][]int, m)
+		for i := range matrix {
+			matrix[i] = make([]int, n)
+			for j := range matrix[i] {
+				if r.IntN(zeroOneIn) != 0 {
+					matrix[i][j] = 1 + r.IntN(9)
+				}
+			}
+		}
+		return matrix
+	}
+	check := func(matrix [][]int) {
+		want := zeroedCopy(matrix)
+		m1, m2 := utils.DeepCopyMatrix(matrix), utils.DeepCopyMatrix(matrix)
+		setZeroes(m1)
+		setZeroesMarkers(m2)
+		assert.Equal(t, want, m1, "setZeroes %v", matrix)
+		assert.Equal(t, want, m2, "setZeroesMarkers %v", matrix)
+	}
+
+	for trial := 0; trial < 500; trial++ {
+		check(randomMatrix(1+r.IntN(6), 1+r.IntN(6), 2+r.IntN(6)))
+	}
+	check(randomMatrix(200, 200, 5000)) // LeetCode's largest, a handful of zeros
 }
 
 func Test_spiralOrder(t *testing.T) {
@@ -71,15 +117,19 @@ func Test_spiralOrder(t *testing.T) {
 		expected []int
 	}{
 		{
-			"case 1",
+			"leetcode_example1",
 			[][]int{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}},
 			[]int{1, 2, 3, 6, 9, 8, 7, 4, 5},
 		},
 		{
-			"case 2",
+			"leetcode_example2",
 			[][]int{{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}},
 			[]int{1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7},
 		},
+		{"single_cell", [][]int{{7}}, []int{7}},
+		{"single_row", [][]int{{1, 2, 3}}, []int{1, 2, 3}},
+		{"single_column", [][]int{{1}, {2}, {3}}, []int{1, 2, 3}},
+		{"tall_3x2", [][]int{{1, 2}, {3, 4}, {5, 6}}, []int{1, 2, 4, 6, 5, 3}},
 	}
 
 	for _, tc := range testCases {
@@ -87,6 +137,52 @@ func Test_spiralOrder(t *testing.T) {
 			result := spiralOrder(tc.matrix)
 			assert.Equal(t, tc.expected, result)
 		})
+	}
+}
+
+// spiralBySteps walks the spiral one cell at a time, turning clockwise when
+// the next cell is off the grid or already visited.
+func spiralBySteps(matrix [][]int) []int {
+	m, n := len(matrix), len(matrix[0])
+	seen := make([][]bool, m)
+	for i := range seen {
+		seen[i] = make([]bool, n)
+	}
+	dr, dc := [4]int{0, 1, 0, -1}, [4]int{1, 0, -1, 0}
+	var out []int
+	r, c, d := 0, 0, 0
+	for len(out) < m*n {
+		out = append(out, matrix[r][c])
+		seen[r][c] = true
+		nr, nc := r+dr[d], c+dc[d]
+		if nr < 0 || nr >= m || nc < 0 || nc >= n || seen[nr][nc] {
+			d = (d + 1) % 4
+			nr, nc = r+dr[d], c+dc[d]
+		}
+		r, c = nr, nc
+	}
+	return out
+}
+
+// distinctMatrix numbers the cells 0, 1, 2, … in row-major order, so a cell
+// read in the wrong place or twice shows up in the output.
+func distinctMatrix(m, n int) [][]int {
+	matrix := make([][]int, m)
+	for i := range matrix {
+		matrix[i] = make([]int, n)
+		for j := range matrix[i] {
+			matrix[i][j] = i*n + j
+		}
+	}
+	return matrix
+}
+
+func Test_spiralOrder_matchesSteps(t *testing.T) {
+	for m := 1; m <= 10; m++ { // every shape up to LeetCode's 10 × 10
+		for n := 1; n <= 10; n++ {
+			matrix := distinctMatrix(m, n)
+			assert.Equal(t, spiralBySteps(matrix), spiralOrder(matrix), "%d × %d", m, n)
+		}
 	}
 }
 
@@ -147,5 +243,19 @@ func Test_rotateImage(t *testing.T) {
 			rotateImage(input)
 			assert.Equal(t, tt.expected, input)
 		})
+	}
+}
+
+func Test_rotateImage_matchesFormula(t *testing.T) {
+	for n := 1; n <= 20; n++ { // LeetCode's limit
+		matrix := distinctMatrix(n, n)
+		want := distinctMatrix(n, n)
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				want[j][n-1-i] = matrix[i][j] // clockwise: row i becomes column n-1-i
+			}
+		}
+		rotateImage(matrix)
+		assert.Equal(t, want, matrix, "n = %d", n)
 	}
 }

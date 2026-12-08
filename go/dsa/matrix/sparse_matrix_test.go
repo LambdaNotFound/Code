@@ -1,6 +1,7 @@
 package matrix
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -60,4 +61,48 @@ func Test_multiplyMatrix(t *testing.T) {
 			assert.Equal(t, tt.expected, got, "multiplyCompressed")
 		})
 	}
+}
+
+// productByDefinition is the plain triple loop, with no zero skipping.
+func productByDefinition(mat1, mat2 [][]int) [][]int {
+	m, k, n := len(mat1), len(mat2), len(mat2[0])
+	result := make([][]int, m)
+	for i := range result {
+		result[i] = make([]int, n)
+		for j := 0; j < n; j++ {
+			for t := 0; t < k; t++ {
+				result[i][j] += mat1[i][t] * mat2[t][j]
+			}
+		}
+	}
+	return result
+}
+
+func Test_multiply_matchesDefinition(t *testing.T) {
+	r := rand.New(rand.NewPCG(311, 0))
+	// randomSparse fills about one cell in nonzeroOneIn with -100..100
+	randomSparse := func(rows, cols, nonzeroOneIn int) [][]int {
+		mat := make([][]int, rows)
+		for i := range mat {
+			mat[i] = make([]int, cols)
+			for j := range mat[i] {
+				if r.IntN(nonzeroOneIn) == 0 {
+					mat[i][j] = r.IntN(201) - 100
+				}
+			}
+		}
+		return mat
+	}
+	check := func(mat1, mat2 [][]int) {
+		want := productByDefinition(mat1, mat2)
+		assert.Equal(t, want, multiply(mat1, mat2), "multiply %v × %v", mat1, mat2)
+		assert.Equal(t, want, multiplyCompressed(mat1, mat2), "multiplyCompressed %v × %v", mat1, mat2)
+	}
+
+	for trial := 0; trial < 500; trial++ {
+		m, k, n := 1+r.IntN(5), 1+r.IntN(5), 1+r.IntN(5)
+		check(randomSparse(m, k, 1+r.IntN(3)), randomSparse(k, n, 1+r.IntN(3)))
+	}
+	// LeetCode's limits: 100 × 100 times 100 × 100, mostly zeros
+	check(randomSparse(100, 100, 20), randomSparse(100, 100, 20))
 }
