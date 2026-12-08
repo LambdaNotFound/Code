@@ -34,7 +34,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `heap` | 11 | 11 | 11 | 11 |
 | [x] | `linked_list` | 4 | 15 | 15 | 13 |
 | [x] | `math` | 2 | 3 | 3 | 3 |
-| [ ] | `matrix` | 2 | 4 | 0 | 0 |
+| [x] | `matrix` | 2 | 4 | 4 | 4 |
 | [ ] | `memoization` | 1 | 1 | 0 | 0 |
 | [ ] | `mono_queue` | 1 | 2 | 1 | 0 |
 | [ ] | `mono_stack` | 1 | 4 | 1 | 0 |
