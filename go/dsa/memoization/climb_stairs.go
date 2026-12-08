@@ -2,81 +2,65 @@ package memoization
 
 /**
  * 70. Climbing Stairs
+ *
+ * You climb n steps, 1 or 2 at a time. The last move starts from step n-1 or
+ * from step n-2, so ways(n) = ways(n-1) + ways(n-2), with ways(0) = ways(1) = 1:
+ * the Fibonacci numbers. Recursing on that directly solves the same
+ * subproblems exponentially often; the memo slice solves each ways(k) once.
+ * memo[k] == 0 means not solved yet, since every answer is at least 1.
+ *
+ * Time: O(n)
+ * Space: O(n) for the memo and the call stack
  */
-
-/*
- * Top-down approach recursive
- * Idea: Draw the recursion tree then solve the problem
- */
-func climbStairs1(n int) int {
-	var dfs func(steps int) int
-	dfs = func(steps int) int {
-		if steps == 0 {
-			return 1
-		}
-		if steps == 1 {
-			return 1
-		}
-		return dfs(steps-1) + dfs(steps-2)
-	}
-	return dfs(n)
-}
-
-/*
- * Top-down approach recursive with memoization
- * Idea: Use a map to store results of subproblems
- */
-func climbStairs2(n int) int {
+func climbStairs(n int) int {
 	memo := make([]int, n+1)
-	for i := range memo {
-		memo[i] = -1
-	}
-
-	var dfs func(steps int) int
-	dfs = func(steps int) int {
-		if steps == 0 {
+	var ways func(steps int) int
+	ways = func(steps int) int {
+		if steps <= 1 {
 			return 1
 		}
-		if steps == 1 {
-			return 1
+		if memo[steps] == 0 {
+			memo[steps] = ways(steps-1) + ways(steps-2)
 		}
-		if memo[steps] != -1 {
-			return memo[steps]
-		}
-		memo[steps] = dfs(steps-1) + dfs(steps-2)
 		return memo[steps]
 	}
-	return dfs(n)
+	return ways(n)
 }
 
-/*
- * Bottom-up approach iterative with array
- * Idea: Use an array to mock fuction calls. Start from the base cases till you reach the top initial problem.
- */
-func climbStairs3(n int) int {
-	memo := make([]int, n+1)
-	memo[0], memo[1] = 1, 1
+// climbStairsNaive recurses on the recurrence with no memo, so every branch
+// that reaches ways(k) solves it again: 2·ways(n) - 1 calls in all, about
+// 3.7 × 10⁹ at n = 45.
+// Time: O(φⁿ), φ ≈ 1.618
+// Space: O(n) for the call stack
+func climbStairsNaive(n int) int {
+	if n <= 1 {
+		return 1
+	}
+	return climbStairsNaive(n-1) + climbStairsNaive(n-2)
+}
+
+// climbStairsBottomUp fills the table from the base cases up, the order the
+// memo version's calls finish in, with no recursion. n >= 1, so ways[1]
+// exists.
+// Time: O(n)
+// Space: O(n)
+func climbStairsBottomUp(n int) int {
+	ways := make([]int, n+1)
+	ways[0], ways[1] = 1, 1
 	for i := 2; i <= n; i++ {
-		memo[i] = memo[i-2] + memo[i-1]
+		ways[i] = ways[i-1] + ways[i-2]
 	}
-	return memo[n]
+	return ways[n]
 }
 
-/*
- * Bottom-up approach iterative with variables
- * Idea: From the previous solution, we can see that we only need the last two values to calculate the next value.
- * So we can use two variables to store the last two values instead of using an array.
- */
-func climbStairs4(n int) int {
-	if n == 0 {
-		return 1
+// climbStairsTwoVars keeps only the last two table entries, all that each
+// step reads.
+// Time: O(n)
+// Space: O(1)
+func climbStairsTwoVars(n int) int {
+	prev, cur := 1, 1 // ways(0), ways(1)
+	for i := 2; i <= n; i++ {
+		prev, cur = cur, prev+cur
 	}
-	if n == 1 {
-		return 1
-	}
-	iMinus1, res := 1, 2
-	for i := 2; i < n; i++ {
-		res, iMinus1 = iMinus1+res, res
-	}
-	return res
+	return cur
 }
