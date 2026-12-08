@@ -37,7 +37,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `matrix` | 2 | 4 | 4 | 4 |
 | [x] | `memoization` | 1 | 1 | 1 | 1 |
 | [x] | `mono_queue` | 1 | 2 | 2 | 2 |
-| [ ] | `mono_stack` | 1 | 4 | 1 | 0 |
+| [x] | `mono_stack` | 1 | 4 | 4 | 4 |
 | [ ] | `ordered_set` | 1 | 1 | 0 | 0 |
 | [ ] | `prefix_sum` | 3 | 7 | 2 | 0 |
 | [ ] | `shortest_path` | 4 | 8 | 0 | 0 |
