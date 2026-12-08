@@ -125,6 +125,47 @@ func (t *Trie) Insert(word string) {
 	t.endOfWord = true
 }
 
+// wordBreakNoReuse: the follow-up where each listed word can be used only as
+// many times as it appears in the list. The tables above can't track what is
+// used up: for s = "abba" and ["ab", "a", "abb"], spending "a" on s[:1]
+// leaves none for "abb" + "a". So this backtracks with a count of the words
+// left, nesting at most len(s) calls deep.
+//
+//	words := []string{"back", "end", "backe", "front", "start", "back", "nds", "backend"}
+//	wordBreakNoReuse("backend", words)   // true
+//	wordBreakNoReuse("frontend", words)  // true
+//	wordBreakNoReuse("backwards", words) // false
+//	wordBreakNoReuse("backback", words)  // true: "back" is listed twice
+//
+// Time: O(2ⁿ · n) worst case: 2ⁿ⁻¹ ways to cut s, O(n) for each cut's substrings
+// Space: O(n + W)
+func wordBreakNoReuse(s string, words []string) bool {
+	freq := map[string]int{}
+	for _, w := range words {
+		freq[w]++
+	}
+
+	var backtrack func(s string, start int) bool
+	backtrack = func(s string, start int) bool {
+		if start == len(s) {
+			return true
+		}
+		for end := start + 1; end <= len(s); end++ {
+			sub := s[start:end]
+			if freq[sub] > 0 {
+				freq[sub]--
+				if backtrack(s, end) {
+					return true
+				}
+				freq[sub]++ // restore on failure
+			}
+		}
+		return false
+	}
+
+	return backtrack(s, 0)
+}
+
 /**
  * 140. Word Break II
  *
@@ -163,59 +204,4 @@ func wordBreak2(s string, wordDict []string) []string {
 		}
 	}
 	return table[n]
-}
-
-/**
- * follow up: each word in the input list can only be used once
- *
- * par1 = ["back", "end", "front", "start"]
- * par2 = "backend" | "frontend" --> T ; backwards --> F
- *        "backback"  --> false,  word can not used multiple times
- *
- * words := []string{"back", "end", "backe", "front", "start", "back", "nds", "backend"}
- * wordBreakNoReuse("backend", words)   // true
- * wordBreakNoReuse("frontend", words)  // true
- * wordBreakNoReuse("backwards", words) // false
- * wordBreakNoReuse("backback", words)  // true: "back" is listed twice
- *
- */
-
-/**
- * s = "abba"
- * wordDict = ["ab", "a", "abb"]
- * Correct answer: true  ("abb" + "a")
- *
- * Trace:
- * i=1: "a" matches, freq["a"]-- → 0, dp[1]=true
- * i=3: "abb" matches, dp[3]=true
- * i=4: needs "a" at dp[3], but freq["a"]=0 already → returns false ✗
- */
-
-// Time: O(2ⁿ · n) worst case, Branching ⇒ 2ⁿ⁻¹ paths & Per-node cost O(n)
-// Space: O(n + W)
-func wordBreakNoReuse(s string, words []string) bool {
-	freq := map[string]int{}
-	for _, w := range words {
-		freq[w]++
-	}
-
-	var backtrack func(s string, start int) bool
-	backtrack = func(s string, start int) bool {
-		if start == len(s) {
-			return true
-		}
-		for end := start + 1; end <= len(s); end++ {
-			sub := s[start:end]
-			if freq[sub] > 0 {
-				freq[sub]--
-				if backtrack(s, end) {
-					return true
-				}
-				freq[sub]++ // restore on failure
-			}
-		}
-		return false
-	}
-
-	return backtrack(s, 0)
 }

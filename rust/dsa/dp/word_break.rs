@@ -86,6 +86,46 @@ impl Solution {
         dp[s.len()]
     }
 
+    // word_break_no_reuse: the follow-up where each listed word can be used
+    // only as many times as it appears in the list. The tables above can't
+    // track what is used up: for s = "abba" and ["ab", "a", "abb"], spending
+    // "a" on s[..1] leaves none for "abb" + "a". So this backtracks with a
+    // count of the words left, nesting at most s.len() calls deep.
+    //
+    // words = ["back", "end", "backe", "front", "start", "back", "nds", "backend"]
+    // word_break_no_reuse("backend", words)   → true
+    // word_break_no_reuse("frontend", words)  → true
+    // word_break_no_reuse("backwards", words) → false
+    // word_break_no_reuse("backback", words)  → true: "back" is listed twice
+    //
+    // Time: O(2ⁿ · n) worst case: 2ⁿ⁻¹ ways to cut s, O(n) for each cut's substrings
+    // Space: O(n + W)
+    // translated from go/dsa/dp/word_break.go (wordBreakNoReuse)
+    pub fn word_break_no_reuse(s: String, words: Vec<String>) -> bool {
+        fn backtrack<'a>(s: &'a str, start: usize, left: &mut HashMap<&'a str, i32>) -> bool {
+            if start == s.len() {
+                return true;
+            }
+            for end in start + 1..=s.len() {
+                let word = &s[start..end];
+                if let Some(count) = left.get_mut(word).filter(|count| **count > 0) {
+                    *count -= 1;
+                    if backtrack(s, end, left) {
+                        return true;
+                    }
+                    *left.get_mut(word).expect("counted above") += 1; // restore on failure
+                }
+            }
+            false
+        }
+
+        let mut left: HashMap<&str, i32> = HashMap::new();
+        for word in &words {
+            *left.entry(word.as_str()).or_default() += 1;
+        }
+        backtrack(&s, 0, &mut left)
+    }
+
     /**
      * 140. Word Break II
      *
@@ -123,49 +163,6 @@ impl Solution {
             table[i] = sentences;
         }
         std::mem::take(&mut table[n])
-    }
-
-    /**
-     * follow up: each word in the input list can only be used once
-     *
-     * words = ["back", "end", "backe", "front", "start", "back", "nds", "backend"]
-     * word_break_no_reuse("backend", words)   → true
-     * word_break_no_reuse("frontend", words)  → true
-     * word_break_no_reuse("backwards", words) → false
-     * word_break_no_reuse("backback", words)  → true: "back" is listed twice
-     *
-     * The table above can't track what is used up: for s = "abba" and
-     * ["ab", "a", "abb"], spending "a" on s[..1] leaves none for "abb" + "a".
-     * So this backtracks with a count of the words left, nesting at most
-     * s.len() calls deep.
-     *
-     * Time: O(2ⁿ · n) worst case
-     * Space: O(n + W)
-     * translated from go/dsa/dp/word_break.go (wordBreakNoReuse)
-     */
-    pub fn word_break_no_reuse(s: String, words: Vec<String>) -> bool {
-        fn backtrack<'a>(s: &'a str, start: usize, left: &mut HashMap<&'a str, i32>) -> bool {
-            if start == s.len() {
-                return true;
-            }
-            for end in start + 1..=s.len() {
-                let word = &s[start..end];
-                if let Some(count) = left.get_mut(word).filter(|count| **count > 0) {
-                    *count -= 1;
-                    if backtrack(s, end, left) {
-                        return true;
-                    }
-                    *left.get_mut(word).expect("counted above") += 1; // restore on failure
-                }
-            }
-            false
-        }
-
-        let mut left: HashMap<&str, i32> = HashMap::new();
-        for word in &words {
-            *left.entry(word.as_str()).or_default() += 1;
-        }
-        backtrack(&s, 0, &mut left)
     }
 }
 
