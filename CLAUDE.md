@@ -49,9 +49,9 @@ A language gets one of these folders when it first has code of that kind. `dsa/`
 ### Go conventions
 
 - Packages that use `types` dot-import it: `. "gocode/dsa/types"`.
-- Tests use `github.com/stretchr/testify/assert`, sit beside the code in the same package, and build inputs with `go/dsa/utils/`. `go/features/basics/` and the GoF files in `go/design/patterns/` instead keep code and tests together in one `_test.go` file.
+- Tests use `github.com/stretchr/testify/assert`, sit beside the code in the same package, and build inputs with `go/dsa/utils/`. `go/features/basics/` and the GoF files in `go/design/patterns/` instead keep code and tests together in one `_test.go` file. Time a large-input test under `-race`, as CI runs it: race instrumentation once slowed an O(n²) test from 0.9 s to 58 s.
 - Packages never import one another's solutions. A helper that several folders need is copied into each, with a comment naming the original (as at the end of `bst/bst_core.go`).
-- Alternatives are suffixed: `Claude` for a different approach (`asteroidCollisionClaude`), `Naive` for a brute-force baseline, the approach's name for a second solution (`findCheapestPriceBellmanFord`), or `Alt` when both use the same approach (`minTransfersAlt`).
+- Alternatives are suffixed: `Claude` for a different approach (`asteroidCollisionClaude`), `Naive` for a brute-force baseline, the approach's name for a second solution (`findCheapestPriceBellmanFord`), or `Alt` when both use the same approach (`minTransfersAlt`). LeetCode's own name stays on the main solution, never on the brute force.
 
 ## LeetCode conventions
 
@@ -78,7 +78,7 @@ Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`)
 
 A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source, with each source linked to a line. Add a row under the problem's tag section with each new solution.
 - The Daily Practice page reads this file from `main` (`parseSolutions` in the Pages repo's `practice/src/lib/practice.ts`): the cell linking to `/problems/<slug>` comes before the source cells, and source links stay relative to the repo root.
-- The page's "Show code" panel shows the comment holding the `#L` line and the code after it, up to the next block comment or docstring at that comment's indentation, or a `// N. Title` line (`practice/src/lib/snippet.ts`). So anchor on the problem's header comment, and write notes before alternatives as `//` or `#` comments, since a `/** */` there ends the snippet. A link to line 1 shows the whole file.
+- The page's "Show code" panel shows the comment holding the `#L` line and the code after it. Once code has started, the snippet ends at the next block comment or docstring at that comment's indentation, a `// N. Title` line, or a less-indented line (`practice/src/lib/snippet.ts`). So anchor on the problem's header comment, and write notes before alternatives as `//` or `#` comments, since a `/** */` there ends the snippet. A helper after `impl Solution` (Rust) or after the class (Python) never shows. A link to line 1 shows the whole file.
 - Anchors move when lines above a solution change; fix them in the same change. To find a line again, take its text from `git show HEAD:<old path>` and search the new file.
 - Every row has exactly six cells, even when empty (`|  |`). A stray `||` shifts a link into the next language's column.
 
