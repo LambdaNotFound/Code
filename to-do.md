@@ -32,7 +32,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `greedy` | 2 | 6 | 6 | 6 |
 | [x] | `hash_table` | 5 | 8 | 8 | 8 |
 | [x] | `heap` | 11 | 11 | 11 | 11 |
-| [ ] | `linked_list` | 4 | 15 | 0 | 0 |
+| [x] | `linked_list` | 4 | 15 | 15 | 13 |
 | [ ] | `math` | 2 | 3 | 0 | 0 |
 | [ ] | `matrix` | 2 | 4 | 0 | 0 |
 | [ ] | `memoization` | 1 | 1 | 0 | 0 |
