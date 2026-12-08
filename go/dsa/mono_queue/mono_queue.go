@@ -1,20 +1,21 @@
 package monoqueue
 
-import "math"
-
 /**
- * Increasing Monotonic Queue: It only keeps elements in increasing order,
- *    and any element that is smaller than the current minimum is removed.
- * => tracking the MAX within window
- *
- * Decreasing Monotonic Queue: It only keeps elements in decreasing order,
- *    and any element that is larger than the current maximum is removed.
- * => tracking the Min within window
- *
+ * A monotonic queue keeps a window's candidates in sorted order of value.
+ * Decreasing from front to back: before pushing x, pop every value smaller
+ * than x off the back. None of them can be the max while x is in the window,
+ * so the front is the window's max. Increasing mirrors it for the min: pop
+ * every value larger than x, and the front is the window's min. Each element
+ * is pushed and popped at most once, so a whole pass is O(n).
  */
 
 /**
  * 239. Sliding Window Maximum
+ *
+ * Keep a decreasing queue of indices: drop the front once it leaves the
+ * window, pop smaller values off the back, push i, and once the first window
+ * is full the front is its max. It holds indices, not values, so the front can
+ * be checked against the window's left edge.
  *
  * Input: nums = [1,3,-1,-3,5,3,6,7], k = 3
  * Output: [3,3,5,5,6,7]
@@ -29,27 +30,23 @@ import "math"
  *  1  3  -1  -3  5 [3  6  7]      7          [7]
  *
  * Time: O(n)
- * Space: O(n)
+ * Space: O(k) for the queue, besides the output
  */
 func maxSlidingWindow(nums []int, k int) []int {
 	result := make([]int, 0, len(nums)-k+1)
-	deque := make([]int, 0) // stores indices, decreasing order of values
+	deque := make([]int, 0, k) // indices, their values decreasing from front to back
 
-	for i := 0; i < len(nums); i++ {
-		// remove indices outside current window from front
-		for len(deque) > 0 && deque[0] < i-k+1 {
-			deque = deque[1:]
+	for i, num := range nums {
+		if len(deque) > 0 && deque[0] <= i-k {
+			deque = deque[1:] // the front left the window; one index leaves per step
 		}
 
-		// maintain decreasing order — pop smaller values from back
-		for len(deque) > 0 && nums[deque[len(deque)-1]] < nums[i] {
+		for len(deque) > 0 && nums[deque[len(deque)-1]] < num {
 			deque = deque[:len(deque)-1]
 		}
-
 		deque = append(deque, i)
 
-		// window fully formed — front of deque is max
-		if i >= k-1 {
+		if i >= k-1 { // the first window is full
 			result = append(result, nums[deque[0]])
 		}
 	}
@@ -60,18 +57,20 @@ func maxSlidingWindow(nums []int, k int) []int {
 /**
  * 1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit
  *
- * 1. deque x2
- *     maxDeque[0] tracks the max number in the window
- *     minDeque[0] tracks the min number in the window
- * 2. heap x2
- * 3. sorted set
+ * Slide a window [left, right] with two monotonic queues of its values:
+ * maxDeque decreasing, so maxDeque[0] is the window's max, and minDeque
+ * increasing, so minDeque[0] is its min. After adding nums[right], move left
+ * up until max - min <= limit. The queues hold values, not indices, so the
+ * pops use strict < and >, and equal values all stay: when nums[left] leaves
+ * and equals a front, that front is its own entry, the oldest in the window.
+ * Two heaps or a sorted multiset of the window also work, in O(n log n).
  *
  * Time: O(n)
- * Space: O(n)
+ * Space: O(n) for the queues
  */
 func longestSubarray(nums []int, limit int) int {
 	maxDeque, minDeque := []int{}, []int{}
-	res := math.MinInt
+	res := 0
 	for left, right := 0, 0; right < len(nums); right++ {
 		for len(maxDeque) > 0 && maxDeque[len(maxDeque)-1] < nums[right] {
 			maxDeque = maxDeque[:len(maxDeque)-1]
@@ -101,8 +100,11 @@ func longestSubarray(nums []int, limit int) int {
 	return res
 }
 
-// Time: O(n^2)
-func longestSubarrayBruteForce(nums []int, limit int) int {
+// longestSubarrayNaive tries every start and extends the end, tracking the
+// subarray's min and max as it grows.
+// Time: O(n²)
+// Space: O(1)
+func longestSubarrayNaive(nums []int, limit int) int {
 	maxLen := 1
 	for i := 0; i < len(nums); i++ {
 		minVal, maxVal := nums[i], nums[i]
