@@ -1,6 +1,7 @@
 package orderedset
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -259,4 +260,79 @@ func Test_longestSubarray(t *testing.T) {
 			assert.Equal(t, tc.expected, result)
 		})
 	}
+}
+
+func Test_TreeMap_matchesScan(t *testing.T) {
+	r := rand.New(rand.NewPCG(1438, 1))
+	for trial := 0; trial < 200; trial++ {
+		tm := newTreeMap()
+		var keys []int
+		for range r.IntN(15) {
+			k := r.IntN(21) - 10
+			tm.Put(k, k*k)
+			keys = append(keys, k)
+		}
+		for q := -12; q <= 12; q++ {
+			floor, floorOK, ceil, ceilOK := 0, false, 0, false
+			for _, k := range keys { // a linear scan over every key put
+				if k <= q && (!floorOK || k > floor) {
+					floor, floorOK = k, true
+				}
+				if k >= q && (!ceilOK || k < ceil) {
+					ceil, ceilOK = k, true
+				}
+			}
+			gotFloor, gotFloorOK := tm.Floor(q)
+			gotCeil, gotCeilOK := tm.Ceil(q)
+			assert.Equal(t, []any{floor, floorOK}, []any{gotFloor, gotFloorOK}, "Floor(%d) of %v", q, keys)
+			assert.Equal(t, []any{ceil, ceilOK}, []any{gotCeil, gotCeilOK}, "Ceil(%d) of %v", q, keys)
+		}
+	}
+}
+
+// longestByStarts tries every start and extends the end while the
+// subarray's max - min stays within the limit.
+func longestByStarts(nums []int, limit int) int {
+	best := 0
+	for i := range nums {
+		low, high := nums[i], nums[i]
+		for j := i; j < len(nums); j++ {
+			low, high = min(low, nums[j]), max(high, nums[j])
+			if high-low > limit {
+				break
+			}
+			best = max(best, j-i+1)
+		}
+	}
+	return best
+}
+
+func Test_longestSubarray_matchesStarts(t *testing.T) {
+	r := rand.New(rand.NewPCG(1438, 2))
+	for trial := 0; trial < 500; trial++ {
+		nums := make([]int, 1+r.IntN(30))
+		for i := range nums {
+			nums[i] = 1 + r.IntN(6) // values repeat, so counts matter
+		}
+		limit := r.IntN(6)
+		assert.Equal(t, longestByStarts(nums, limit), longestSubarray(nums, limit), "%v, limit = %d", nums, limit)
+	}
+}
+
+func Test_longestSubarray_largestInputs(t *testing.T) {
+	// LeetCode's 10⁵ values
+	same := make([]int, 100_000)
+	for i := range same {
+		same[i] = 1_000_000_000
+	}
+	assert.Equal(t, 100_000, longestSubarray(same, 0))
+
+	// The worst case: every value is new and goes in at the slice's front,
+	// n²/2 element moves. 10⁵ values take about a second, but a minute under
+	// go test -race, which CI runs, so this uses 2·10⁴.
+	falling := make([]int, 20_000)
+	for i := range falling {
+		falling[i] = len(falling) - i
+	}
+	assert.Equal(t, 20_000, longestSubarray(falling, 1_000_000_000))
 }
