@@ -1,7 +1,5 @@
 package monostack
 
-import . "gocode/dsa/containers"
-
 /**
  * Monotonic stack template:
  *
@@ -42,32 +40,11 @@ import . "gocode/dsa/containers"
  *    X X X X X #
  *    -----------
  *      t b     i
+ *
+ * Time: O(n), each index pushed and popped once
+ * Space: O(n) for the stack
  */
 func trap(height []int) int {
-	stack := Stack[int]{}
-	res := 0
-	for i := 0; i < len(height); i += 1 {
-		right := height[i]
-		for !stack.IsEmpty() && height[stack.Top()] < right {
-			bottom := height[stack.Top()]
-			stack.Pop()
-			if stack.IsEmpty() {
-				break
-			}
-			left := height[stack.Top()]
-			width := i - 1 - stack.Top()
-			if left > right {
-				res += (right - bottom) * width
-			} else {
-				res += (left - bottom) * width
-			}
-		}
-		stack = append(stack, i)
-	}
-	return res
-}
-
-func trapSlice(height []int) int {
 	res := 0
 	st := make([]int, 0) // monotonic decreasing stack of indices
 
@@ -122,14 +99,24 @@ func trapSlice(height []int) int {
  *    X X C C C #
  *    -----------
  *      t h     i
+ *
+ * Step i = n stands for a bar of height 0 that flushes the stack; appending
+ * a real 0 to heights could write into the caller's array.
+ *
+ * Time: O(n), each index pushed and popped once
+ * Space: O(n) for the stack
  */
-func largestRectangleAreaSlice(heights []int) int {
-	st := make([]int, 0)
+func largestRectangleArea(heights []int) int {
+	n := len(heights)
+	st := make([]int, 0, n)
 	res := 0
-	heights = append(heights, 0) // sentinel to flush stack
 
-	for i := 0; i < len(heights); i++ {
-		for len(st) > 0 && heights[st[len(st)-1]] > heights[i] {
+	for i := 0; i <= n; i++ {
+		h := 0 // i == n: the flushing bar
+		if i < n {
+			h = heights[i]
+		}
+		for len(st) > 0 && heights[st[len(st)-1]] > h {
 			height := heights[st[len(st)-1]]
 			st = st[:len(st)-1] // pop first
 
@@ -145,48 +132,25 @@ func largestRectangleAreaSlice(heights []int) int {
 	return res
 }
 
-func largestRectangleArea(heights []int) int {
-	heights = append(heights, 0)
-
-	stack := Stack[int]{}
-	res := 0
-	for i := 0; i < len(heights); i += 1 {
-		right := heights[i]
-		for !stack.IsEmpty() && heights[stack.Top()] > right {
-			height := heights[stack.Top()]
-			stack.Pop()
-
-			width := 0
-			if stack.IsEmpty() {
-				width = i
-			} else {
-				width = i - 1 - stack.Top()
-			}
-
-			area := height * width
-			if res < area {
-				res = area
-			}
-		}
-
-		stack.Push(i)
-	}
-
-	return res
-}
-
 /**
  * 739. Daily Temperatures
  *
  * days to wait until next *warmer* day
  * Input: temperatures = [73,74,75,71,69,72,76,73]
  * Output: [1,1,4,2,1,1,0,0]
+ *
+ * Keep a stack of the days still waiting, their temperatures non-increasing
+ * from bottom to top. A warmer day pops every cooler day on top and answers
+ * it; days left on the stack at the end keep the 0 from make.
+ *
+ * Time: O(n), each day pushed and popped once
+ * Space: O(n) for the stack
  */
 func dailyTemperatures(temperatures []int) []int {
 	res := make([]int, len(temperatures))
 	st := []int{}
-	for i := 0; i < len(temperatures); i++ {
-		for len(st) > 0 && temperatures[st[len(st)-1]] < temperatures[i] {
+	for i, temp := range temperatures {
+		for len(st) > 0 && temperatures[st[len(st)-1]] < temp {
 			j := st[len(st)-1]
 			st = st[:len(st)-1]
 			res[j] = i - j
@@ -196,6 +160,13 @@ func dailyTemperatures(temperatures []int) []int {
 	return res
 }
 
+// dailyTemperaturesRightToLeft walks from the last day back, keeping a stack
+// of the days ahead that can still be someone's next warmer day. Before
+// answering day i it pops every day no warmer than i, which i hides from all
+// the days before it; the top is then i's answer, and an empty stack leaves
+// the 0 from make.
+// Time: O(n)
+// Space: O(n) for the stack
 func dailyTemperaturesRightToLeft(temperatures []int) []int {
 	res := make([]int, len(temperatures))
 	st := []int{}
@@ -203,9 +174,7 @@ func dailyTemperaturesRightToLeft(temperatures []int) []int {
 		for len(st) > 0 && temperatures[st[len(st)-1]] <= temperatures[i] {
 			st = st[:len(st)-1]
 		}
-		if len(st) == 0 {
-			res[i] = 0
-		} else {
+		if len(st) > 0 {
 			res[i] = st[len(st)-1] - i
 		}
 		st = append(st, i)
@@ -224,27 +193,36 @@ func dailyTemperaturesRightToLeft(temperatures []int) []int {
  * Input: s = "cbacdcbc"
  * Output: "acdb"
  *
+ * Build the answer on a stack, left to right, skipping letters already on it.
+ * Before pushing a letter, pop every larger letter on top that appears again
+ * later: taking its later copy instead puts the smaller letter first. A
+ * letter at its last occurrence stays, whatever comes after. s holds only
+ * lowercase letters, so arrays of 26 replace maps.
+ *
+ * Time: O(n), each letter pushed and popped at most once per occurrence
+ * Space: O(1) besides the output: 26 letters at most on the stack
  */
 func removeDuplicateLetters(s string) string {
-	lastIndex := map[byte]int{}
+	var lastIndex [26]int
 	for i := range s {
-		lastIndex[s[i]] = i
+		lastIndex[s[i]-'a'] = i
 	}
 
 	stack := []byte{}
-	inStack := map[byte]bool{}
+	var inStack [26]bool
 	for i := range s {
-		if inStack[s[i]] {
+		c := s[i]
+		if inStack[c-'a'] {
 			continue
 		}
 
-		for len(stack) > 0 && stack[len(stack)-1] > s[i] && lastIndex[stack[len(stack)-1]] > i {
-			inStack[stack[len(stack)-1]] = false
+		for len(stack) > 0 && stack[len(stack)-1] > c && lastIndex[stack[len(stack)-1]-'a'] > i {
+			inStack[stack[len(stack)-1]-'a'] = false
 			stack = stack[:len(stack)-1]
 		}
 
-		inStack[s[i]] = true
-		stack = append(stack, s[i])
+		inStack[c-'a'] = true
+		stack = append(stack, c)
 	}
 
 	return string(stack)
