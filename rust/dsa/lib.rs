@@ -1,6 +1,8 @@
 //! Data-structure and algorithm solutions, one module per leetcode.com tag,
 //! mirroring `go/dsa/`. Each module is self-contained and defines its own
-//! `Solution`, the way LeetCode's Rust template does.
+//! `Solution`, the way LeetCode's Rust template does. The `interview` module,
+//! company mock-interview problems mirroring `go/interview/`, lives outside
+//! `dsa/` in `rust/interview/`, as it does in Go and Python.
 
 // A solution file often shares its folder's name, as `go/dsa/heap/heap.go`
 // does, which makes `heap/heap.rs` a module inside a module of the same
@@ -24,6 +26,8 @@ pub mod graph;
 pub mod greedy;
 pub mod hash_table;
 pub mod heap;
+#[path = "../interview/mod.rs"]
+pub mod interview;
 pub mod linked_list;
 pub mod math;
 pub mod matrix;

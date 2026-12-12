@@ -22,7 +22,7 @@ Code is grouped by language (`go/`, `python/`, `rust/`), then by kind of work:
 | Folder | Holds | Go | Python | Rust |
 |---|---|---|---|---|
 | `dsa/` | algorithm problems, mostly LeetCode, one folder per tag | yes | yes | yes |
-| `interview/` | company mock-interview problems, files prefixed by company | yes | yes | not yet |
+| `interview/` | company mock-interview problems, files prefixed by company | yes | yes | yes |
 | `design/` | low-level designs and design patterns | yes | not yet | not yet |
 | `features/` | the language itself: concurrency, async, fundamentals | yes | not yet | yes |
 
@@ -90,6 +90,7 @@ A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode
 
 `rust/` is one Cargo package (`tokio_hello_world`, edition 2024) with a committed `Cargo.lock`. `cargo test` runs the Tokio tests in `src/tests.rs`, which fast-forward simulated time with `start_paused`, and the unit tests under `dsa/`.
 - `rust/dsa/` is the library target, rooted at `dsa/lib.rs`. A new file needs a `pub mod <file>;` line in its folder's `mod.rs`, or Cargo won't compile it.
+- `rust/interview/` sits outside `dsa/` but compiles into the same library, through a `#[path = "../interview/mod.rs"]` module in `dsa/lib.rs`, so it is `crate::interview`.
 - Each file defines its own `pub struct Solution;` with LeetCode's signature as an associated function, and keeps its tests in a `#[cfg(test)] mod tests` in the same file.
 - `dsa/types/` has LeetCode's `ListNode` and `TreeNode` (`crate::types::ListNode`). `dsa/utils/` is test-only: `build_tree`, `parse_tree` (from LeetCode's text, `"[3,9,20,null,null,15,7]"`), `find_node`, `build_list` and `list_to_vec`. Dropping, cloning, comparing or printing a long `Option<Box<ListNode>>` recurses once per node and can overflow a test thread's 2 MiB stack; `list_to_vec` frees a list one node at a time.
 - A problem LeetCode offers no Rust template for gets no Rust solution and keeps an empty Rust cell (133, 138, 141 and 2625). Premium problems' language lists weren't checked; `to-do.md` lists them.
