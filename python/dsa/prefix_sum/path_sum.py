@@ -24,29 +24,37 @@ class Solution:
     node's count on the way back up, so a sibling subtree never pairs with it.
 
     Time: O(n)
-    Space: O(n) for the prefix map and the recursion
+    Space: O(n) for the prefix map and the stack
     translated from go/dsa/prefix_sum/path_sum.go
     """
 
     def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:
         prefix_counts = defaultdict(int)
         prefix_counts[0] = 1   # empty path base case
+        count = 0
 
-        def dfs(node, curr_sum) -> int:
-            if not node:
-                return 0
+        # An explicit stack instead of recursion: a 1000-node chain, LeetCode's
+        # largest tree, passes Python's default limit of 1000 frames.
+        # (node, sum above it) enters a node; (None, its sum) leaves one.
+        stack = [(root, 0)] if root else []
+        while stack:
+            node, curr_sum = stack.pop()
+            if node is None:
+                prefix_counts[curr_sum] -= 1   # backtrack
+                continue
 
             curr_sum += node.val
 
             # how many paths ending here sum to target
-            count = prefix_counts[curr_sum - targetSum]
+            count += prefix_counts[curr_sum - targetSum]
 
-            # explore children with updated prefix
+            # explore children with updated prefix; the leave marker goes
+            # under them, so it pops once both subtrees are done
             prefix_counts[curr_sum] += 1
-            count += dfs(node.left, curr_sum)
-            count += dfs(node.right, curr_sum)
-            prefix_counts[curr_sum] -= 1   # backtrack
+            stack.append((None, curr_sum))
+            if node.right:
+                stack.append((node.right, curr_sum))
+            if node.left:
+                stack.append((node.left, curr_sum))
 
-            return count
-
-        return dfs(root, 0)
+        return count

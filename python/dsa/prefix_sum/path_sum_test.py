@@ -94,12 +94,21 @@ def test_path_sum_large():
     root = random_tree(random.Random(1), 1000, 3)
     assert Solution().pathSum(root, 2) == path_sum_naive(root, 2)
 
-    # A chain of 250 nodes of 10^9, then 250 of -10^9: each prefix sum below
-    # the peak repeats once. The recursion is as deep as the tree, and a
-    # 1000-node chain passes Python's default limit of 1000 frames, so the
-    # chain stops at 500.
+    # A chain of 500 nodes of 10^9, then 500 of -10^9, as in Go: each prefix
+    # sum below the peak repeats once. 1000 levels is deeper than Python's
+    # default recursion limit of 1000 frames.
+    assert Solution().pathSum(chain(1000), 0) == 500
+
+
+def chain(n):
+    """n nodes down right children: n/2 of 10^9, then n/2 of -10^9."""
     root = node = TreeNode(10**9)
-    for i in range(1, 500):
-        node.right = TreeNode(10**9 if i < 250 else -(10**9))
+    for i in range(1, n):
+        node.right = TreeNode(10**9 if i < n // 2 else -(10**9))
         node = node.right
-    assert Solution().pathSum(root, 0) == 250
+    return root
+
+
+def test_path_sum_any_depth():
+    # The stack replaces recursion, so depth is bounded only by memory.
+    assert Solution().pathSum(chain(100_000), 0) == 50_000
