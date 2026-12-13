@@ -2,9 +2,12 @@
 Unit tests for path_sum.py — Path Sum III (LeetCode 437)
 """
 
+import random
+
 import pytest
 
 from dsa.prefix_sum.path_sum import Solution
+from dsa.types import TreeNode
 from dsa.utils import build_tree
 
 
@@ -39,7 +42,64 @@ from dsa.utils import build_tree
 
     # All zeros: single nodes (3) + two-node paths root->left, root->right (2)
     ([0, 0, 0], 0, 5),
+
+    # from Test_pathSum in go/dsa/prefix_sum/path_sum_test.go
+    ([], 5, 0),
+    ([1], 0, 0),
+    ([0, 1, -1], 0, 1),
 ])
 def test_path_sum(values, targetSum, want):
     root = build_tree(values)
     assert Solution().pathSum(root, targetSum) == want
+
+
+def path_sum_naive(root, target):
+    """Start a walk at every node and follow every downward path from it."""
+    def from_node(node, total):
+        if not node:
+            return 0
+        total += node.val
+        return (total == target) + from_node(node.left, total) + from_node(node.right, total)
+
+    if not root:
+        return 0
+    return from_node(root, 0) + path_sum_naive(root.left, target) + path_sum_naive(root.right, target)
+
+
+def random_tree(rng, n, max_abs):
+    """Hang each new node on a free child slot of a random node."""
+    if n == 0:
+        return None
+    nodes = [TreeNode(rng.randint(-max_abs, max_abs))]
+    while len(nodes) < n:
+        parent = rng.choice(nodes)
+        side = "left" if rng.random() < 0.5 else "right"
+        if getattr(parent, side) is None:
+            child = TreeNode(rng.randint(-max_abs, max_abs))
+            setattr(parent, side, child)
+            nodes.append(child)
+    return nodes[0]
+
+
+def test_path_sum_matches_naive():
+    rng = random.Random(437)
+    for _ in range(300):
+        root = random_tree(rng, rng.randint(0, 40), 5)
+        target = rng.randint(-5, 5)
+        assert Solution().pathSum(root, target) == path_sum_naive(root, target)
+
+
+def test_path_sum_large():
+    # 1000 random nodes, LeetCode's limit
+    root = random_tree(random.Random(1), 1000, 3)
+    assert Solution().pathSum(root, 2) == path_sum_naive(root, 2)
+
+    # A chain of 250 nodes of 10^9, then 250 of -10^9: each prefix sum below
+    # the peak repeats once. The recursion is as deep as the tree, and a
+    # 1000-node chain passes Python's default limit of 1000 frames, so the
+    # chain stops at 500.
+    root = node = TreeNode(10**9)
+    for i in range(1, 500):
+        node.right = TreeNode(10**9 if i < 250 else -(10**9))
+        node = node.right
+    assert Solution().pathSum(root, 0) == 250
