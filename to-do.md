@@ -39,7 +39,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `mono_queue` | 1 | 2 | 2 | 2 |
 | [x] | `mono_stack` | 1 | 4 | 4 | 4 |
 | [x] | `ordered_set` | 1 | 1 | 1 | 1 |
-| [ ] | `prefix_sum` | 3 | 7 | 2 | 0 |
+| [x] | `prefix_sum` | 3 | 7 | 7 | 7 |
 | [ ] | `shortest_path` | 4 | 8 | 0 | 0 |
 | [ ] | `simulation` | 1 | 1 | 0 | 0 |
 | [ ] | `sliding_window` | 3 | 11 | 1 | 0 |
