@@ -7,12 +7,17 @@ import (
 /**
  * 437. Path Sum III
  *
- * Given the root of a binary tree and an integer targetSum,
- * return the number of paths where the sum of the values along the path equals targetSum.
+ * Given the root of a binary tree and an integer targetSum, return the number
+ * of paths whose values sum to targetSum. A path need not start at the root
+ * or end at a leaf, but it must go downwards, from parent nodes to child nodes.
  *
- * "traveling only from parent nodes to child nodes)""
+ * Walking down, count each root-to-node prefix sum on the current path. A
+ * path ending at node sums to targetSum when some ancestor's prefix sum is
+ * currSum - targetSum. Undo the node's count on the way back up, so a sibling
+ * subtree never pairs with it.
  *
- * Time: O(n), Space: O(n) — prefix map
+ * Time: O(n)
+ * Space: O(n) for the prefix map and the recursion
  */
 func pathSum(root *TreeNode, targetSum int) int {
 	// prefixCount[sum] = number of paths from root with this prefix sum

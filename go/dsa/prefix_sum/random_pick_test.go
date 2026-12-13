@@ -1,66 +1,55 @@
 package prefixsum
 
 import (
+	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_upperBound(t *testing.T) {
-	tests := []struct {
-		name     string
-		array    []int
-		target   int
-		expected int
-	}{
-		// upperBound returns the first index i where target < array[i]
-		{name: "first_bucket", array: []int{0, 1, 3, 6, 10}, target: 0, expected: 1},
-		{name: "second_bucket", array: []int{0, 1, 3, 6, 10}, target: 1, expected: 2},
-		{name: "third_bucket", array: []int{0, 1, 3, 6, 10}, target: 5, expected: 3},
-		{name: "last_bucket", array: []int{0, 1, 3, 6, 10}, target: 9, expected: 4},
-		{name: "two_elements", array: []int{0, 3}, target: 0, expected: 1},
-		{name: "equal_weights", array: []int{0, 2, 4, 6}, target: 3, expected: 2},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := upperBound(tt.array, tt.target)
-			assert.Equal(t, tt.expected, result)
-		})
+func Test_indexFor(t *testing.T) {
+	// w = [1, 3, 2] lays out 0 | 1 2 3 | 4 5.
+	s := Constructor([]int{1, 3, 2})
+	want := []int{0, 1, 1, 1, 2, 2}
+	for r, idx := range want {
+		assert.Equal(t, idx, s.indexFor(r), "r=%d", r)
 	}
 }
 
-// Test_lowerBound covers the lowerBound helper (first index i where target ≤ array[i]).
-// This is the "lower bound" in the classic binary-search sense: the first element
-// that is ≥ target. It differs from upperBound (first element strictly > target)
-// by one position when target equals an element in the array.
-func Test_lowerBound(t *testing.T) {
-	tests := []struct {
-		name     string
-		array    []int
-		target   int
-		expected int
-	}{
-		// target exactly equals the first element → index 0.
-		{name: "target_equals_first",   array: []int{0, 1, 3, 6, 10}, target: 0,  expected: 0},
-		// target exactly equals an interior element → that element's index.
-		{name: "target_equals_second",  array: []int{0, 1, 3, 6, 10}, target: 1,  expected: 1},
-		{name: "target_equals_third",   array: []int{0, 1, 3, 6, 10}, target: 3,  expected: 2},
-		// target falls between two elements → index of the first element > target.
-		{name: "target_between_1_and_3", array: []int{0, 1, 3, 6, 10}, target: 2, expected: 2},
-		{name: "target_between_3_and_6", array: []int{0, 1, 3, 6, 10}, target: 5, expected: 3},
-		// target equals the last element.
-		{name: "target_equals_last",    array: []int{0, 1, 3, 6, 10}, target: 10, expected: 4},
-		// target beyond every element → returns len(array).
-		{name: "target_beyond_last",    array: []int{0, 1, 3, 6, 10}, target: 11, expected: 5},
-		// two-element array.
-		{name: "two_elements_between",  array: []int{0, 3},            target: 1,  expected: 1},
+// Test_indexFor_exhaustive feeds indexFor every r in [0, total): index i must
+// receive exactly w[i] of them, which makes PickIndex's odds w[i]/total.
+func Test_indexFor_exhaustive(t *testing.T) {
+	rng := rand.New(rand.NewSource(528))
+	for trial := 0; trial < 300; trial++ {
+		w := make([]int, 1+rng.Intn(20))
+		total := 0
+		for i := range w {
+			w[i] = 1 + rng.Intn(20)
+			total += w[i]
+		}
+		s := Constructor(w)
+		got := make([]int, len(w))
+		for r := 0; r < total; r++ {
+			got[s.indexFor(r)]++
+		}
+		assert.Equal(t, w, got, "w=%v", w)
 	}
+}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, lowerBound(tt.array, tt.target))
-		})
+func Test_indexFor_largeInput(t *testing.T) {
+	// LeetCode's limits: 10^4 weights of up to 10^5, a total near 10^9.
+	rng := rand.New(rand.NewSource(1))
+	w := make([]int, 10_000)
+	for i := range w {
+		w[i] = 1 + rng.Intn(100_000)
+	}
+	s := Constructor(w)
+	start := 0
+	for i, weight := range w {
+		// the first and last r of index i's range
+		assert.Equal(t, i, s.indexFor(start))
+		assert.Equal(t, i, s.indexFor(start+weight-1))
+		start += weight
 	}
 }
 

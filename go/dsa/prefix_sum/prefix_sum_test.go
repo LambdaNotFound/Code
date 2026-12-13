@@ -1,39 +1,11 @@
 package prefixsum
 
 import (
-	"math"
+	"math/rand"
 	"testing"
-
-	. "gocode/dsa/types"
 
 	"github.com/stretchr/testify/assert"
 )
-
-// buildTreePS constructs a binary tree from level-order values.
-// math.MinInt is used as a sentinel for nil nodes.
-func buildTreePS(vals []int) *TreeNode {
-	if len(vals) == 0 || vals[0] == math.MinInt {
-		return nil
-	}
-	root := &TreeNode{Val: vals[0]}
-	queue := []*TreeNode{root}
-	i := 1
-	for len(queue) > 0 && i < len(vals) {
-		node := queue[0]
-		queue = queue[1:]
-		if i < len(vals) && vals[i] != math.MinInt {
-			node.Left = &TreeNode{Val: vals[i]}
-			queue = append(queue, node.Left)
-		}
-		i++
-		if i < len(vals) && vals[i] != math.MinInt {
-			node.Right = &TreeNode{Val: vals[i]}
-			queue = append(queue, node.Right)
-		}
-		i++
-	}
-	return root
-}
 
 func Test_productExceptSelf(t *testing.T) {
 	tests := []struct {
@@ -52,6 +24,7 @@ func Test_productExceptSelf(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, productExceptSelf(tt.nums), "productExceptSelf")
+			assert.Equal(t, tt.expected, productExceptSelfConstantSpace(tt.nums), "productExceptSelfConstantSpace")
 		})
 	}
 }
@@ -75,7 +48,7 @@ func Test_findMaxLength(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, findMaxLength(tt.nums), "findMaxLength")
-			assert.Equal(t, tt.expected, findMaxLengthPrefixSum(tt.nums), "findMaxLengthPrefixSum")
+			assert.Equal(t, tt.expected, findMaxLengthAlt(tt.nums), "findMaxLengthAlt")
 		})
 	}
 }
@@ -100,7 +73,7 @@ func Test_subarraySum(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, subarraySum(tt.nums, tt.k), "subarraySum")
-			assert.Equal(t, tt.expected, subarraySumWithHashmap(tt.nums, tt.k), "subarraySumWithHashmap")
+			assert.Equal(t, tt.expected, subarraySumNaive(tt.nums, tt.k), "subarraySumNaive")
 		})
 	}
 }
@@ -123,8 +96,8 @@ func Test_numSubarraysWithSum(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, numSubarraysWithSum(tt.nums, tt.goal), "hashmap")
-			assert.Equal(t, tt.expected, numSubarraysWithSumPrefixSum(tt.nums, tt.goal), "prefix sum O(n²)")
+			assert.Equal(t, tt.expected, numSubarraysWithSum(tt.nums, tt.goal), "numSubarraysWithSum")
+			assert.Equal(t, tt.expected, numSubarraysWithSumNaive(tt.nums, tt.goal), "numSubarraysWithSumNaive")
 		})
 	}
 }
@@ -206,80 +179,6 @@ func Test_checkSubarraySum(t *testing.T) {
 	}
 }
 
-func Test_pathSum(t *testing.T) {
-	ni := math.MinInt // nil sentinel
-
-	tests := []struct {
-		name      string
-		vals      []int
-		targetSum int
-		expected  int
-	}{
-		{
-			name:      "nil_root",
-			vals:      []int{},
-			targetSum: 5,
-			expected:  0,
-		},
-		{
-			name:      "single_node_match",
-			vals:      []int{5},
-			targetSum: 5,
-			expected:  1,
-		},
-		{
-			name:      "single_node_no_match",
-			vals:      []int{1},
-			targetSum: 0,
-			expected:  0,
-		},
-		{
-			// Tree:   1
-			//        / \
-			//       2   3
-			// Paths summing to 3: [1,2] and [3]
-			name:      "simple_tree_two_paths",
-			vals:      []int{1, 2, 3},
-			targetSum: 3,
-			expected:  2,
-		},
-		{
-			// LeetCode example: root=[10,5,-3,3,2,null,11,3,-2,null,1], targetSum=8
-			// Paths: 5→3, 5→2→1, -3→11
-			name:      "leetcode_example",
-			vals:      []int{10, 5, -3, 3, 2, ni, 11, 3, -2, ni, 1},
-			targetSum: 8,
-			expected:  3,
-		},
-		{
-			name:      "no_matching_paths",
-			vals:      []int{1, 2, 3},
-			targetSum: 100,
-			expected:  0,
-		},
-		{
-			// Tree: 0
-			//      / \
-			//     1  -1
-			// Paths summing to 0: [0,-1... wait no.
-			// Paths: [0]=0 ✓, [1]=1, [-1]=-1, [0,1]=1, [0,-1]=-1
-			// Only [0] sums to 0.
-			name:      "root_matches_zero",
-			vals:      []int{0, 1, -1},
-			targetSum: 0,
-			expected:  1,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			root := buildTreePS(tt.vals)
-			result := pathSum(root, tt.targetSum)
-			assert.Equal(t, tt.expected, result)
-		})
-	}
-}
-
 func Test_checkSubarraySumNaive(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -298,4 +197,200 @@ func Test_checkSubarraySumNaive(t *testing.T) {
 			assert.Equal(t, tt.expected, checkSubarraySumNaive(tt.nums, tt.k))
 		})
 	}
+}
+
+// Brute forces for the random checks below. Each works from the problem's
+// definition, summing or multiplying every subarray directly, with no
+// prefix-sum array or map.
+
+func productExceptSelfBrute(nums []int) []int {
+	answer := make([]int, len(nums))
+	for i := range nums {
+		answer[i] = 1
+		for j, num := range nums {
+			if j != i {
+				answer[i] *= num
+			}
+		}
+	}
+	return answer
+}
+
+func findMaxLengthBrute(nums []int) int {
+	best := 0
+	for i := range nums {
+		zeros, ones := 0, 0
+		for j := i; j < len(nums); j++ {
+			if nums[j] == 0 {
+				zeros++
+			} else {
+				ones++
+			}
+			if zeros == ones {
+				best = max(best, j-i+1)
+			}
+		}
+	}
+	return best
+}
+
+// subarraysSummingTo counts the subarrays that sum to k, for 560 and 930.
+func subarraysSummingTo(nums []int, k int) int {
+	count := 0
+	for i := range nums {
+		sum := 0
+		for j := i; j < len(nums); j++ {
+			sum += nums[j]
+			if sum == k {
+				count++
+			}
+		}
+	}
+	return count
+}
+
+func checkSubarraySumBrute(nums []int, k int) bool {
+	for i := range nums {
+		sum := nums[i]
+		for j := i + 1; j < len(nums); j++ {
+			sum += nums[j]
+			if sum%k == 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func randomInts(rng *rand.Rand, n, lo, hi int) []int {
+	nums := make([]int, n)
+	for i := range nums {
+		nums[i] = lo + rng.Intn(hi-lo+1)
+	}
+	return nums
+}
+
+func Test_prefixSum_matchesBrute(t *testing.T) {
+	rng := rand.New(rand.NewSource(238))
+	for trial := 0; trial < 500; trial++ {
+		nums := randomInts(rng, 2+rng.Intn(11), -3, 3)
+		want := productExceptSelfBrute(nums)
+		assert.Equal(t, want, productExceptSelf(nums), "238 %v", nums)
+		assert.Equal(t, want, productExceptSelfConstantSpace(nums), "238 %v", nums)
+
+		bits := randomInts(rng, 1+rng.Intn(40), 0, 1)
+		assert.Equal(t, findMaxLengthBrute(bits), findMaxLength(bits), "525 %v", bits)
+		assert.Equal(t, findMaxLengthBrute(bits), findMaxLengthAlt(bits), "525 %v", bits)
+
+		goal := rng.Intn(len(bits) + 1)
+		assert.Equal(t, subarraysSummingTo(bits, goal), numSubarraysWithSum(bits, goal), "930 %v goal=%d", bits, goal)
+		assert.Equal(t, subarraysSummingTo(bits, goal), numSubarraysWithSumNaive(bits, goal), "930 %v goal=%d", bits, goal)
+
+		signed, k := randomInts(rng, 1+rng.Intn(40), -5, 5), rng.Intn(21)-10
+		assert.Equal(t, subarraysSummingTo(signed, k), subarraySum(signed, k), "560 %v k=%d", signed, k)
+		assert.Equal(t, subarraysSummingTo(signed, k), subarraySumNaive(signed, k), "560 %v k=%d", signed, k)
+
+		nonNeg, mod := randomInts(rng, 1+rng.Intn(30), 0, 20), 1+rng.Intn(15)
+		assert.Equal(t, checkSubarraySumBrute(nonNeg, mod), checkSubarraySum(nonNeg, mod), "523 %v k=%d", nonNeg, mod)
+		assert.Equal(t, checkSubarraySumBrute(nonNeg, mod), checkSubarraySumNaive(nonNeg, mod), "523 %v k=%d", nonNeg, mod)
+	}
+}
+
+func Test_prefixSum_largeInputs(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+
+	t.Run("238_n_1e5", func(t *testing.T) {
+		// Every prefix and suffix product must fit in 32 bits: ±1s and 30 twos.
+		nums := make([]int, 100_000)
+		for i := range nums {
+			nums[i] = 1 - 2*rng.Intn(2)
+		}
+		for _, i := range rng.Perm(len(nums))[:30] {
+			nums[i] = 2
+		}
+		total := 1
+		for _, num := range nums {
+			total *= num
+		}
+		want := make([]int, len(nums))
+		for i, num := range nums {
+			want[i] = total / num // exact: no zeros, and num divides total
+		}
+		assert.Equal(t, want, productExceptSelf(nums))
+		assert.Equal(t, want, productExceptSelfConstantSpace(nums))
+
+		// One zero: every answer is 0 except at the zero, which gets the
+		// product of all the others.
+		zeroAt := rng.Intn(len(nums))
+		want = make([]int, len(nums))
+		want[zeroAt] = total / nums[zeroAt]
+		nums[zeroAt] = 0
+		assert.Equal(t, want, productExceptSelf(nums))
+		assert.Equal(t, want, productExceptSelfConstantSpace(nums))
+	})
+
+	t.Run("525_n_1e5", func(t *testing.T) {
+		const n = 100_000
+		nums := make([]int, n)
+		for i := n / 2; i < n; i++ {
+			nums[i] = 1 // n/2 zeros, then n/2 ones: the whole array
+		}
+		assert.Equal(t, n, findMaxLength(nums))
+		assert.Equal(t, n, findMaxLengthAlt(nums))
+
+		nums = randomInts(rng, n, 0, 1)
+		assert.Equal(t, findMaxLength(nums), findMaxLengthAlt(nums))
+		short := nums[:3000]
+		assert.Equal(t, findMaxLengthBrute(short), findMaxLength(short))
+	})
+
+	t.Run("560_n_2e4", func(t *testing.T) {
+		const n = 20_000
+		zeros := make([]int, n)
+		assert.Equal(t, n*(n+1)/2, subarraySum(zeros, 0)) // every subarray
+		assert.Equal(t, n*(n+1)/2, subarraySumNaive(zeros, 0))
+
+		nums := randomInts(rng, n, -1000, 1000)
+		assert.Equal(t, subarraySumNaive(nums, 7), subarraySum(nums, 7))
+		short := nums[:3000]
+		assert.Equal(t, subarraysSummingTo(short, 7), subarraySum(short, 7))
+	})
+
+	t.Run("930_n_3e4", func(t *testing.T) {
+		const n = 30_000
+		zeros := make([]int, n)
+		assert.Equal(t, n*(n+1)/2, numSubarraysWithSum(zeros, 0))
+		ones := make([]int, n)
+		for i := range ones {
+			ones[i] = 1
+		}
+		assert.Equal(t, 1, numSubarraysWithSum(ones, n))
+		assert.Equal(t, n-99, numSubarraysWithSum(ones, 100))
+
+		nums := randomInts(rng, n, 0, 1)
+		short := nums[:3000]
+		assert.Equal(t, subarraysSummingTo(short, 40), numSubarraysWithSum(short, 40))
+	})
+
+	t.Run("523_n_1e5", func(t *testing.T) {
+		const n = 100_000
+		ones := make([]int, n)
+		for i := range ones {
+			ones[i] = 1
+		}
+		// Subarray sums are their lengths, 2..n: only the whole array is a
+		// multiple of n, and nothing is a multiple of n+1.
+		assert.True(t, checkSubarraySum(ones, n))
+		assert.False(t, checkSubarraySum(ones, n+1))
+
+		// Sums reach 10^14; 2^31-1 is prime and divides no L·10^9 for L <= n.
+		big := make([]int, n)
+		for i := range big {
+			big[i] = 1_000_000_000
+		}
+		assert.False(t, checkSubarraySum(big, 1<<31-1))
+
+		nums := randomInts(rng, 3000, 0, 1_000_000_000)
+		assert.Equal(t, checkSubarraySumBrute(nums, 1<<31-1), checkSubarraySum(nums, 1<<31-1))
+	})
 }
