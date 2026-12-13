@@ -6,24 +6,20 @@ import (
 )
 
 /**
- * Dijkstra, heap + cost function
+ * Dijkstra: shortest distances from src when no edge weight is negative
  *
- * min-heap, minimizing the overall maximum
+ * Pop the closest node not yet settled; its distance is final, because any
+ * other route to it leaves the settled nodes through a node at least as
+ * far away. Lazy deletion: push a node again each time its distance
+ * improves, and skip a popped entry that costs more than dist[node].
  *
- * max-heap, maximizing the overall minimum
- *    Path With Maximum Minimum Value (LC 1102)
- *    Maximum Probability Path (LC 1514)
+ * Other path costs work too, as long as extending a path never improves it:
+ *    min-heap on the largest step along the path: 1631, 778
+ *    max-heap on the smallest value along the path: 1102 (premium)
+ *    max-heap on a product of probabilities: 1514
  *
- * In standard Dijkstra, the state is just node —
- *    once the optimal cost to a node is finalized,
- *    any other entry for that node is guaranteed stale.
- *
- * prune both before & after push
- *
- * Space complexity:
- *    In the standard lazy deletion implementation (push duplicates, skip stale on pop),
- *    nodes can be pushed multiple times — once per incoming edge — giving O(E log E).
- *
+ * Time: O(E log E), at most one push per edge
+ * Space: O(V + E) for dist and the heap
  */
 func dijkstra(graph [][][2]int, src int) []int {
 	n := len(graph)
@@ -31,7 +27,7 @@ func dijkstra(graph [][][2]int, src int) []int {
 	for i := range dist {
 		dist[i] = math.MaxInt
 	}
-	dist[src] = 0 // initialize dist[k] = 0 explicitly
+	dist[src] = 0
 
 	type state struct {
 		cost, node int
@@ -49,16 +45,16 @@ func dijkstra(graph [][][2]int, src int) []int {
 		cur := heap.Pop(h).(state)
 		cost, node := cur.cost, cur.node
 
-		// prune on pop: stale entry — already found better path
-		if cost > dist[node] { // strict >, to include first edge
+		// stale: dist[node] improved after this entry was pushed
+		if cost > dist[node] {
 			continue
 		}
 
 		for _, edge := range graph[node] {
 			nei, weight := edge[0], edge[1]
-			newCost := dist[node] + weight // ← sum of weights
+			newCost := dist[node] + weight
 
-			if newCost < dist[nei] { // prune on push: only push if improvement found
+			if newCost < dist[nei] { // push only an improvement
 				dist[nei] = newCost
 				heap.Push(h, state{newCost, nei})
 			}
@@ -70,17 +66,18 @@ func dijkstra(graph [][][2]int, src int) []int {
 /**
  * 787. Cheapest Flights Within K Stops
  *
- * Time: O(E + NK log(NK))
- *     Building the adjacency list: O(E)
- *     The visited pruning ensures each (node, stops) pair is pushed at most once — there are at most N×(K+2) such pairs, so the heap holds at most O(NK) states
- *     Each push/pop costs O(log(NK))
- *     Overall: O(E + NK log(NK))
+ * Find the cheapest price from src to dst with at most k stops, or -1.
  *
- * Space: O(E + NK)
- *     Adjacency list: O(N + E)
- *     visited array: O(N)
- *     Heap: O(NK) states in the worst case (each node reachable at every stop count 0..K+1)
- *     Overall: O(E + NK)
+ * Dijkstra on (cost, city, stops): the heap pops the cheapest route first,
+ * so the first time dst pops, its cost is the answer. A city popped again
+ * with no fewer stops than before is skipped: the earlier route cost no
+ * more and has at least as many flights left. Without that skip, routes
+ * that tie are all expanded, and the work doubles with each layer of a
+ * graph like 0 → {1,2} → {3,4} → ... → dst.
+ *
+ * Time: O(K·E·log(K·E)): a city is expanded at most K+1 times, with
+ *     fewer stops each time, and each expansion pushes one state per flight
+ * Space: O(N + K·E) for the graph, minStops and the heap
  */
 func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
 	graph := make([][][2]int, n)
@@ -89,6 +86,7 @@ func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
 		graph[from] = append(graph[from], [2]int{to, price})
 	}
 
+	// stops counts the flights taken so far: k stops allow k+1 flights
 	type state struct{ cost, node, stops int }
 
 	h := &Heap[state]{
@@ -98,10 +96,10 @@ func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
 	}
 	heap.Push(h, state{0, src, 0})
 
-	// dist[node] = minimum stops to reach node at lowest cost
-	dist := make([]int, n)
-	for i := range dist {
-		dist[i] = math.MaxInt
+	// minStops[node] = fewest stops of any route expanded from node so far
+	minStops := make([]int, n)
+	for i := range minStops {
+		minStops[i] = math.MaxInt
 	}
 
 	for h.Len() > 0 {
@@ -111,17 +109,17 @@ func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
 			return cur.cost
 		}
 
-		if cur.stops > k {
+		// out of flights, or a route no dearer had no more stops
+		if cur.stops > k || cur.stops >= minStops[cur.node] {
 			continue
 		}
-
-		dist[cur.node] = cur.stops
+		minStops[cur.node] = cur.stops
 
 		for _, nei := range graph[cur.node] {
 			nextNode, nextPrice := nei[0], nei[1]
 			newPrice, newStops := cur.cost+nextPrice, cur.stops+1
 
-			if newStops < dist[nextNode] {
+			if newStops < minStops[nextNode] {
 				heap.Push(h, state{
 					cost:  newPrice,
 					node:  nextNode,
@@ -205,11 +203,16 @@ func networkDelayTime(times [][]int, n int, k int) int {
 /**
  * 1631. Path With Minimum Effort
  *
- * A route's effort is the maximum absolute difference in heights between two consecutive cells of the route.
+ * A route's effort is the maximum absolute difference in heights between
+ * two consecutive cells of the route. Find the least effort from the
+ * top-left cell to the bottom-right one.
  *
- * 1. adjGrid [][]int
- * 2. dist[]
+ * Dijkstra where a path costs its largest step, not the sum of its steps:
+ * a step never lowers that cost, so a cell's first pop is final.
+ * dist[r][c] holds the least effort found so far to reach each cell.
  *
+ * Time: O(mn log(mn)), at most four pushes per cell
+ * Space: O(mn)
  */
 func minimumEffortPath(heights [][]int) int {
 	m, n := len(heights), len(heights[0])
@@ -266,53 +269,56 @@ func minimumEffortPath(heights [][]int) int {
 /**
  * 1514. Path with Maximum Probability
  *
- * 1. adjList [][]edge
- * 2. prob[]
+ * Find the path from start_node to end_node in an undirected graph whose
+ * edges each succeed with a given probability, maximizing the product of
+ * those probabilities; return 0 if there is no path.
  *
- * Time: O((V + E) log V) — standard Dijkstra with a heap.
- * Space: O(V + E) — graph adjacency list + prob array + heap.
+ * Dijkstra with a max-heap: multiplying by a probability never raises it,
+ * so a node's first pop is final, just as a distance is with non-negative
+ * weights. Record a node's probability when it is pushed and push only a
+ * strict improvement, so routes that tie are never expanded twice.
  *
+ * Time: O(E log E), at most one push per edge direction
+ * Space: O(V + E)
  */
 func maxProbability(n int, edges [][]int, succProb []float64, start_node int, end_node int) float64 {
-	prob := make([]float64, n)
-	prob[start_node] = 1
-
-	type State struct {
-		node int
-		cost float64
-	}
-
-	maxHeap := &Heap[State]{
-		less: func(a, b State) bool {
-			return a.cost > b.cost
-		},
-	}
-	heap.Push(maxHeap, State{node: start_node, cost: 1})
-
 	type edge struct {
 		node int
-		cost float64
+		prob float64
 	}
 	graph := make([][]edge, n)
 	for i, e := range edges {
 		v1, v2 := e[0], e[1]
-		cost := succProb[i]
-		graph[v1] = append(graph[v1], edge{v2, cost})
-		graph[v2] = append(graph[v2], edge{v1, cost})
+		graph[v1] = append(graph[v1], edge{v2, succProb[i]})
+		graph[v2] = append(graph[v2], edge{v1, succProb[i]})
 	}
 
-	for maxHeap.Len() > 0 {
-		cur := heap.Pop(maxHeap).(State)
+	prob := make([]float64, n)
+	prob[start_node] = 1
 
-		if cur.cost < prob[cur.node] {
+	type state struct {
+		node int
+		prob float64
+	}
+	maxHeap := &Heap[state]{
+		less: func(a, b state) bool {
+			return a.prob > b.prob
+		},
+	}
+	heap.Push(maxHeap, state{node: start_node, prob: 1})
+
+	for maxHeap.Len() > 0 {
+		cur := heap.Pop(maxHeap).(state)
+
+		// stale: prob[cur.node] improved after this entry was pushed
+		if cur.prob < prob[cur.node] {
 			continue
 		}
-		prob[cur.node] = cur.cost
 
-		for _, edge := range graph[cur.node] {
-			newCost := cur.cost * edge.cost
-			if newCost > prob[edge.node] {
-				heap.Push(maxHeap, State{node: edge.node, cost: newCost})
+		for _, e := range graph[cur.node] {
+			if newProb := cur.prob * e.prob; newProb > prob[e.node] {
+				prob[e.node] = newProb
+				heap.Push(maxHeap, state{node: e.node, prob: newProb})
 			}
 		}
 	}
@@ -325,6 +331,13 @@ func maxProbability(n int, edges [][]int, succProb []float64, start_node int, en
  *
  * A ball rolls in a maze until it hits a wall. Find the minimum distance
  * from start to destination, or -1 if unreachable.
+ *
+ * Dijkstra over the cells where the ball can stop: each roll is an edge
+ * whose weight is the number of cells it crosses.
+ *
+ * Time: O(mn·(m+n+log(mn))): each cell is expanded once, its four rolls
+ *     cross up to m+n cells, and it pushes up to four entries
+ * Space: O(mn)
  */
 func shortestDistance(maze [][]int, start []int, destination []int) int {
 	rows, cols := len(maze), len(maze[0])
@@ -374,6 +387,16 @@ func shortestDistance(maze [][]int, start []int, destination []int) int {
  * Same rolling mechanic as Maze II, but the ball falls into a hole when it
  * passes through or lands on it. Return the lexicographically smallest path
  * string ('d','l','r','u') with minimum total distance, or "impossible".
+ *
+ * Dijkstra on (distance, path) pairs, comparing distance first, then the
+ * path string. Two routes reaching a cell at the same distance can't have
+ * one path a prefix of the other, since every roll crosses at least one
+ * cell. So appending the same rolls to both keeps their order, and
+ * keeping only the best pair per cell is safe.
+ *
+ * Time: O(mn·(m+n) + mn·log(mn)·L), L the length of the longest path
+ *     string compared
+ * Space: O(mn·L) for the stored paths
  */
 func findShortestWay(maze [][]int, ball []int, hole []int) string {
 	rows, cols := len(maze), len(maze[0])

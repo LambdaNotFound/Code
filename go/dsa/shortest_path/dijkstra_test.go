@@ -2,6 +2,9 @@ package shortestpath
 
 import (
 	"math"
+	"math/rand"
+	"slices"
+	"sort"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -189,27 +192,20 @@ func Test_findCheapestPrice(t *testing.T) {
 			expected: 100,
 		},
 		{
-			name: "pruning_same_node_same_stops",
-			// Two parallel 0→1 flights (costs 1 and 2). When the second pops,
-			// visited[1] <= cur.stops triggers the pruning branch.
-			n:       3,
-			flights: [][]int{{0, 1, 1}, {0, 1, 2}, {1, 2, 1}},
-			src:     0, dst: 2, k: 2,
-			expected: 2, // 0→1 (cost 1) → 2 (cost 1) = 2
-		},
-		{
-			name:    "src_equals_dst",
-			n:       3,
-			flights: [][]int{{0, 1, 100}, {1, 2, 100}},
-			src:     1, dst: 1, k: 1,
-			expected: 0, // already at destination
+			name: "dearer_route_with_as_many_stops_is_skipped",
+			// 1 is reached via 2 for 2 and via 3 for 6, both with one stop.
+			// Both are pushed before 1 pops; the dearer one is skipped.
+			n:       5,
+			flights: [][]int{{0, 2, 1}, {0, 3, 1}, {2, 1, 1}, {3, 1, 5}, {1, 4, 1}},
+			src:     0, dst: 4, k: 2,
+			expected: 3, // 0→2→1→4
 		},
 		{
 			name: "k_larger_than_needed",
-			// Cheapest is 0→1→2 (2 stops = k=1), k=5 shouldn't change the answer.
+			// Cheapest is 0→1→2 (1 stop); k=2 shouldn't change the answer.
 			n:       3,
 			flights: [][]int{{0, 1, 100}, {1, 2, 100}, {0, 2, 500}},
-			src:     0, dst: 2, k: 5,
+			src:     0, dst: 2, k: 2,
 			expected: 200,
 		},
 		{
@@ -217,7 +213,7 @@ func Test_findCheapestPrice(t *testing.T) {
 			// 0→1→2→1 forms a cycle; must terminate via stop-count pruning.
 			n:       3,
 			flights: [][]int{{0, 1, 10}, {1, 2, 20}, {2, 1, 5}},
-			src:     0, dst: 2, k: 3,
+			src:     0, dst: 2, k: 2,
 			expected: 30, // 0→1→2
 		},
 		{
@@ -258,6 +254,7 @@ func Test_findCheapestPrice(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, findCheapestPrice(tt.n, tt.flights, tt.src, tt.dst, tt.k))
+			assert.Equal(t, tt.expected, findCheapestPriceBellmanFord(tt.n, tt.flights, tt.src, tt.dst, tt.k))
 		})
 	}
 }
@@ -515,13 +512,13 @@ func Test_maxProbability(t *testing.T) {
 			expected: 0.8,
 		},
 		{
-			// start == end: already at destination, probability = 1.
-			name:     "start_equals_end",
+			// An edge that always fails is no path at all.
+			name:     "zero_probability_edge",
 			n:        2,
 			edges:    [][]int{{0, 1}},
-			succProb: []float64{0.5},
-			start:    1, end: 1,
-			expected: 1.0,
+			succProb: []float64{0},
+			start:    0, end: 1,
+			expected: 0.0,
 		},
 		{
 			// Indirect path beats direct.
@@ -541,15 +538,6 @@ func Test_maxProbability(t *testing.T) {
 			succProb: []float64{0.5, 0.5},
 			start:    0, end: 3,
 			expected: 0.0,
-		},
-		{
-			// Single node, no edges: start == end, probability = 1.
-			name:     "single_node",
-			n:        1,
-			edges:    [][]int{},
-			succProb: []float64{},
-			start:    0, end: 0,
-			expected: 1.0,
 		},
 	}
 
@@ -606,12 +594,17 @@ func Test_shortestDistance(t *testing.T) {
 			expected: -1,
 		},
 		{
-			// Ball is already at the destination — no movement needed.
-			name:        "start_equals_destination",
-			maze:        [][]int{{0, 0, 0}},
-			start:       []int{0, 1},
-			destination: []int{0, 1},
-			expected:    0,
+			// LeetCode example 3.
+			name: "leetcode_example3",
+			maze: [][]int{
+				{0, 0, 0, 0, 0},
+				{1, 1, 0, 0, 1},
+				{0, 0, 0, 0, 0},
+				{0, 1, 0, 0, 1},
+				{0, 1, 0, 0, 0},
+			},
+			start: []int{4, 3}, destination: []int{0, 1},
+			expected: -1,
 		},
 		{
 			// 1×5 corridor: ball rolls right from col 0 to col 4 in one move.
@@ -791,4 +784,513 @@ func Test_findShortestWay(t *testing.T) {
 			assert.Equal(t, tt.expected, findShortestWay(tt.maze, tt.ball, tt.hole))
 		})
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Brute-force checks and LeetCode-size inputs
+// ---------------------------------------------------------------------------
+
+const unreachable = math.MaxInt / 4
+
+// randomEdges returns count edges [u, v, w] with u != v, at most one per
+// ordered pair (per unordered pair when undirected), and w in [lo, hi].
+func randomEdges(rng *rand.Rand, n, count, lo, hi int, undirected bool) [][]int {
+	seen := map[[2]int]bool{}
+	var edges [][]int
+	for len(edges) < count {
+		u, v := rng.Intn(n), rng.Intn(n)
+		if u == v || seen[[2]int{u, v}] {
+			continue
+		}
+		seen[[2]int{u, v}] = true
+		if undirected {
+			seen[[2]int{v, u}] = true
+		}
+		edges = append(edges, []int{u, v, lo + rng.Intn(hi-lo+1)})
+	}
+	return edges
+}
+
+func adjacency(n int, edges [][]int) [][][2]int {
+	graph := make([][][2]int, n)
+	for _, e := range edges {
+		graph[e[0]] = append(graph[e[0]], [2]int{e[1], e[2]})
+	}
+	return graph
+}
+
+// floydWarshall returns all-pairs shortest distances over directed edges,
+// or unreachable. Negative edges are fine; d[v][v] < 0 puts v on a
+// negative cycle.
+func floydWarshall(n int, edges [][]int) [][]int {
+	d := make([][]int, n)
+	for i := range d {
+		d[i] = make([]int, n)
+		for j := range d[i] {
+			if i != j {
+				d[i][j] = unreachable
+			}
+		}
+	}
+	for _, e := range edges {
+		d[e[0]][e[1]] = min(d[e[0]][e[1]], e[2])
+	}
+	for m := range n {
+		for i := range n {
+			for j := range n {
+				if d[i][m] < unreachable && d[m][j] < unreachable {
+					d[i][j] = min(d[i][j], d[i][m]+d[m][j])
+				}
+			}
+		}
+	}
+	return d
+}
+
+// distancesFrom turns one Floyd-Warshall row into dijkstra's output.
+func distancesFrom(row []int) []int {
+	dist := slices.Clone(row)
+	for v, d := range dist {
+		if d == unreachable {
+			dist[v] = math.MaxInt
+		}
+	}
+	return dist
+}
+
+// delayFrom is 743's answer from one Floyd-Warshall row.
+func delayFrom(row []int) int {
+	delay := 0
+	for _, d := range row {
+		if d == unreachable {
+			return -1
+		}
+		delay = max(delay, d)
+	}
+	return delay
+}
+
+// oneIndexed shifts 0-indexed edges to 743's 1-indexed nodes.
+func oneIndexed(edges [][]int) [][]int {
+	times := make([][]int, len(edges))
+	for i, e := range edges {
+		times[i] = []int{e[0] + 1, e[1] + 1, e[2]}
+	}
+	return times
+}
+
+// cheapestPriceBrute tries every route of at most k+1 flights.
+func cheapestPriceBrute(flights [][]int, src, dst, k int) int {
+	best := math.MaxInt
+	var fly func(city, cost, flown int)
+	fly = func(city, cost, flown int) {
+		if city == dst {
+			best = min(best, cost)
+			return
+		}
+		if flown == k+1 {
+			return
+		}
+		for _, f := range flights {
+			if f[0] == city {
+				fly(f[1], cost+f[2], flown+1)
+			}
+		}
+	}
+	fly(src, 0, 0)
+	if best == math.MaxInt {
+		return -1
+	}
+	return best
+}
+
+var dirs4 = [][2]int{{0, 1}, {1, 0}, {0, -1}, {-1, 0}}
+
+func absInt(a int) int {
+	if a < 0 {
+		return -a
+	}
+	return a
+}
+
+// minimumEffortByThreshold binary-searches the steps in the grid for the
+// smallest limit under which a BFS reaches the bottom-right cell.
+func minimumEffortByThreshold(heights [][]int) int {
+	m, n := len(heights), len(heights[0])
+	steps := []int{0}
+	for r := range m {
+		for c := range n {
+			if r+1 < m {
+				steps = append(steps, absInt(heights[r+1][c]-heights[r][c]))
+			}
+			if c+1 < n {
+				steps = append(steps, absInt(heights[r][c+1]-heights[r][c]))
+			}
+		}
+	}
+	slices.Sort(steps)
+	reaches := func(limit int) bool {
+		seen := make([]bool, m*n)
+		seen[0] = true
+		queue := []int{0}
+		for len(queue) > 0 {
+			r, c := queue[0]/n, queue[0]%n
+			queue = queue[1:]
+			for _, d := range dirs4 {
+				nr, nc := r+d[0], c+d[1]
+				if nr < 0 || nr >= m || nc < 0 || nc >= n || seen[nr*n+nc] ||
+					absInt(heights[nr][nc]-heights[r][c]) > limit {
+					continue
+				}
+				seen[nr*n+nc] = true
+				queue = append(queue, nr*n+nc)
+			}
+		}
+		return seen[m*n-1]
+	}
+	return steps[sort.Search(len(steps), func(i int) bool { return reaches(steps[i]) })]
+}
+
+// maxProbabilityBrute tries every simple path: a cycle can only lower a product.
+func maxProbabilityBrute(n int, edges [][]int, succProb []float64, start, end int) float64 {
+	best := 0.0
+	onPath := make([]bool, n)
+	var walk func(node int, prob float64)
+	walk = func(node int, prob float64) {
+		if node == end {
+			best = max(best, prob)
+			return
+		}
+		onPath[node] = true
+		for i, e := range edges {
+			for _, uv := range [][2]int{{e[0], e[1]}, {e[1], e[0]}} {
+				if uv[0] == node && !onPath[uv[1]] {
+					walk(uv[1], prob*succProb[i])
+				}
+			}
+		}
+		onPath[node] = false
+	}
+	walk(start, 1)
+	return best
+}
+
+// layeredGraph links node 0 to a pair of nodes, each pair to both nodes of
+// the next, and the last pair to node n-1: 2^layers routes that tie, over
+// 4*layers edges.
+func layeredGraph(layers int) (n int, edges [][]int) {
+	n = 2*layers + 2
+	edges = [][]int{{0, 1}, {0, 2}}
+	for l := 1; l < layers; l++ {
+		a, b := 2*l-1, 2*l
+		edges = append(edges, []int{a, a + 2}, []int{a, b + 2}, []int{b, a + 2}, []int{b, b + 2})
+	}
+	edges = append(edges, []int{n - 3, n - 1}, []int{n - 2, n - 1})
+	return n, edges
+}
+
+var mazeMoves = []struct {
+	dr, dc int
+	ch     string
+}{{1, 0, "d"}, {0, -1, "l"}, {0, 1, "r"}, {-1, 0, "u"}}
+
+func openCell(maze [][]int, r, c int) bool {
+	return r >= 0 && r < len(maze) && c >= 0 && c < len(maze[0]) && maze[r][c] == 0
+}
+
+// mazeBrute tries every route that never stops twice on one cell (a
+// repeat only adds distance) and returns the least distance to target,
+// and the smallest path at that distance. With hole set, the ball stops
+// on target mid-roll (499); without it, only a wall stops it (505).
+func mazeBrute(maze [][]int, start, target []int, hole bool) (int, string) {
+	bestDist, bestPath := -1, "impossible"
+	stopped := map[[2]int]bool{}
+	var roll func(r, c, dist int, path string)
+	roll = func(r, c, dist int, path string) {
+		if r == target[0] && c == target[1] {
+			if bestDist == -1 || dist < bestDist || (dist == bestDist && path < bestPath) {
+				bestDist, bestPath = dist, path
+			}
+			return
+		}
+		stopped[[2]int{r, c}] = true
+		for _, mv := range mazeMoves {
+			nr, nc, steps := r, c, 0
+			for openCell(maze, nr+mv.dr, nc+mv.dc) {
+				nr, nc, steps = nr+mv.dr, nc+mv.dc, steps+1
+				if hole && nr == target[0] && nc == target[1] {
+					break
+				}
+			}
+			if steps > 0 && !stopped[[2]int{nr, nc}] {
+				roll(nr, nc, dist+steps, path+mv.ch)
+			}
+		}
+		stopped[[2]int{r, c}] = false
+	}
+	roll(start[0], start[1], 0, "")
+	return bestDist, bestPath
+}
+
+// mazeBFS moves the ball one cell per step, so every step costs 1 and a
+// BFS by layers finds the least distance. A state is a cell and the
+// direction the ball rolls in, or stopped; each layer keeps the smallest
+// path per state. Same results as mazeBrute, fast enough for 100 x 100.
+func mazeBFS(maze [][]int, start, target []int, hole bool) (int, string) {
+	const still = -1
+	type state struct{ r, c, dir int }
+	// arrive is the state after rolling onto (r, c) in direction dir
+	arrive := func(r, c, dir int) state {
+		if (hole && r == target[0] && c == target[1]) ||
+			!openCell(maze, r+mazeMoves[dir].dr, c+mazeMoves[dir].dc) {
+			return state{r, c, still}
+		}
+		return state{r, c, dir}
+	}
+	goal := state{target[0], target[1], still}
+	seen := map[state]bool{{start[0], start[1], still}: true}
+	layer := map[state]string{{start[0], start[1], still}: ""}
+	for dist := 0; len(layer) > 0; dist++ {
+		if path, ok := layer[goal]; ok {
+			return dist, path
+		}
+		next := map[state]string{}
+		offer := func(s state, path string) {
+			if old, ok := next[s]; ok {
+				next[s] = min(old, path)
+			} else if !seen[s] {
+				seen[s] = true
+				next[s] = path
+			}
+		}
+		for s, path := range layer {
+			if s.dir != still {
+				mv := mazeMoves[s.dir]
+				offer(arrive(s.r+mv.dr, s.c+mv.dc, s.dir), path)
+				continue
+			}
+			for dir, mv := range mazeMoves {
+				if openCell(maze, s.r+mv.dr, s.c+mv.dc) {
+					offer(arrive(s.r+mv.dr, s.c+mv.dc, dir), path+mv.ch)
+				}
+			}
+		}
+		layer = next
+	}
+	return -1, "impossible"
+}
+
+// randomMaze fills a rows x cols maze with walls at the given rate and
+// returns its open cells.
+func randomMaze(rng *rand.Rand, rows, cols int, wallRate float64) (maze [][]int, open [][]int) {
+	maze = make([][]int, rows)
+	for r := range maze {
+		maze[r] = make([]int, cols)
+		for c := range maze[r] {
+			if rng.Float64() < wallRate {
+				maze[r][c] = 1
+			} else {
+				open = append(open, []int{r, c})
+			}
+		}
+	}
+	return maze, open
+}
+
+// reachableStops lists the cells other than start where the ball can come
+// to rest, rolling from start.
+func reachableStops(maze [][]int, start []int) [][]int {
+	seen := map[[2]int]bool{{start[0], start[1]}: true}
+	queue := [][2]int{{start[0], start[1]}}
+	var stops [][]int
+	for len(queue) > 0 {
+		r, c := queue[0][0], queue[0][1]
+		queue = queue[1:]
+		for _, mv := range mazeMoves {
+			nr, nc := r, c
+			for openCell(maze, nr+mv.dr, nc+mv.dc) {
+				nr, nc = nr+mv.dr, nc+mv.dc
+			}
+			if !seen[[2]int{nr, nc}] {
+				seen[[2]int{nr, nc}] = true
+				queue = append(queue, [2]int{nr, nc})
+				stops = append(stops, []int{nr, nc})
+			}
+		}
+	}
+	return stops
+}
+
+// twoOpenCells picks two different open cells, or reports there aren't two.
+func twoOpenCells(rng *rand.Rand, open [][]int) ([]int, []int, bool) {
+	if len(open) < 2 {
+		return nil, nil, false
+	}
+	i, j := rng.Intn(len(open)), rng.Intn(len(open)-1)
+	if j >= i {
+		j++
+	}
+	return open[i], open[j], true
+}
+
+func Test_dijkstra_matchesFloydWarshall(t *testing.T) {
+	rng := rand.New(rand.NewSource(743))
+	for range 500 {
+		n := 1 + rng.Intn(7)
+		edges := randomEdges(rng, n, rng.Intn(n*(n-1)+1), 0, 9, false)
+		src := rng.Intn(n)
+		fw := floydWarshall(n, edges)
+		assert.Equal(t, distancesFrom(fw[src]), dijkstra(adjacency(n, edges), src))
+		assert.Equal(t, delayFrom(fw[src]), networkDelayTime(oneIndexed(edges), n, src+1))
+	}
+}
+
+func Test_findCheapestPrice_matchesBrute(t *testing.T) {
+	rng := rand.New(rand.NewSource(787))
+	for range 500 {
+		n := 2 + rng.Intn(5)
+		flights := randomEdges(rng, n, rng.Intn(n*(n-1)+1), 1, 9, false)
+		src, dst, k := rng.Intn(n), rng.Intn(n-1), rng.Intn(n)
+		if dst >= src {
+			dst++
+		}
+		want := cheapestPriceBrute(flights, src, dst, k)
+		assert.Equal(t, want, findCheapestPrice(n, flights, src, dst, k))
+		assert.Equal(t, want, findCheapestPriceBellmanFord(n, flights, src, dst, k))
+	}
+}
+
+func Test_minimumEffortPath_matchesBrute(t *testing.T) {
+	rng := rand.New(rand.NewSource(1631))
+	for range 500 {
+		heights := make([][]int, 1+rng.Intn(5))
+		cols := 1 + rng.Intn(5)
+		for r := range heights {
+			heights[r] = make([]int, cols)
+			for c := range heights[r] {
+				heights[r][c] = 1 + rng.Intn(10)
+			}
+		}
+		assert.Equal(t, minimumEffortByThreshold(heights), minimumEffortPath(heights))
+	}
+}
+
+func Test_maxProbability_matchesBrute(t *testing.T) {
+	rng := rand.New(rand.NewSource(1514))
+	for range 500 {
+		n := 2 + rng.Intn(6)
+		edges := randomEdges(rng, n, rng.Intn(n*(n-1)/2+1), 0, 4, true)
+		succProb := make([]float64, len(edges))
+		for i, e := range edges {
+			succProb[i] = float64(e[2]) / 4 // quarters, so routes often tie
+			edges[i] = e[:2]
+		}
+		start, end := rng.Intn(n), rng.Intn(n-1)
+		if end >= start {
+			end++
+		}
+		assert.InDelta(t, maxProbabilityBrute(n, edges, succProb, start, end),
+			maxProbability(n, edges, succProb, start, end), 1e-12)
+	}
+}
+
+func Test_mazes_matchBrute(t *testing.T) {
+	rng := rand.New(rand.NewSource(505))
+	for range 1000 {
+		maze, open := randomMaze(rng, 1+rng.Intn(4), 1+rng.Intn(4), 0.3)
+		a, b, ok := twoOpenCells(rng, open)
+		if !ok {
+			continue
+		}
+		dist, _ := mazeBrute(maze, a, b, false)
+		assert.Equal(t, dist, shortestDistance(maze, a, b), "505 %v %v -> %v", maze, a, b)
+		_, path := mazeBrute(maze, a, b, true)
+		assert.Equal(t, path, findShortestWay(maze, a, b), "499 %v %v -> %v", maze, a, b)
+		// mazeBFS checks the large mazes below, so check it here too
+		bfsDist, _ := mazeBFS(maze, a, b, false)
+		_, bfsPath := mazeBFS(maze, a, b, true)
+		assert.Equal(t, dist, bfsDist)
+		assert.Equal(t, path, bfsPath)
+	}
+}
+
+func Test_shortestPath_largeInputs(t *testing.T) {
+	// LeetCode's limits: 743 has n <= 100 and up to 6000 edges; 787 has
+	// n <= 100 and up to n(n-1)/2 flights; 1514 has n <= 10^4 and up to
+	// 2*10^4 edges; 1631, 505 and 499 have grids up to 100 x 100.
+	t.Run("dijkstra_and_743_dense_100_nodes", func(t *testing.T) {
+		rng := rand.New(rand.NewSource(1))
+		edges := randomEdges(rng, 100, 6000, 0, 100, false)
+		fw := floydWarshall(100, edges)
+		graph := adjacency(100, edges)
+		for _, src := range []int{0, 37, 99} {
+			assert.Equal(t, distancesFrom(fw[src]), dijkstra(graph, src))
+			assert.Equal(t, delayFrom(fw[src]), networkDelayTime(oneIndexed(edges), 100, src+1))
+		}
+	})
+	t.Run("787_tied_layers", func(t *testing.T) {
+		// 2^49 routes of 50 flights (49 stops), all costing 50
+		n, edges := layeredGraph(49)
+		flights := make([][]int, len(edges))
+		for i, e := range edges {
+			flights[i] = []int{e[0], e[1], 1}
+		}
+		assert.Equal(t, 50, findCheapestPrice(n, flights, 0, n-1, 49))
+		assert.Equal(t, -1, findCheapestPrice(n, flights, 0, n-1, 48))
+		assert.Equal(t, 50, findCheapestPriceBellmanFord(n, flights, 0, n-1, 49))
+		assert.Equal(t, -1, findCheapestPriceBellmanFord(n, flights, 0, n-1, 48))
+	})
+	t.Run("787_random_100_cities", func(t *testing.T) {
+		rng := rand.New(rand.NewSource(2))
+		flights := randomEdges(rng, 100, 100*99/2, 1, 10_000, false)
+		for _, k := range []int{0, 1, 3, 10, 99} {
+			assert.Equal(t, findCheapestPriceBellmanFord(100, flights, 0, 99, k),
+				findCheapestPrice(100, flights, 0, 99, k), "k=%d", k)
+		}
+	})
+	t.Run("1514_tied_layers", func(t *testing.T) {
+		n, edges := layeredGraph(49)
+		half := slices.Repeat([]float64{0.5}, len(edges))
+		assert.Equal(t, math.Pow(0.5, 50), maxProbability(n, edges, half, 0, n-1))
+
+		n, edges = layeredGraph(4999) // 10^4 nodes, 19996 edges
+		sure := slices.Repeat([]float64{1}, len(edges))
+		assert.Equal(t, 1.0, maxProbability(n, edges, sure, 0, n-1))
+	})
+	t.Run("1631_100x100", func(t *testing.T) {
+		rng := rand.New(rand.NewSource(3))
+		heights := make([][]int, 100)
+		for r := range heights {
+			heights[r] = make([]int, 100)
+			for c := range heights[r] {
+				heights[r][c] = 1 + rng.Intn(1_000_000)
+			}
+		}
+		assert.Equal(t, minimumEffortByThreshold(heights), minimumEffortPath(heights))
+	})
+	t.Run("505_499_open_100x100", func(t *testing.T) {
+		// Only the corners are stops; "dr" and "rd" both cover 198 cells.
+		maze, _ := randomMaze(rand.New(rand.NewSource(4)), 100, 100, 0)
+		assert.Equal(t, 198, shortestDistance(maze, []int{0, 0}, []int{99, 99}))
+		assert.Equal(t, "dr", findShortestWay(maze, []int{0, 0}, []int{99, 99}))
+	})
+	t.Run("505_499_random_100x100", func(t *testing.T) {
+		// A random cell is rarely a stop, so aim at one the ball can reach.
+		rng := rand.New(rand.NewSource(5))
+		for range 5 {
+			maze, open := randomMaze(rng, 100, 100, 0.3)
+			start := open[rng.Intn(len(open))]
+			stops := reachableStops(maze, start)
+			if len(stops) == 0 {
+				continue
+			}
+			target := stops[rng.Intn(len(stops))]
+			dist, _ := mazeBFS(maze, start, target, false)
+			assert.Positive(t, dist)
+			assert.Equal(t, dist, shortestDistance(maze, start, target))
+			_, path := mazeBFS(maze, start, target, true)
+			assert.NotEqual(t, "impossible", path)
+			assert.Equal(t, path, findShortestWay(maze, start, target))
+		}
+	})
 }

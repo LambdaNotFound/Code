@@ -5,17 +5,21 @@ import "container/heap"
 /**
  * 778. Swim in Rising Water
  *
- * 1. Binary Search + DFS/BFS
- * 2. Dijkstra
+ * grid is an n x n permutation of 0..n²-1. At time t you can swim between
+ * adjacent cells whose elevations are both at most t. Find the least t at
+ * which (n-1, n-1) can be reached from (0, 0).
+ *
+ * 1. Binary search on t, checking each t with BFS (here) or DFS
+ *    (swimInWaterDFS): O(n² log n) time, O(n²) space
+ * 2. Dijkstra on the highest elevation along the path
+ *    (swimInWaterDijkstra): O(n² log n) time, O(n²) space
  */
 func swimInWater(grid [][]int) int {
 	n := len(grid)
 
 	// check if path exists using only cells with elevation <= t
+	// t never drops below grid[0][0], where the search starts
 	canReach := func(t int) bool {
-		if grid[0][0] > t {
-			return false
-		}
 		visited := make([][]bool, n)
 		for i := range visited {
 			visited[i] = make([]bool, n)
