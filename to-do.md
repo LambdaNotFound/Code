@@ -1,6 +1,6 @@
 # To-do
 
-Open work in this repo, kept by hand. Last updated 12-12-2026.
+Open work in this repo, kept by hand. Last updated 12-13-2026.
 
 ## Translate `go/dsa` into Python and Rust
 
@@ -40,7 +40,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `mono_stack` | 1 | 4 | 4 | 4 |
 | [x] | `ordered_set` | 1 | 1 | 1 | 1 |
 | [x] | `prefix_sum` | 3 | 7 | 7 | 7 |
-| [ ] | `shortest_path` | 4 | 8 | 0 | 0 |
+| [x] | `shortest_path` | 4 | 8 | 8 | 8 |
 | [ ] | `simulation` | 1 | 1 | 0 | 0 |
 | [ ] | `sliding_window` | 3 | 11 | 1 | 0 |
 | [ ] | `stack` | 4 | 13 | 7 | 2 |
