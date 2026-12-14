@@ -234,18 +234,19 @@
 | Stack | 1249. Minimum Remove to Make Valid Parentheses | [LeetCode](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/) | [stack/parentheses.go](go/dsa/stack/parentheses.go#L129) | [stack/parentheses.py](python/dsa/stack/parentheses.py#L120) | [stack/parentheses.rs](rust/dsa/stack/parentheses.rs#L128) |
 | Stack | 2625. Flatten Deeply Nested Array | [LeetCode](https://leetcode.com/problems/flatten-deeply-nested-array/) | [stack/flatten_deeply_nested_array.go](go/dsa/stack/flatten_deeply_nested_array.go#L10) |  |  |
 | String | 8. String to Integer (atoi) | [LeetCode](https://leetcode.com/problems/string-to-integer-atoi/) | [string/string.go](go/dsa/string/string.go#L33) |  |  |
-| String | 13. Roman to Integer | [LeetCode](https://leetcode.com/problems/roman-to-integer/) | [string/string.go](go/dsa/string/string.go#L361) |  |  |
-| String | 14. Longest Common Prefix | [LeetCode](https://leetcode.com/problems/longest-common-prefix/) | [string/string.go](go/dsa/string/string.go#L270) |  |  |
-| String | 49. Group Anagrams | [LeetCode](https://leetcode.com/problems/group-anagrams/) | [string/string.go](go/dsa/string/string.go#L133) | [string/string.py](python/dsa/string/string.py#L6) | [string/string.rs](rust/dsa/string/string.rs#L7) |
-| String | 67. Add Binary | [LeetCode](https://leetcode.com/problems/add-binary/) | [string/string.go](go/dsa/string/string.go#L69) |  |  |
+| String | 13. Roman to Integer | [LeetCode](https://leetcode.com/problems/roman-to-integer/) | [string/string.go](go/dsa/string/string.go#L377) |  |  |
+| String | 14. Longest Common Prefix | [LeetCode](https://leetcode.com/problems/longest-common-prefix/) | [string/string.go](go/dsa/string/string.go#L296) |  |  |
+| String | 49. Group Anagrams | [LeetCode](https://leetcode.com/problems/group-anagrams/) | [string/string.go](go/dsa/string/string.go#L170) | [string/string.py](python/dsa/string/string.py#L6) | [string/string.rs](rust/dsa/string/string.rs#L7) |
+| String | 67. Add Binary | [LeetCode](https://leetcode.com/problems/add-binary/) | [string/string.go](go/dsa/string/string.go#L77) |  |  |
 | String | 68. Text Justification | [LeetCode](https://leetcode.com/problems/text-justification/) | [string/text_justification.go](go/dsa/string/text_justification.go#L6) |  |  |
-| String | 125. Valid Palindrome | [LeetCode](https://leetcode.com/problems/valid-palindrome/) | [string/string.go](go/dsa/string/string.go#L158) |  |  |
-| String | 179. Largest Number | [LeetCode](https://leetcode.com/problems/largest-number/) | [string/string.go](go/dsa/string/string.go#L288) |  |  |
-| String | 409. Longest Palindrome | [LeetCode](https://leetcode.com/problems/longest-palindrome/) | [string/string.go](go/dsa/string/string.go#L110) |  |  |
-| String | 415. Add Strings | [LeetCode](https://leetcode.com/problems/add-strings/) | [string/string.go](go/dsa/string/string.go#L420) |  |  |
-| String | 443. String Compression | [LeetCode](https://leetcode.com/problems/string-compression/) | [string/string.go](go/dsa/string/string.go#L387) |  |  |
-| String | 680. Valid Palindrome II | [LeetCode](https://leetcode.com/problems/valid-palindrome-ii/) | [string/string.go](go/dsa/string/string.go#L178) |  |  |
-| String | 1047. Remove All Adjacent Duplicates In String | [LeetCode](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/) | [string/string.go](go/dsa/string/string.go#L311) |  |  |
+| String | 125. Valid Palindrome | [LeetCode](https://leetcode.com/problems/valid-palindrome/) | [string/string.go](go/dsa/string/string.go#L202) |  |  |
+| String | 179. Largest Number | [LeetCode](https://leetcode.com/problems/largest-number/) | [string/string.go](go/dsa/string/string.go#L320) |  |  |
+| String | 409. Longest Palindrome | [LeetCode](https://leetcode.com/problems/longest-palindrome/) | [string/string.go](go/dsa/string/string.go#L111) |  |  |
+| String | 415. Add Strings | [LeetCode](https://leetcode.com/problems/add-strings/) | [string/string.go](go/dsa/string/string.go#L455) |  |  |
+| String | 443. String Compression | [LeetCode](https://leetcode.com/problems/string-compression/) | [string/string.go](go/dsa/string/string.go#L411) |  |  |
+| String | 680. Valid Palindrome II | [LeetCode](https://leetcode.com/problems/valid-palindrome-ii/) | [string/string.go](go/dsa/string/string.go#L230) |  |  |
+| String | 1047. Remove All Adjacent Duplicates In String | [LeetCode](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/) | [string/string.go](go/dsa/string/string.go#L352) |  |  |
+| String | 1216. Valid Palindrome III | [LeetCode](https://leetcode.com/problems/valid-palindrome-iii/) | [string/string.go](go/dsa/string/string.go#L265) |  |  |
 | Tree | 94. Binary Tree Inorder Traversal | [LeetCode](https://leetcode.com/problems/binary-tree-inorder-traversal/) | [binary_tree/tree_traversal.go](go/dsa/binary_tree/tree_traversal.go#L89) | [binary_tree/tree_traversal.py](python/dsa/binary_tree/tree_traversal.py#L93) | [binary_tree/tree_traversal.rs](rust/dsa/binary_tree/tree_traversal.rs#L88) |
 | Tree | 98. Validate Binary Search Tree | [LeetCode](https://leetcode.com/problems/validate-binary-search-tree/) | [bst/bst.go](go/dsa/bst/bst.go#L9) | [bst/bst.py](python/dsa/bst/bst.py#L18) | [bst/bst.rs](rust/dsa/bst/bst.rs#L18) |
 | Tree | 100. Same Tree | [LeetCode](https://leetcode.com/problems/same-tree/) | [binary_tree/recursion.go](go/dsa/binary_tree/recursion.go#L8) | [binary_tree/recursion.py](python/dsa/binary_tree/recursion.py#L15) | [binary_tree/recursion.rs](rust/dsa/binary_tree/recursion.rs#L12) |

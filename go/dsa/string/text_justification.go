@@ -2,14 +2,27 @@ package string
 
 import "strings"
 
-/*
+/**
  * 68. Text Justification
+ *
+ * Lay the words out in lines of exactly maxWidth characters. A line takes
+ * as many words as fit with one space between them, and its spare spaces
+ * are spread over its gaps as evenly as possible, extra ones going to the
+ * leftmost gaps. A line with one word, and the last line, are
+ * left-justified and padded with spaces on the right.
  *
  * How do you greedily pack words onto each line?
  * Given totalSpaces and gaps, how do you compute spacesPerGap and extraSpaces?
  * How do you handle the single word edge case on a line — no gaps to distribute spaces into?
  * How do you differentiate the last line from regular lines?
  *
+ * Greedy: a word joins the line while its letters, one space per word
+ * already there, and the new word fit. When it doesn't, the line is
+ * justified: each gap gets spare / gaps spaces, and the first spare % gaps
+ * gaps one more. The words left over after the loop are the last line.
+ *
+ * Time: O(L), L the total length of the output
+ * Space: O(L)
  */
 func fullJustify(words []string, maxWidth int) []string {
 	res := []string{}
@@ -57,54 +70,4 @@ func fullJustify(words []string, maxWidth int) []string {
 	res = append(res, lastLine)
 
 	return res
-}
-
-func fullJustifyCalude(words []string, maxWidth int) []string {
-	res := make([]string, 0)
-	line := make([]string, 0)
-	lineLetters := 0
-
-	for _, word := range words {
-		// +len(line) accounts for minimum 1 space between each word
-		if lineLetters+len(line)+len(word) > maxWidth {
-			res = append(res, justify(line, lineLetters, maxWidth))
-			line = line[:0] // reset slice
-			lineLetters = 0
-		}
-		line = append(line, word)
-		lineLetters += len(word)
-	}
-
-	// last line: left justified — single space between words, pad right
-	lastLine := strings.Join(line, " ")
-	lastLine += strings.Repeat(" ", maxWidth-len(lastLine))
-	res = append(res, lastLine)
-
-	return res
-}
-
-func justify(line []string, lineLetters, maxWidth int) string {
-	if len(line) == 1 {
-		// single word — pad right with spaces
-		return line[0] + strings.Repeat(" ", maxWidth-lineLetters)
-	}
-
-	totalSpaces := maxWidth - lineLetters
-	gaps := len(line) - 1
-	spacePerGap := totalSpaces / gaps
-	extraSpaces := totalSpaces % gaps
-
-	var sb strings.Builder
-	for i, word := range line {
-		sb.WriteString(word)
-		if i < gaps { // distribute extra spaces to leftmost gaps first
-			spaces := spacePerGap
-			if i < extraSpaces {
-				spaces++
-			}
-			sb.WriteString(strings.Repeat(" ", spaces))
-		}
-	}
-
-	return sb.String()
 }
