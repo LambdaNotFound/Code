@@ -42,7 +42,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `prefix_sum` | 3 | 7 | 7 | 7 |
 | [x] | `shortest_path` | 4 | 8 | 8 | 8 |
 | [x] | `simulation` | 1 | 2 | 2 | 2 |
-| [ ] | `sliding_window` | 3 | 11 | 1 | 0 |
+| [x] | `sliding_window` | 3 | 11 | 11 | 11 |
 | [ ] | `stack` | 4 | 13 | 7 | 2 |
 | [ ] | `string` | 2 | 13 | 1 | 1 |
 | [ ] | `topological_sort` | 4 | 5 | 0 | 0 |
