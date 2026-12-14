@@ -19,10 +19,15 @@ import (
 /**
  * 3. Longest Substring Without Repeating Characters
  *
- * Sliding window w/ hashmap tracking if a char appeared before
- *     Two Pointers: i move if char seen before, otherwise j move
+ * Find the length of the longest substring of s with no repeated
+ * character.
  *
- * Time: O(n)
+ * Grow the window [left, right] one character at a time, counting each
+ * character in freq. When the new character's count reaches 2, move left
+ * past its earlier copy: the window is repeat-free again, and any longer
+ * window ending at right would hold the repeat.
+ *
+ * Time: O(n), each pointer moves forward only
  * Space: O(1) — bounded by alphabet size, not input length
  */
 func lengthOfLongestSubstring(s string) int {
@@ -62,10 +67,17 @@ func lengthOfLongestSubstringRune(s string) int {
 /**
  * 76. Minimum Window Substring
  *
- * return the minimum window substring of s such that
- * every character in t (including duplicates) is included in the window
+ * Return the shortest substring of s that contains every character of t,
+ * duplicates included, or "" if there is none.
+ *
+ * freqMap[c] counts the copies of c the window still needs; it goes below
+ * zero for surplus copies and for characters t doesn't have. needed is
+ * the total still missing. Grow right; once needed is 0, drop surplus
+ * from the left, record the window, then drop one required character so
+ * the window falls short again, and keep growing.
  *
  * Time: O(n + m) where n = len(s) and m = len(t)
+ * Space: O(1), one count per character of the alphabet
  */
 func minWindow(s string, t string) string {
 	freqMap := make(map[byte]int)
@@ -105,8 +117,21 @@ func minWindow(s string, t string) string {
  * You are given a string s and an integer k. You can choose any character of the string and
  * change it to any other uppercase English character. You can perform this operation at most k times.
  *
+ * Return the length of the longest substring of one repeated letter you
+ * can get.
+ *
  * Input:  "AABABBA", 1,
  * Output: 4
+ *
+ * A window is valid when its length minus its most frequent letter's
+ * count is at most k. The window never shrinks: when it turns invalid it
+ * slides one step right, keeping its length, since only a longer valid
+ * window can beat the best so far. So maxFreq never has to come down: a
+ * stale maxFreq only keeps the window at a length already reached, and
+ * growing past it takes a letter count above the old maxFreq.
+ *
+ * Time: O(n)
+ * Space: O(1), 26 counts
  */
 func characterReplacement(s string, k int) int {
 	freq := [26]int{}
@@ -131,8 +156,16 @@ func characterReplacement(s string, k int) int {
  * 438. Find All Anagrams in a String
  *
  * Given two strings s and p, return an array of all the start
- * indices of p's anagrams in s
+ * indices of p's anagrams in s.
  *
+ * freqMap counts the characters of p the window hasn't used. Add
+ * s[right]; if that overdraws its count, drop characters from the left
+ * until it doesn't, so the window is always part of an anagram of p. A
+ * window as long as p is then a whole anagram: record its start and drop
+ * its first character.
+ *
+ * Time: O(n + m) where n = len(s) and m = len(p)
+ * Space: O(1), one count per character of the alphabet
  */
 func findAnagrams(s string, p string) []int {
 	freqMap := make(map[byte]int)
@@ -160,7 +193,15 @@ func findAnagrams(s string, p string) []int {
 /**
  * 209. Minimum Size Subarray Sum
  *
- * return the minimal length of a subarray whose sum is greater than or equal to target
+ * Return the minimal length of a subarray of the positive nums whose sum
+ * is at least target, or 0 if there is none.
+ *
+ * Every number is positive, so growing the window only raises its sum and
+ * shrinking only lowers it. Grow right; while the sum reaches target,
+ * record the length and shrink from the left.
+ *
+ * Time: O(n), each pointer moves forward only
+ * Space: O(1)
  */
 func minSubArrayLen(target int, nums []int) int {
 	minLen, sum := math.MaxInt32, 0
@@ -184,12 +225,24 @@ func minSubArrayLen(target int, nums []int) int {
 /**
  * 2933. High-Access Employees
  *
+ * An employee is high-access if they used the system three or more times
+ * within one hour; times exactly an hour apart don't count. Return them in
+ * any order. Times are "HHMM" strings within one day.
+ *
  * Input: access_times = [["a","0549"],["b","0457"],["a","0532"],["a","0621"],["b","0540"]]
  * Output: ["a"]
  * Explanation: "a" has three access times in the one-hour period of [05:32, 06:31] which are 05:32, 05:49, and 06:21.
  * But "b" does not have more than two access times at all.
  * So the answer is ["a"].
  *
+ * Sort each employee's times: three accesses fit in an hour exactly when
+ * some window of three sorted times, times[i+2] - times[i], spans under an
+ * hour. As HHMM integers, under an hour is a difference below 100: within
+ * one hour both differences are the minutes; an hour later, both tests
+ * hold exactly when the minutes went down; two hours or more, neither does.
+ *
+ * Time: O(n log n) for the sorts
+ * Space: O(n)
  */
 func findHighAccessEmployees(accessTimes [][]string) []string {
 	// group and parse access times by employee name
@@ -223,7 +276,13 @@ func findHighAccessEmployees(accessTimes [][]string) []string {
 /**
  * 219. Contains Duplicate II
  *
- * Complexity: O(n)
+ * Return whether two equal values sit at most k positions apart.
+ *
+ * Remember where each value was last seen: of the earlier copies, only
+ * the nearest can be within k.
+ *
+ * Time: O(n)
+ * Space: O(n) for lastSeenAt
  */
 func containsNearbyDuplicate(nums []int, k int) bool {
 	lastSeenAt := make(map[int]int)
@@ -239,9 +298,19 @@ func containsNearbyDuplicate(nums []int, k int) bool {
 /**
  * 1004. Max Consecutive Ones III
  *
+ * Given a binary array nums and an integer k, return the longest run of
+ * 1s possible after flipping at most k 0s.
+ *
  * Input: nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2
  * Output: 6
  *
+ * count is the flips the window has left. As in 424, the window never
+ * shrinks: when a 0 overdraws count, the window slides one step right,
+ * taking back left's flip if left was a 0, so its length stays the best
+ * found so far.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func longestOnes(nums []int, k int) int {
 	left, maxLen := 0, 0
