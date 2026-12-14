@@ -61,6 +61,7 @@ Do not import `interview/` package-style (`from interview.foo import X`): nothin
 - When two implementations of the same function exist, parametrize over both method names via a `METHODS` list and `getattr(Solution(), method)`
 - `dsa/utils/` helpers (`build_list`, `list_to_vals`, `build_tree`, `tree_to_vals`, `find_node`) should be used in tests rather than duplicating linked-list/tree construction logic inline; add new helpers to `dsa/utils/` when they would apply across packages
 - Static methods (no `self`) are called as `Solution.method(args)`, not `Solution().method(args)`
+- An API LeetCode supplies (278's `isBadVersion`, 157's `read4`) stays a module-level stub, as LeetCode shows it; tests replace it with `monkeypatch.setattr` on the solution module
 - Test file naming: one `<module>_test.py` beside each solution file, as Go has one `_test.go` per file (e.g. `dsa/heap/merge_k_lists_test.py` and `dsa/heap/top_k_frequent_test.py`)
 
 ## Interview problems (`interview/`)
