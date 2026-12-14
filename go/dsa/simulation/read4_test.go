@@ -1,6 +1,8 @@
 package simulation
 
 import (
+	"math/rand"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -8,19 +10,39 @@ import (
 
 // ── Mock ──────────────────────────────────────────────────────────────────────
 
+// read4Calls counts the mock's calls since the last mockFile.
+var read4Calls int
+
 // mockFile replaces the global read4 with a closure that simulates reading
 // sequentially from src, returning at most 4 bytes per call — exactly as the
 // LeetCode judge API behaves. Returns a restore func that resets read4 to a
 // no-op so tests don't bleed state into each other.
 func mockFile(src string) (restore func()) {
 	pos := 0
+	read4Calls = 0
 	read4 = func(buf4 []byte) int {
+		read4Calls++
 		// copy up to 4 bytes from src starting at pos
 		n := copy(buf4[:4], src[pos:])
 		pos += n
 		return n
 	}
 	return func() { read4 = func(buf4 []byte) int { return 0 } }
+}
+
+// newBuf returns a buffer of n bytes plus 4 spare, all set to '#', so a
+// check can see whether read wrote anything past what it returned.
+func newBuf(n int) []byte {
+	return []byte(strings.Repeat("#", n+4))
+}
+
+// assertRead checks read's count and the characters it copied, and that
+// nothing past them changed.
+func assertRead(t *testing.T, buf []byte, got, wantN int, wantBuf string, msgAndArgs ...any) {
+	t.Helper()
+	assert.Equal(t, wantN, got, msgAndArgs...)
+	assert.Equal(t, wantBuf, string(buf[:got]), msgAndArgs...)
+	assert.Equal(t, strings.Repeat("#", len(buf)-got), string(buf[got:]), msgAndArgs...)
 }
 
 // ── ReadBuffer mock ───────────────────────────────────────────────────────────
@@ -218,11 +240,10 @@ func Test_read157(t *testing.T) {
 			restore := mockFile(tc.file)
 			defer restore()
 
-			buf := make([]byte, tc.n+1) // +1 to detect over-writes
+			buf := newBuf(tc.n)
 			got := read(buf, tc.n)
 
-			assert.Equal(t, tc.wantN, got, "chars returned")
-			assert.Equal(t, tc.wantBuf, string(buf[:got]), "content")
+			assertRead(t, buf, got, tc.wantN, tc.wantBuf)
 		})
 	}
 }
@@ -378,11 +399,89 @@ func Test_Read4_read158(t *testing.T) {
 
 			r := &Read4{} // fresh instance per test — state resets
 			for i, c := range tc.calls {
-				buf := make([]byte, c.n+1) // +1 to detect over-writes
+				buf := newBuf(c.n)
 				got := r.read(buf, c.n)
-				assert.Equal(t, c.wantN, got, "call[%d] n=%d: chars returned", i, c.n)
-				assert.Equal(t, c.wantBuf, string(buf[:got]), "call[%d] n=%d: content", i, c.n)
+				assertRead(t, buf, got, c.wantN, c.wantBuf, "call[%d] n=%d", i, c.n)
 			}
 		})
+	}
+}
+
+// ── Random checks and LeetCode-size inputs ───────────────────────────────────
+
+// randomFile returns length letters and digits, as LeetCode's files hold.
+func randomFile(rng *rand.Rand, length int) string {
+	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, length)
+	for i := range b {
+		b[i] = chars[rng.Intn(len(chars))]
+	}
+	return string(b)
+}
+
+func Test_read157_matchesSlicing(t *testing.T) {
+	// LeetCode's limits: the file holds 1 to 500 characters, 1 <= n <= 1000.
+	rng := rand.New(rand.NewSource(157))
+	for range 500 {
+		file := randomFile(rng, 1+rng.Intn(500))
+		n := 1 + rng.Intn(1000)
+		if rng.Intn(2) == 0 {
+			n = 1 + rng.Intn(12) // short reads hit every chunk offset
+		}
+		restore := mockFile(file)
+		buf := newBuf(n)
+		got := read(buf, n)
+		restore()
+		want := file[:min(n, len(file))]
+		assertRead(t, buf, got, len(want), want, "file %q n=%d", file, n)
+		// no more chunks than it needs: ceil(n/4), or up to the short last one
+		assert.Equal(t, min((n+3)/4, len(file)/4+1), read4Calls, "read4 calls, file length %d n=%d", len(file), n)
+	}
+}
+
+func Test_Read4_read158_matchesSlicing(t *testing.T) {
+	// LeetCode's limits: the file holds 1 to 500 characters, up to 10
+	// calls, each 1 <= n <= 500. More calls here, to cross more chunks.
+	rng := rand.New(rand.NewSource(158))
+	for range 300 {
+		file := randomFile(rng, 1+rng.Intn(500))
+		restore := mockFile(file)
+		r, pos := &Read4{}, 0
+		for call := range 40 {
+			n := 1 + rng.Intn(500)
+			if rng.Intn(3) > 0 {
+				n = 1 + rng.Intn(9)
+			}
+			buf := newBuf(n)
+			got := r.read(buf, n)
+			want := file[pos:min(pos+n, len(file))]
+			pos += len(want)
+			assertRead(t, buf, got, len(want), want, "file %q call %d n=%d", file, call, n)
+		}
+		restore()
+	}
+}
+
+func Test_ReadBuffer_fetch_matchesFlattening(t *testing.T) {
+	rng := rand.New(rand.NewSource(159))
+	for range 500 {
+		pages := make([][]int, rng.Intn(6))
+		var all []int
+		for p := range pages {
+			pages[p] = []int{}
+			for range rng.Intn(5) { // empty pages too
+				pages[p] = append(pages[p], rng.Intn(100))
+			}
+			all = append(all, pages[p]...)
+		}
+		restore := mockPaginator(pages)
+		rb, pos := &ReadBuffer{}, 0
+		for call := range 10 {
+			n := rng.Intn(7)
+			want := append([]int{}, all[pos:min(pos+n, len(all))]...)
+			pos += len(want)
+			assert.Equal(t, want, rb.fetch(n), "pages %v call %d n=%d", pages, call, n)
+		}
+		restore()
 	}
 }

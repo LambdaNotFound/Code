@@ -41,7 +41,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `ordered_set` | 1 | 1 | 1 | 1 |
 | [x] | `prefix_sum` | 3 | 7 | 7 | 7 |
 | [x] | `shortest_path` | 4 | 8 | 8 | 8 |
-| [ ] | `simulation` | 1 | 1 | 0 | 0 |
+| [ ] | `simulation` | 1 | 2 | 0 | 0 |
 | [ ] | `sliding_window` | 3 | 11 | 1 | 0 |
 | [ ] | `stack` | 4 | 13 | 7 | 2 |
 | [ ] | `string` | 2 | 13 | 1 | 1 |
@@ -66,6 +66,7 @@ Decided 12-06-2026: a problem LeetCode offers no Rust template for gets no Rust 
 LeetCode hides a premium problem's languages from a logged-out request. To check one, log in, open it, and look at the language menu. The fourteen marked "has Rust" already have a Rust solution here, written before the check.
 
 - [ ] 157 Read N Characters Given Read4
+- [ ] 158 Read N Characters Given read4 II - Call Multiple Times
 - [ ] 163 Missing Ranges (has Rust)
 - [ ] 244 Shortest Word Distance II (has Rust)
 - [ ] 252 Meeting Rooms
