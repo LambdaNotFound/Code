@@ -1,12 +1,21 @@
 package stack
 
-import "strings"
-
 /**
  * 32. Longest Valid Parentheses
- *  1. stack
- *  2. DP
- *  3. two pointers
+ *
+ * Return the length of the longest well-formed substring of s, which
+ * holds only '(' and ')'.
+ *
+ * Three ways: a stack of indices (here), then DP and two counter passes
+ * below.
+ *
+ * The stack holds the indices of the '(' not yet matched, above the
+ * index of the last place no valid run can cross (-1 at the start). A ')'
+ * pops. If that empties the stack, the ')' had no partner and becomes the
+ * new boundary; otherwise the run ending here starts just after the top.
+ *
+ * Time: O(n)
+ * Space: O(n)
  */
 func longestValidParentheses(s string) int {
 	stack := []int{-1} // boundary: track the invalid indices
@@ -28,16 +37,22 @@ func longestValidParentheses(s string) int {
 	return res
 }
 
-/*
- * Case 1: s[i-1] == '('   → direct match "()"
- *	       dp[i] = dp[i-2] + 2
- *
- * Case 2: s[i-1] == ')'   → previous char closes its own group "))"
- *	need to check if char BEFORE that group matches
- *	j = i - dp[i-1] - 1
- *	if s[j] == '(' :
- *	    dp[i] = dp[i-1] + 2 + dp[j-1]
- */
+// DP: dp[i] is the length of the longest valid run ending at i, 0 unless
+// s[i] == ')'.
+//
+// Case 1: s[i-1] == '('   → direct match "()"
+//
+//	dp[i] = dp[i-2] + 2
+//
+// Case 2: s[i-1] == ')'   → previous char closes its own group "))"
+//
+//	need to check if char BEFORE that group matches
+//	j = i - dp[i-1] - 1
+//	if s[j] == '(' :
+//	    dp[i] = dp[i-1] + 2 + dp[j-1]
+//
+// Time: O(n)
+// Space: O(n)
 func longestValidParenthesesDP(s string) int {
 	n := len(s)
 	dp := make([]int, n)
@@ -68,11 +83,12 @@ func longestValidParenthesesDP(s string) int {
 	return res
 }
 
-/**
- * Count '(' and ')'; a run is valid when the counts are equal. Left to right
- * resets on an unmatched ')', but never sees the counts equal inside "(()",
- * so a second pass right to left, resetting on an unmatched '(', finds it.
- */
+// Two pointers: count '(' and ')'; a run is valid when the counts are
+// equal. Left to right resets on an unmatched ')', but never sees the
+// counts equal inside "(()", so a second pass right to left, resetting on
+// an unmatched '(', finds it.
+// Time: O(n)
+// Space: O(1)
 func longestValidParenthesesTwoPointers(s string) int {
 	res := 0
 
@@ -111,6 +127,18 @@ func longestValidParenthesesTwoPointers(s string) int {
 
 /**
  * 1249. Minimum Remove to Make Valid Parentheses
+ *
+ * Remove as few '(' and ')' as possible from s, which also holds
+ * letters, so that its parentheses are balanced; return any such result.
+ *
+ * Match left to right with a stack of the indices of open '('. A ')'
+ * with nothing to match is marked for removal at once, and the '(' still
+ * on the stack at the end are marked too. Every unmatched parenthesis has
+ * to go, and removing only those leaves the rest balanced. s holds no
+ * '*', so '*' can mark a removal.
+ *
+ * Time: O(n)
+ * Space: O(n)
  */
 func minRemoveToMakeValid(s string) string {
 	var stack []int
@@ -144,42 +172,19 @@ func minRemoveToMakeValid(s string) string {
 	return string(result)
 }
 
-func minRemoveToMakeValidClaude(s string) string {
-	// Step 1: find all unmatched bracket indices
-	stack := make([]int, 0) // indices of unmatched brackets
-	for i := 0; i < len(s); i++ {
-		if s[i] == '(' {
-			stack = append(stack, i) // candidate for removal
-		} else if s[i] == ')' {
-			if len(stack) > 0 && s[stack[len(stack)-1]] == '(' {
-				stack = stack[:len(stack)-1] // matched — pop
-			} else {
-				stack = append(stack, i) // unmatched ')' — mark for removal
-			}
-		}
-	}
-
-	// Step 2: build result skipping unmatched indices
-	// convert stack to set for O(1) lookup
-	remove := make(map[int]bool, len(stack))
-	for _, idx := range stack {
-		remove[idx] = true
-	}
-
-	var sb strings.Builder
-	for i := 0; i < len(s); i++ {
-		if !remove[i] {
-			sb.WriteByte(s[i])
-		}
-	}
-
-	return sb.String()
-}
-
 /**
  * 921. Minimum Add to Make Parentheses Valid
  *
+ * Return the fewest '(' or ')' to insert so that s is balanced.
+ *
  * "()))((" => 4
+ *
+ * A stack would only ever hold '(', so a counter stands in for it. A ')'
+ * uses up an open '(' if there is one; otherwise it needs a '(' inserted.
+ * Each '(' still open at the end needs a ')'.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func minAddToMakeValid(s string) int {
 	unmatchedOpen := 0  // '(' seen with no matching ')' yet
@@ -202,6 +207,15 @@ func minAddToMakeValid(s string) int {
 
 /**
  * 20. Valid Parentheses
+ *
+ * Return whether every bracket in s, of three kinds, is closed by its own
+ * kind in the right order.
+ *
+ * Push the closer each opener expects. A closer must equal the top, and
+ * the string is valid when the stack ends empty.
+ *
+ * Time: O(n)
+ * Space: O(n)
  */
 func isValid(s string) bool {
 	stack := make([]byte, 0, len(s))
@@ -220,31 +234,5 @@ func isValid(s string) bool {
 			stack = stack[:len(stack)-1]
 		}
 	}
-	return len(stack) == 0
-}
-
-func isValidClaude(s string) bool {
-	// map closing bracket to its expected opening bracket
-	match := map[byte]byte{
-		')': '(',
-		']': '[',
-		'}': '{',
-	}
-
-	stack := make([]byte, 0)
-	for i := range s {
-		c := s[i]
-		if expected, isClosing := match[c]; isClosing {
-			// closing bracket — check top of stack matches
-			if len(stack) == 0 || stack[len(stack)-1] != expected {
-				return false
-			}
-			stack = stack[:len(stack)-1]
-		} else {
-			// opening bracket — push to stack
-			stack = append(stack, c)
-		}
-	}
-
 	return len(stack) == 0
 }

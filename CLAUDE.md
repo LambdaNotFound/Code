@@ -51,7 +51,7 @@ A language gets one of these folders when it first has code of that kind. `dsa/`
 - Packages that use `types` dot-import it: `. "gocode/dsa/types"`.
 - Tests use `github.com/stretchr/testify/assert`, sit beside the code in the same package, and build inputs with `go/dsa/utils/`. `go/features/basics/` and the GoF files in `go/design/patterns/` instead keep code and tests together in one `_test.go` file. Time a large-input test under `-race`, as CI runs it: race instrumentation once slowed an O(n²) test from 0.9 s to 58 s.
 - Packages never import one another's solutions. A helper that several folders need is copied into each, with a comment naming the original (as at the end of `bst/bst_core.go`).
-- Alternatives are suffixed: `Claude` for a different approach (`asteroidCollisionClaude`), `Naive` for a brute-force baseline, the approach's name for a second solution (`findCheapestPriceBellmanFord`), or `Alt` when both use the same approach (`minTransfersAlt`). LeetCode's own name stays on the main solution, never on the brute force.
+- Alternatives are suffixed: `Claude` for a different approach (`topKFrequentClaude`), `Naive` for a brute-force baseline, the approach's name for a second solution (`findCheapestPriceBellmanFord`), or `Alt` when both use the same approach (`minTransfersAlt`). LeetCode's own name stays on the main solution, never on the brute force.
 
 ## LeetCode conventions
 
