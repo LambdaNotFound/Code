@@ -43,6 +43,19 @@ func Test_wordBreak(t *testing.T) {
 			input_wordDict: []string{"apple"},
 			expected:       true,
 		},
+		// carried over from go/dsa/trie/word_break_test.go, deleted as a duplicate
+		{
+			name:           "overlapping_prefixes",
+			input_string:   "aaab",
+			input_wordDict: []string{"a", "aa", "aaa"},
+			expected:       false,
+		},
+		{
+			name:           "two_single_letters",
+			input_string:   "ab",
+			input_wordDict: []string{"a", "b"},
+			expected:       true,
+		},
 	}
 
 	for _, tc := range testCases {

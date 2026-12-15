@@ -1,7 +1,6 @@
 package interview
 
 import (
-	prefixtree "gocode/dsa/trie"
 	"strings"
 	"testing"
 
@@ -23,12 +22,10 @@ func TestWordTrie_InsertSearch(t *testing.T) {
 		},
 	}
 
-	// This test now validates that the underlying trie behavior (via prefix_tree.Trie)
-	// is consistent with what filterUnsafeWords expects, rather than relying on a
-	// non-existent WordTrie type.
+	// WordTrie on its own behaves as filterUnsafeWords expects.
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			trie := prefixtree.NewTrie()
+			trie := NewWordTrie()
 			for _, word := range tc.bannedWords {
 				trie.Insert(strings.ToLower(word))
 			}

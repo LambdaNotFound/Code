@@ -2,8 +2,6 @@ package interview
 
 import (
 	"strings"
-
-	prefixtree "gocode/dsa/trie"
 )
 
 /**
@@ -15,7 +13,7 @@ import (
  * text:   "this hate speech is very bad indeed today"
  */
 func filterUnsafeWords(text string, bannedWords []string) string {
-	trie := prefixtree.NewTrie()
+	trie := NewWordTrie()
 	for _, word := range bannedWords {
 		trie.Insert(strings.ToLower(word))
 	}
@@ -70,6 +68,37 @@ func filterUnsafePhrases(text string, bannedPhrases []string) string {
 		}
 	}
 	return strings.Join(rawWords, " ")
+}
+
+// WordTrie is a copy of go/dsa/trie/trie.go's Trie, Insert and Search
+// only: packages never import one another's solutions.
+type WordTrie struct {
+	nodes     map[rune]*WordTrie
+	endOfWord bool
+}
+
+func NewWordTrie() *WordTrie {
+	return &WordTrie{nodes: make(map[rune]*WordTrie)}
+}
+
+func (t *WordTrie) Insert(word string) {
+	for _, c := range word {
+		if _, found := t.nodes[c]; !found {
+			t.nodes[c] = NewWordTrie()
+		}
+		t = t.nodes[c]
+	}
+	t.endOfWord = true
+}
+
+func (t *WordTrie) Search(word string) bool {
+	for _, c := range word {
+		if _, found := t.nodes[c]; !found {
+			return false
+		}
+		t = t.nodes[c]
+	}
+	return t.endOfWord
 }
 
 type PhraseTrieNode struct {

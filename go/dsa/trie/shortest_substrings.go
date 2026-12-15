@@ -12,6 +12,17 @@ package trie
  * And if no such substring exists, answer[i] should be an empty string.
  *
  * Return the array answer.
+ *
+ * Put every substring of every string into one trie, walking from each
+ * start, and count at each node how many different strings reach it;
+ * lastSeen keeps one string from counting twice. A node with count 1 is
+ * a substring of only one string. Then, for each string, walk from each
+ * start and stop at the first node with count 1: the shortest unique
+ * substring from that start. Keep the shortest of those, the smaller on
+ * a tie.
+ *
+ * Time: O(n·L²), n strings of at most L = 20 letters
+ * Space: O(n·L²) trie nodes
  */
 type TrieNode struct {
 	children map[rune]*TrieNode

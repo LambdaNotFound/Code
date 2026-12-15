@@ -134,6 +134,31 @@ func Test_findWords(t *testing.T) {
 			words:    []string{"xyz"},
 			expected: []string{},
 		},
+		// carried over from go/dsa/trie/word_search_test.go, deleted as a duplicate
+		{
+			name:     "single_cell_match",
+			board:    [][]byte{{'a'}},
+			words:    []string{"a"},
+			expected: []string{"a"},
+		},
+		{
+			name:     "single_cell_no_match",
+			board:    [][]byte{{'a'}},
+			words:    []string{"b"},
+			expected: []string{},
+		},
+		{
+			name:     "word_on_board_twice_found_once",
+			board:    [][]byte{{'a', 'a'}},
+			words:    []string{"a"},
+			expected: []string{"a"},
+		},
+		{
+			name:     "path_turns_corners",
+			board:    [][]byte{{'a', 'b'}, {'d', 'c'}},
+			words:    []string{"abcd"},
+			expected: []string{"abcd"},
+		},
 	}
 
 	for _, tc := range testCases {
@@ -195,6 +220,25 @@ func Test_findWordsNaive(t *testing.T) {
 			},
 			words:    []string{"z"},
 			expected: []string{"z"},
+		},
+		// carried over from go/dsa/trie/word_search_test.go, deleted as a duplicate
+		{
+			name:     "single_cell_no_match",
+			board:    [][]byte{{'a'}},
+			words:    []string{"b"},
+			expected: []string{},
+		},
+		{
+			name:     "word_on_board_twice_found_once",
+			board:    [][]byte{{'a', 'a'}},
+			words:    []string{"a"},
+			expected: []string{"a"},
+		},
+		{
+			name:     "path_turns_corners",
+			board:    [][]byte{{'a', 'b'}, {'d', 'c'}},
+			words:    []string{"abcd"},
+			expected: []string{"abcd"},
 		},
 	}
 

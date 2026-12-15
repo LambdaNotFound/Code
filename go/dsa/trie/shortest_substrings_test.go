@@ -1,6 +1,9 @@
 package trie
 
 import (
+	"math/rand"
+	"sort"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -25,12 +28,10 @@ func Test_shortestSubstrings(t *testing.T) {
 		assert.Equal(t, expected, shortestSubstrings(arr))
 	})
 
-	t.Run("single_string", func(t *testing.T) {
-		// Every substring is unique since there's only one string; shortest is first char
-		arr := []string{"abc"}
-		result := shortestSubstrings(arr)
-		assert.Equal(t, 1, len(result[0]), "shortest unique substring of a lone string should be length 1")
-		assert.Equal(t, "a", result[0])
+	t.Run("two_disjoint_strings", func(t *testing.T) {
+		// no letter is shared, so each string's first letter is unique
+		arr := []string{"abc", "d"}
+		assert.Equal(t, []string{"a", "d"}, shortestSubstrings(arr))
 	})
 
 	t.Run("identical_strings", func(t *testing.T) {
@@ -69,17 +70,73 @@ func Test_shortestSubstrings(t *testing.T) {
 	})
 
 	t.Run("lexicographic_tiebreak", func(t *testing.T) {
-		// "ba" and "ab" both have length-2 unique substrings; lexicographically smaller wins
-		// arr[0]="ba": substrings "b","a","ba" — "b" not in "ac","ca"; "a" appears in "ac","ca"
-		// arr[1]="ac": "a" in "ba","ca"; "c" in "ca"; "ac" unique
-		// arr[2]="ca": "c" in "ac"; "a" in "ac","ba"; "ca" unique
-		arr := []string{"ba", "ac", "ca"}
-		result := shortestSubstrings(arr)
-		// "b" is only in "ba"
-		assert.Equal(t, "b", result[0])
-		// "ac" is the shortest unique for arr[1]
-		assert.Equal(t, "ac", result[1])
-		// "ca" is the shortest unique for arr[2]
-		assert.Equal(t, "ca", result[2])
+		// "c" and "b" are both unique to "cb"; "b" is smaller though it comes later
+		arr := []string{"cb", "a"}
+		assert.Equal(t, []string{"b", "a"}, shortestSubstrings(arr))
 	})
+}
+
+// shortestSubstringsBrute tries the substrings of each string from the
+// shortest up, keeping those found in no other string, and returns the
+// smallest of the first length that has any.
+func shortestSubstringsBrute(arr []string) []string {
+	answer := make([]string, len(arr))
+	for i, s := range arr {
+		for length := 1; length <= len(s) && answer[i] == ""; length++ {
+			unique := []string{}
+			for start := 0; start+length <= len(s); start++ {
+				sub := s[start : start+length]
+				found := false
+				for j, other := range arr {
+					if j != i && strings.Contains(other, sub) {
+						found = true
+						break
+					}
+				}
+				if !found {
+					unique = append(unique, sub)
+				}
+			}
+			if len(unique) > 0 {
+				sort.Strings(unique)
+				answer[i] = unique[0]
+			}
+		}
+	}
+	return answer
+}
+
+func randomStrings(r *rand.Rand, n, maxLen int, alphabet string) []string {
+	arr := make([]string, n)
+	for i := range arr {
+		b := make([]byte, 1+r.Intn(maxLen))
+		for j := range b {
+			b[j] = alphabet[r.Intn(len(alphabet))]
+		}
+		arr[i] = string(b)
+	}
+	return arr
+}
+
+func Test_shortestSubstrings_matchesBrute(t *testing.T) {
+	r := rand.New(rand.NewSource(5))
+	for iter := 0; iter < 3000; iter++ {
+		arr := randomStrings(r, 2+r.Intn(5), 6, "ab")
+		if !assert.Equal(t, shortestSubstringsBrute(arr), shortestSubstrings(arr), "%q", arr) {
+			return
+		}
+	}
+}
+
+func Test_shortestSubstrings_largeInputs(t *testing.T) {
+	r := rand.New(rand.NewSource(6))
+	// LeetCode's limits: 100 strings of up to 20 letters; a two-letter
+	// alphabet makes most short substrings shared
+	for _, alphabet := range []string{"ab", "abcdefghijklmnopqrstuvwxyz"} {
+		arr := randomStrings(r, 100, 20, alphabet)
+		for i := range arr[:50] {
+			arr[i] = arr[i] + strings.Repeat(alphabet[:1], 20-len(arr[i])) // half at full length
+		}
+		assert.Equal(t, shortestSubstringsBrute(arr), shortestSubstrings(arr), alphabet)
+	}
 }

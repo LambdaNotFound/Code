@@ -46,7 +46,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `stack` | 4 | 13 | 12 | 12 |
 | [x] | `string` | 2 | 14 | 14 | 14 |
 | [x] | `topological_sort` | 4 | 5 | 5 | 5 |
-| [ ] | `trie` | 4 | 5 | 0 | 0 |
+| [ ] | `trie` | 2 | 3 | 0 | 0 |
 | [ ] | `two_pointers` | 4 | 13 | 0 | 0 |
 | [ ] | `union_find` | 4 | 5 | 0 | 0 |
 
@@ -111,4 +111,3 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [ ] Dead or misfiled Go:
   - `go/dsa/math/rotate_test.go` holds only `package math`.
   - `go/features/basics/enum_test.go` and `time_test.go` have no `Test` functions.
-  - `go/interview/unsafe_words.go` imports `gocode/dsa/trie`, which breaks the rule that packages never import one another.
