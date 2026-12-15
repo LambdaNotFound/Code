@@ -3,12 +3,22 @@ package unionfind
 /**
  * 839. Similar String Groups
  *
+ * Two strings are similar if they are equal or one swap of two letters
+ * turns one into the other, and similarity chains into groups. Return the
+ * number of groups. Every string in strs is an anagram of every other, so
+ * exactly two differing positions always mean one swap.
+ *
  * 1. BFS
  *     a). optimized isSimilar(a, b string)
  *     b). index based visited array, e.g. strs = ["abc","abc"]
  *
  * 2. union-find
  *
+ * A BFS from each string not yet grouped compares it with every other
+ * string; each BFS is one group.
+ *
+ * Time: O(n² · L), n strings of length L
+ * Space: O(n)
  */
 func numSimilarGroups(strs []string) int {
 	isSimilar := func(a, b string) bool {
@@ -51,6 +61,10 @@ func numSimilarGroups(strs []string) int {
 	return groups
 }
 
+// numSimilarGroupsUF: union every similar pair; groups start at n and drop
+// by one for each union that joins two.
+// Time: O(n² · L)
+// Space: O(n)
 func numSimilarGroupsUF(strs []string) int {
 	isSimilar := func(a, b string) bool {
 		diffs := 0

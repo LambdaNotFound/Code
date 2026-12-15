@@ -1,55 +1,81 @@
 package unionfind
 
 /**
- * Graph Valid Tree
+ * 261. Graph Valid Tree
+ *
+ * Given n nodes labelled 0..n-1 and a list of undirected edges, return
+ * whether the edges make a valid tree.
  *
  *  1. a valid tree must have exactly n-1 edges
  *  2. no cycle in graph
  *  3. full connectivity
  *
- *	// build undirected adjacency list — each edge goes both ways
- *	adjList := make(map[int][]int)
- *	for _, edge := range edges {
- *		src, dst := edge[0], edge[1]
- *		adjList[src] = append(adjList[src], dst)
- *		adjList[dst] = append(adjList[dst], src) // undirected
- *	}
+ * With exactly n-1 edges, having no cycle is the same as being connected,
+ * so after the count check, union the ends of every edge: an edge whose
+ * ends already share a root closes a cycle. Union find with path
+ * compression and union by rank.
  *
+ * Time: O(n + e · α(n))
+ * Space: O(n)
  */
 func validTree(n int, edges [][]int) bool {
+	if len(edges) != n-1 {
+		return false
+	}
+
+	// initialise each node as its own parent
 	parent := make([]int, n)
-	for i := 0; i < n; i++ {
+	rank := make([]int, n)
+	for i := range parent {
 		parent[i] = i
 	}
 
-	var find func(int) int
-	find = func(a int) int {
-		if parent[a] != a {
-			return find(parent[a])
+	// find root of node with path compression
+	var find func(node int) int
+	find = func(node int) int {
+		if parent[node] != node {
+			parent[node] = find(parent[node]) // path compression
 		}
-		return parent[a]
+		return parent[node]
 	}
 
-	for _, edge := range edges {
-		rootA, rootB := find(edge[0]), find(edge[1])
+	// union by rank — attach smaller tree under larger tree
+	union := func(a, b int) bool {
+		rootA, rootB := find(a), find(b)
+
 		if rootA == rootB {
+			// same root = cycle detected
 			return false
 		}
 
-		parent[rootA] = rootB
+		// attach smaller rank tree under larger rank tree
+		switch {
+		case rank[rootA] > rank[rootB]:
+			parent[rootB] = rootA
+		case rank[rootA] < rank[rootB]:
+			parent[rootA] = rootB
+		default:
+			parent[rootB] = rootA
+			rank[rootA]++
+		}
+		return true
 	}
 
-	// confirm all nodes share the same root
-	root := find(0)
-	for i := 1; i < n; i++ {
-		if find(i) != root {
-			return false // disconnected
+	for _, edge := range edges {
+		if !union(edge[0], edge[1]) {
+			return false
 		}
 	}
 
 	return true
 }
 
+// validTreeDFS: after the count check, a DFS from node 0 that skips the
+// edge back to its parent; reaching any other visited node is a cycle,
+// and a node left unvisited means the graph is disconnected. The
+// recursion goes as deep as the longest path, up to n = 2000 calls.
+// Time: O(n + e)
+// Space: O(n + e)
 func validTreeDFS(n int, edges [][]int) bool {
 	if len(edges) != n-1 {
 		return false
@@ -100,6 +126,9 @@ func validTreeDFS(n int, edges [][]int) bool {
 	return true
 }
 
+// validTreeBFS: the same check with a BFS, recording each node's parent.
+// Time: O(n + e)
+// Space: O(n + e)
 func validTreeBFS(n int, edges [][]int) bool {
 	// a valid tree must have exactly n-1 edges
 	// more edges = cycle, fewer edges = disconnected
@@ -148,58 +177,6 @@ func validTreeBFS(n int, edges [][]int) bool {
 	// check all nodes were visited — ensures full connectivity
 	for _, wasVisited := range visited {
 		if !wasVisited {
-			return false
-		}
-	}
-
-	return true
-}
-
-func validTreeUF(n int, edges [][]int) bool {
-	if len(edges) != n-1 {
-		return false
-	}
-
-	// initialise each node as its own parent
-	parent := make([]int, n)
-	rank := make([]int, n)
-	for i := range parent {
-		parent[i] = i
-	}
-
-	// find root of node with path compression
-	var find func(node int) int
-	find = func(node int) int {
-		if parent[node] != node {
-			parent[node] = find(parent[node]) // path compression
-		}
-		return parent[node]
-	}
-
-	// union by rank — attach smaller tree under larger tree
-	union := func(a, b int) bool {
-		rootA, rootB := find(a), find(b)
-
-		if rootA == rootB {
-			// same root = cycle detected
-			return false
-		}
-
-		// attach smaller rank tree under larger rank tree
-		switch {
-		case rank[rootA] > rank[rootB]:
-			parent[rootB] = rootA
-		case rank[rootA] < rank[rootB]:
-			parent[rootA] = rootB
-		default:
-			parent[rootB] = rootA
-			rank[rootA]++
-		}
-		return true
-	}
-
-	for _, edge := range edges {
-		if !union(edge[0], edge[1]) {
 			return false
 		}
 	}

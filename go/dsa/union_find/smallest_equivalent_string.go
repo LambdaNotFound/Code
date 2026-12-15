@@ -6,6 +6,13 @@ package unionfind
  * Input: s1 = "parker", s2 = "morris", baseStr = "parser"
  * Output: "makkek"
  *
+ * Union find over the 26 letters: each pair (s1[i], s2[i]) joins two
+ * letters' classes, and union makes the smaller root the root, so find
+ * returns the smallest letter in a class. Map each letter of baseStr
+ * through find.
+ *
+ * Time: O(n + m), n = len(s1), m = len(baseStr)
+ * Space: O(1), 26 letters
  */
 func smallestEquivalentString(s1 string, s2 string, baseStr string) string {
 	// parent[ch] = representative character of ch's equivalence class
