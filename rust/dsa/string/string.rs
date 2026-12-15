@@ -169,6 +169,30 @@ impl Solution {
         cleaned.iter().eq(cleaned.iter().rev())
     }
 
+    // is_palindrome_two_pointers skips the copy: a pointer from each end
+    // steps over anything that isn't a letter or digit, and the two
+    // characters it stops on must match, ignoring case.
+    // Time: O(n)
+    // Space: O(1)
+    pub fn is_palindrome_two_pointers(s: String) -> bool {
+        let s = s.as_bytes();
+        let (mut left, mut right) = (0, s.len().saturating_sub(1));
+        while left < right {
+            if s[left].is_ascii_alphanumeric() && s[right].is_ascii_alphanumeric() {
+                if !s[left].eq_ignore_ascii_case(&s[right]) {
+                    return false;
+                }
+                left += 1;
+                right -= 1;
+            } else if !s[left].is_ascii_alphanumeric() {
+                left += 1;
+            } else {
+                right -= 1;
+            }
+        }
+        true
+    }
+
     /**
      * 680. Valid Palindrome II
      *
@@ -610,6 +634,11 @@ pub(crate) mod tests {
         ];
         for (text, want) in cases {
             assert_eq!(Solution::is_palindrome(s(text)), want, "{text:?}");
+            assert_eq!(
+                Solution::is_palindrome_two_pointers(s(text)),
+                want,
+                "{text:?}"
+            );
         }
     }
 
@@ -918,13 +947,18 @@ pub(crate) mod tests {
             }
 
             // 125
-            let q = rng.string(1, 12, "aB1 ,:");
+            let q = rng.string(1, 12, "aAbB1 ,:");
             let kept: Vec<u8> = q
                 .to_lowercase()
                 .bytes()
                 .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
                 .collect();
             assert_eq!(Solution::is_palindrome(q.clone()), is_pal(&kept), "{q:?}");
+            assert_eq!(
+                Solution::is_palindrome_two_pointers(q.clone()),
+                is_pal(&kept),
+                "{q:?}"
+            );
 
             // 680, 1216
             let v = rng.string(1, 10, "abc");
@@ -1038,7 +1072,11 @@ pub(crate) mod tests {
         let half = rng.string(100000, 100000, "abc,: 1");
         let rev: String = half.chars().rev().collect();
         assert!(Solution::is_palindrome(half.clone() + &rev));
-        assert!(!Solution::is_palindrome(half + "x" + &rev + "y"));
+        assert!(!Solution::is_palindrome(half.clone() + "x" + &rev + "y"));
+        assert!(Solution::is_palindrome_two_pointers(half.clone() + &rev));
+        assert!(!Solution::is_palindrome_two_pointers(
+            half + "x" + &rev + "y"
+        ));
 
         // 680 at 10^5: p is a palindrome; one extra letter on either side of
         // the first mismatch is fixable, extra letters at both ends are not
