@@ -1,7 +1,11 @@
 package topologicalsort
 
 /**
- * Alien Dictionary
+ * 269. Alien Dictionary
+ *
+ * An alien language uses the English letters in an unknown order, and
+ * words is sorted lexicographically by its rules. Return its letters in
+ * that order (any one, if several fit), or "" if no order fits.
  *
  * A string a is lexicographically smaller than a string b if either of the following is true:
  *     a). The first letter where they differ is smaller in a than in b.
@@ -9,7 +13,10 @@ package topologicalsort
  *
  * invalid lex order: words=["aaa", "aa", "a"]
  *
- * append res string when popping from queue
+ * Each pair of adjacent words gives at most one rule: at their first
+ * differing letter, the first word's letter comes first. A longer word
+ * before its own prefix fits no order. Then Kahn's algorithm over the
+ * letters, appending each letter as it leaves the queue.
  *
  * Time:
  * Step 1 - collect chars:     O(C)    iterate every character in every word
@@ -32,7 +39,7 @@ package topologicalsort
  * Space O(1)          bounded by alphabet size 26
  *
  */
-func foreignDictionary(words []string) string {
+func alienOrder(words []string) string {
 	// Step 1: collect all unique characters
 	charSet := make(map[byte]bool)
 	for _, word := range words {
@@ -98,22 +105,26 @@ func foreignDictionary(words []string) string {
 	return string(result)
 }
 
-/*
- * Step 1 - collect chars:     O(C)    iterate every character in every word
- * Step 2 - extract rules:     O(C)    compare adjacent words, total chars compared ≤ C
- * Step 3 - DFS topo sort:     O(V+E)  V ≤ 26, E ≤ 26² → effectively O(1)
- * reverse result:             O(U)    ≤ O(26) → effectively O(1)
- * ─────────────────────────────────────────────────────
- * total:                      O(C)    dominated by word scanning
- *
- * Space Complexity: O(1)
- * charSet:        O(U) ≤ O(26)
- * adjList:        O(U + E) ≤ O(26 + 26²)
- * state map:      O(U) ≤ O(26)
- * result:         O(U) ≤ O(26)
- * call stack:     O(U) ≤ O(26)   DFS depth bounded by number of unique chars
- */
-func foreignDictionaryDFS(words []string) string {
+// alienOrderDFS takes the same rules and sorts the letters by DFS
+// instead. A letter is appended only after every letter it must precede
+// (post-order), so the reversed result is an order. Reaching a letter
+// that is still on the DFS path means a cycle.
+//
+// Time:
+// Step 1 - collect chars:     O(C)    iterate every character in every word
+// Step 2 - extract rules:     O(C)    compare adjacent words, total chars compared ≤ C
+// Step 3 - DFS topo sort:     O(V+E)  V ≤ 26, E ≤ 26² → effectively O(1)
+// reverse result:             O(U)    ≤ O(26) → effectively O(1)
+// ─────────────────────────────────────────────────────
+// total:                      O(C)    dominated by word scanning
+//
+// Space Complexity: O(1)
+// charSet:        O(U) ≤ O(26)
+// adjList:        O(U + E) ≤ O(26 + 26²)
+// state map:      O(U) ≤ O(26)
+// result:         O(U) ≤ O(26)
+// call stack:     O(U) ≤ O(26)   DFS depth bounded by number of unique chars
+func alienOrderDFS(words []string) string {
 	// Step 1: collect all unique characters
 	charSet := make(map[byte]bool)
 	for _, word := range words {

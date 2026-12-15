@@ -9,6 +9,14 @@ package topologicalsort
  * The height of a rooted tree is the number of edges on the
  * longest downward path between the root and a leaf.
  *
+ * The best roots are the tree's centre: the middle one or two nodes of a
+ * longest path. Trim every leaf at once, layer by layer, the way Kahn's
+ * algorithm removes zero-indegree nodes; each layer takes a node off both
+ * ends of every longest path. When the nodes left are all leaves of the
+ * current layer (one or two of them), they are the centre.
+ *
+ * Time: O(n)
+ * Space: O(n)
  */
 func findMinHeightTrees(n int, edges [][]int) []int {
 	if n == 1 {
@@ -52,6 +60,13 @@ func findMinHeightTrees(n int, edges [][]int) []int {
 	return queue
 }
 
+// findMinHeightTreesTwoPassBFS finds the centre directly. A BFS from any
+// node ends at one end of a longest path (a diameter), a BFS from that
+// end reaches the other, and the parent links trace the path between
+// them. Its middle one or two nodes are the answer.
+//
+// Time: O(n), two BFS passes
+// Space: O(n)
 func findMinHeightTreesTwoPassBFS(n int, edges [][]int) []int {
 	if n == 1 {
 		return []int{0}

@@ -3,12 +3,27 @@ package topologicalsort
 /**
  * 329. Longest Increasing Path in a Matrix
  *
+ * Return the length of the longest strictly increasing path in matrix,
+ * moving up, down, left or right.
+ *
  * 1. BFS w/ in-degrees (Kahn’s algo)
  * 2. DFS + memo: dp[curr] = max(dp[curr], dp[neighbor] + 1)
+ *
+ * Point every cell at its larger neighbours, which gives a DAG, and peel
+ * it with Kahn's algorithm, one BFS layer at a time from the cells with
+ * no smaller neighbour. A cell enters the queue only after every smaller
+ * neighbour has left it, so the number of layers is the number of cells
+ * on the longest path.
+ *
+ * Time: O(m·n)
+ * Space: O(m·n)
  */
 func longestIncreasingPath(matrix [][]int) int {
 	m, n := len(matrix), len(matrix[0])
-	indegree := make(map[[2]int]int)
+	indegree := make([][]int, m)
+	for r := range indegree {
+		indegree[r] = make([]int, n)
+	}
 
 	dirs := [][]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 	for r := 0; r < m; r++ {
@@ -17,7 +32,7 @@ func longestIncreasingPath(matrix [][]int) int {
 				row, col := r+dir[0], c+dir[1]
 				if row >= 0 && row < m && col >= 0 && col < n &&
 					matrix[row][col] > matrix[r][c] {
-					indegree[[2]int{row, col}]++
+					indegree[row][col]++
 				}
 			}
 		}
@@ -26,7 +41,7 @@ func longestIncreasingPath(matrix [][]int) int {
 	queue := [][2]int{}
 	for r := 0; r < m; r++ {
 		for c := 0; c < n; c++ {
-			if indegree[[2]int{r, c}] == 0 {
+			if indegree[r][c] == 0 {
 				queue = append(queue, [2]int{r, c})
 			}
 		}
@@ -43,8 +58,8 @@ func longestIncreasingPath(matrix [][]int) int {
 				row, col := cell[0]+dir[0], cell[1]+dir[1]
 				if row >= 0 && row < m && col >= 0 && col < n &&
 					matrix[row][col] > matrix[cell[0]][cell[1]] {
-					indegree[[2]int{row, col}]--
-					if indegree[[2]int{row, col}] == 0 {
+					indegree[row][col]--
+					if indegree[row][col] == 0 {
 						queue = append(queue, [2]int{row, col})
 					}
 				}
@@ -56,11 +71,15 @@ func longestIncreasingPath(matrix [][]int) int {
 	return level
 }
 
+// longestIncreasingPathMemoization: dfs(cell) is 1 plus the longest path
+// from any larger neighbour, memoized so each cell is solved once. The
+// recursion can be as deep as the longest path: m·n = 40,000 calls when
+// the path runs in the order dfs tries neighbours. Go's goroutine stacks
+// grow to fit.
+//
+// Time: O(m·n)
+// Space: O(m·n)
 func longestIncreasingPathMemoization(matrix [][]int) int {
-	if len(matrix) == 0 || len(matrix[0]) == 0 {
-		return 0
-	}
-
 	m, n := len(matrix), len(matrix[0])
 	memo := make([][]int, m)
 	for i := range memo {
