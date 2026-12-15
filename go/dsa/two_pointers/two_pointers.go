@@ -3,7 +3,6 @@ package twopointers
 import (
 	"math"
 	"sort"
-	"strings"
 )
 
 /**
@@ -21,7 +20,17 @@ import (
 /**
  * 11. Container With Most Water
  *
+ * Choose two lines that, with the x-axis, hold the most water:
+ * min(height[i], height[j]) * (j - i).
+ *
  *    Always move the shorter side
+ *
+ * Start with the widest pair. Moving the taller side shrinks the width
+ * and can't raise the shorter line, so it never helps; moving the shorter
+ * side is the only move that might.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func maxArea(height []int) int {
 	area := 0
@@ -44,6 +53,12 @@ func maxArea(height []int) int {
  * such that a + b + c = 0?
  * Find all unique triplets in the array which gives the sum of zero.
  *
+ * Sort, then fix each first element and find pairs for the rest with two
+ * pointers moving inward. Skipping a value equal to the one before it,
+ * for the first element and after each find, keeps the triplets unique.
+ *
+ * Time: O(n²)
+ * Space: O(log n) for the sort, besides the output
  */
 func threeSum(nums []int) [][]int {
 	res := make([][]int, 0)
@@ -77,9 +92,16 @@ func threeSum(nums []int) [][]int {
 /**
  * 16. 3Sum Closest
  *
- * Return the sum of the three integers.
- * Time: O(nlogn)
- * Space: O(1)
+ * Return the sum of three integers in nums that is closest to target
+ * (LeetCode guarantees exactly one closest sum).
+ *
+ * As in 15: sort, fix the first element, and move two pointers inward
+ * toward target, since a sum below target needs a bigger left value and
+ * one above it a smaller right value. Keep the sum nearest target; an
+ * exact hit ends the search.
+ *
+ * Time: O(n²)
+ * Space: O(log n) for the sort
  */
 func threeSumClosest(nums []int, target int) int {
 	sort.Ints(nums)
@@ -116,12 +138,20 @@ func threeSumClosest(nums []int, target int) int {
 
 /**
  * 167. Two Sum II - Input Array Is Sorted
- * T: O(n)
+ *
+ * numbers is sorted ascending; return the 1-based indices of the one
+ * pair that sums to target.
+ *
+ * Pointers at both ends: a sum too small can only grow by moving left
+ * up, and a sum too big can only shrink by moving right down, so the
+ * search never steps past the pair.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func twoSum(numbers []int, target int) []int {
 	left := 0
 	right := len(numbers) - 1
-	// sort.Ints(nums)
 	for left < right {
 		sum := numbers[left] + numbers[right]
 
@@ -150,6 +180,12 @@ func twoSum(numbers []int, target int) []int {
  * [i, blue]   → unknown (unprocessed)
  * (blue, n-1] → all 2s  (sorted)
  *
+ * One pass (the Dutch national flag): a 0 swaps down to red, a 2 swaps
+ * up to blue, a 1 stays. After a swap with blue, i doesn't advance: the
+ * number swapped in hasn't been looked at yet.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func sortColors(nums []int) {
 	for red, blue, i := 0, len(nums)-1, 0; i <= blue; {
@@ -170,6 +206,15 @@ func sortColors(nums []int) {
 /**
  * 977. Squares of a Sorted Array
  *
+ * nums is sorted ascending; return the squares of its numbers, sorted
+ * ascending.
+ *
+ * The largest square is at one of the two ends, the most negative number
+ * or the most positive. Compare the ends' squares and fill the result
+ * from the back.
+ *
+ * Time: O(n)
+ * Space: O(1) besides the output
  */
 func sortedSquares(nums []int) []int {
 	res := make([]int, len(nums))
@@ -188,6 +233,15 @@ func sortedSquares(nums []int) []int {
 
 /**
  * 283. Move Zeroes
+ *
+ * Move every 0 to the end in place, keeping the other numbers' order.
+ *
+ * right visits every number and swaps each non-zero down to left, the
+ * next slot for a non-zero, so [0, left) holds the non-zeros in order and
+ * [left, right) only zeros.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func moveZeroes(nums []int) {
 	for left, right := 0, 0; right < len(nums); right++ {
@@ -200,6 +254,14 @@ func moveZeroes(nums []int) {
 
 /**
  * 27. Remove Element
+ *
+ * Remove every val from nums in place and return k, the number left; the
+ * first k elements must be the kept ones, in any order.
+ *
+ * Copy each element that isn't val down to writePos, the next free slot.
+ *
+ * Time: O(n)
+ * Space: O(1)
  */
 func removeElement(nums []int, val int) int {
 	writePos := 0
@@ -214,42 +276,17 @@ func removeElement(nums []int, val int) int {
 }
 
 /**
- * 125. Valid Palindrome
- */
-func isPalindrome(s string) bool {
-	var isValidChar = func(s1 string) bool {
-		if (s1 >= "A" && s1 <= "Z") ||
-			(s1 >= "a" && s1 <= "z") ||
-			(s1 >= "0" && s1 <= "9") {
-			return true
-		}
-		return false
-	}
-
-	for left, right := 0, len(s)-1; left <= right; {
-		leftChar, rightChar := string(s[left]), string(s[right])
-		if isValidChar(leftChar) && isValidChar(rightChar) {
-			if !strings.EqualFold(leftChar, rightChar) {
-				return false
-			}
-			left++
-			right--
-		} else if !isValidChar(leftChar) {
-			left++
-		} else if !isValidChar(rightChar) {
-			right--
-		}
-	}
-	return true
-}
-
-/**
  * 408. Valid Word Abbreviation
  *
  * For example, "substitution" could be abbreviated as:
  *
  * "s10n" → s + ubstitutio + n
  * "sub4u4" → sub + stit + u + tion
+ *
+ * Walk abbr: digits build a count of letters to skip (a leading 0 is
+ * invalid), and a letter first applies the pending skip, then must match
+ * word at that position. Whatever skip is left must end exactly at the
+ * end of word.
  *
  * Time O(n) — single pass over abbr
  * Space O(1)

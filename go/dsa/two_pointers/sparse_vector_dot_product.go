@@ -7,6 +7,13 @@ package twopointers
  * Output: single scalar
  *
  * result = Σ vec1[i] * vec2[i]
+ *
+ * Keep only the non-zero (index, value) pairs, in index order. The dot
+ * product merges the two lists the way merge sort merges: equal indexes
+ * multiply, and the smaller index steps forward.
+ *
+ * Time: O(n) to build, O(L1 + L2) per dot product, L = number of non-zeros
+ * Space: O(L)
  */
 type SparseVector struct {
 	entries []sparseVectorEntry // only non-zero (idx, val) pairs
@@ -45,12 +52,16 @@ func (v *SparseVector) dotProduct(vec SparseVector) int {
 	return result
 }
 
-// hashmap based solution
+// SparseVectorMap keeps the non-zeros in a map from index to value, and
+// its dot product walks the smaller map, looking each index up in the
+// other.
+// Time: O(n) to build, O(min(L1, L2)) per dot product
+// Space: O(L)
 type SparseVectorMap struct {
 	nonZero map[int]int // idx → val
 }
 
-func ConstructorSparseVector(nums []int) SparseVectorMap {
+func ConstructorSparseVectorMap(nums []int) SparseVectorMap {
 	sv := SparseVectorMap{nonZero: map[int]int{}}
 	for i, val := range nums {
 		if val != 0 {

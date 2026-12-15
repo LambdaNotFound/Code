@@ -216,6 +216,7 @@ func Test_isPalindrome(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.expected, isPalindrome(tt.s))
+			assert.Equal(t, tt.expected, isPalindromeTwoPointers(tt.s))
 		})
 	}
 }
@@ -597,7 +598,7 @@ func Test_string_matchesBrute(t *testing.T) {
 		assert.Equal(t, want+odd, longestPalindromeAlt(p), "409 alt %q", p)
 
 		// 125
-		q := randString(r, "aB1 ,:", 1, 12)
+		q := randString(r, "aAbB1 ,:", 1, 12)
 		var kept []byte
 		for _, ch := range []byte(strings.ToLower(q)) {
 			if ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' {
@@ -605,6 +606,7 @@ func Test_string_matchesBrute(t *testing.T) {
 			}
 		}
 		assert.Equal(t, isPal(string(kept)), isPalindrome(q), "125 %q", q)
+		assert.Equal(t, isPal(string(kept)), isPalindromeTwoPointers(q), "125 two pointers %q", q)
 
 		// 680, 1216
 		v := randString(r, "abc", 1, 12)
@@ -691,6 +693,8 @@ func Test_string_largeInputs(t *testing.T) {
 	half := randString(r, "abc,: 1", 100000, 100000)
 	assert.True(t, isPalindrome(half+reverse(half)))
 	assert.False(t, isPalindrome(half+"x"+reverse(half)+"y"))
+	assert.True(t, isPalindromeTwoPointers(half+reverse(half)))
+	assert.False(t, isPalindromeTwoPointers(half+"x"+reverse(half)+"y"))
 
 	// 680 at 10^5: p is a palindrome; one extra letter on either side of
 	// the first mismatch is fixable, extra letters at both ends are not

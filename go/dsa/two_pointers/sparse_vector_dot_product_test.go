@@ -1,6 +1,7 @@
 package twopointers
 
 import (
+	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -28,9 +29,38 @@ func Test_dotProduct(t *testing.T) {
 			v2 := Constructor(tt.nums2)
 			assert.Equal(t, tt.expected, v1.dotProduct(v2), "dotProduct (two-pointer)")
 
-			sv1 := ConstructorSparseVector(tt.nums1)
-			sv2 := ConstructorSparseVector(tt.nums2)
+			sv1 := ConstructorSparseVectorMap(tt.nums1)
+			sv2 := ConstructorSparseVectorMap(tt.nums2)
 			assert.Equal(t, tt.expected, sv1.dotProductMap(sv2), "dotProductMap (hashmap)")
 		})
 	}
+}
+
+func Test_dotProduct_matchesBrute(t *testing.T) {
+	r := rand.New(rand.NewSource(7))
+	check := func(nums1, nums2 []int) bool {
+		want := 0
+		for i := range nums1 {
+			want += nums1[i] * nums2[i]
+		}
+		v1, v2 := Constructor(nums1), Constructor(nums2)
+		m1, m2 := ConstructorSparseVectorMap(nums1), ConstructorSparseVectorMap(nums2)
+		return assert.Equal(t, want, v1.dotProduct(v2), "%v · %v", nums1, nums2) &&
+			assert.Equal(t, want, m1.dotProductMap(m2), "%v · %v (map)", nums1, nums2)
+	}
+	for iter := 0; iter < 3000; iter++ {
+		n := 1 + r.Intn(10)
+		if !check(randomInts(r, n, 0, 2), randomInts(r, n, 0, 2)) {
+			return
+		}
+	}
+
+	// LeetCode's limits: 10^5 entries in [0, 100], one dense and one sparse
+	dense := randomInts(r, 100000, 0, 100)
+	sparse := make([]int, 100000)
+	for i := 0; i < 1000; i++ {
+		sparse[r.Intn(100000)] = r.Intn(101)
+	}
+	check(dense, sparse)
+	check(dense, dense)
 }

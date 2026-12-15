@@ -226,6 +226,39 @@ func isPalindrome(s string) bool {
 	return true
 }
 
+// isPalindromeTwoPointers skips the copy: a pointer from each end steps
+// over anything that isn't a letter or digit, and the two characters it
+// stops on must match, ignoring case. LeetCode's s is printable ASCII, so
+// each byte is a character. Moved from go/dsa/two_pointers.
+// Time: O(n)
+// Space: O(1)
+func isPalindromeTwoPointers(s string) bool {
+	isAlnum := func(c byte) bool {
+		return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+	}
+	toLower := func(c byte) byte {
+		if c >= 'A' && c <= 'Z' {
+			return c + 'a' - 'A'
+		}
+		return c
+	}
+
+	for left, right := 0, len(s)-1; left < right; {
+		if isAlnum(s[left]) && isAlnum(s[right]) {
+			if toLower(s[left]) != toLower(s[right]) {
+				return false
+			}
+			left++
+			right--
+		} else if !isAlnum(s[left]) {
+			left++
+		} else {
+			right--
+		}
+	}
+	return true
+}
+
 /**
  * 680. Valid Palindrome II
  *

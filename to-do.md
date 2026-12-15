@@ -47,7 +47,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `string` | 2 | 14 | 14 | 14 |
 | [x] | `topological_sort` | 4 | 5 | 5 | 5 |
 | [x] | `trie` | 2 | 3 | 3 | 3 |
-| [ ] | `two_pointers` | 4 | 13 | 0 | 0 |
+| [ ] | `two_pointers` | 4 | 12 | 0 | 0 |
 | [ ] | `union_find` | 4 | 5 | 0 | 0 |
 
 `bitmask` holds TSP, which is not a LeetCode problem, so it has no README row. Two Go rows sit outside `go/dsa/`: 631 Design Excel Sum Formula (`go/design/lld/excel.go`), still Go only, and 407 Trapping Rain Water II (`go/interview/otterai_trap_rain_water.go`), translated 12-12-2026 into `python/interview/` and `rust/interview/`.
