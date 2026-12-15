@@ -297,6 +297,10 @@ mod tests {
                 &["ab"],
             ),
             ("no_words_found", &["ab"], &["xyz"], &[]),
+            ("single_cell_match", &["a"], &["a"], &["a"]),
+            ("single_cell_no_match", &["a"], &["b"], &[]),
+            ("word_on_board_twice_found_once", &["aa"], &["a"], &["a"]),
+            ("path_turns_corners", &["ab", "dc"], &["abcd"], &["abcd"]),
             ("single_cell_match", &["z"], &["z"], &["z"]),
             (
                 "prefix_of_another",

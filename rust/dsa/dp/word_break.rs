@@ -189,7 +189,7 @@ mod tests {
     #[test]
     fn word_break() {
         // same cases as Test_wordBreak in go/dsa/dp/word_break_test.go
-        let cases: [(&str, &[&str], bool); 7] = [
+        let cases: [(&str, &[&str], bool); 9] = [
             ("leetcode", &["leet", "code"], true),
             ("applepenapple", &["apple", "pen"], true),
             ("catsandog", &["cats", "dog", "sand", "and", "cat"], false),
@@ -197,6 +197,8 @@ mod tests {
             ("hello", &["world"], false),
             ("aaaa", &["a", "aa"], true),
             ("appleapple", &["apple"], true),
+            ("aaab", &["a", "aa", "aaa"], false),
+            ("ab", &["a", "b"], true),
         ];
         for (name, brk) in BREAK {
             for (s, words, want) in cases {
