@@ -157,6 +157,24 @@ class Solution:
             i, j = i + 1, j - 1
         return True
 
+    # isPalindromeTwoPointers skips the copy: a pointer from each end steps
+    # over anything that isn't a letter or digit, and the two characters it
+    # stops on must match, ignoring case. LeetCode's s is printable ASCII.
+    # Time: O(n)
+    # Space: O(1)
+    def isPalindromeTwoPointers(self, s: str) -> bool:
+        left, right = 0, len(s) - 1
+        while left < right:
+            if s[left].isalnum() and s[right].isalnum():
+                if s[left].lower() != s[right].lower():
+                    return False
+                left, right = left + 1, right - 1
+            elif not s[left].isalnum():
+                left += 1
+            else:
+                right -= 1
+        return True
+
     """
     680. Valid Palindrome II
 

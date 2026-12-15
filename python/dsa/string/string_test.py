@@ -108,8 +108,9 @@ def test_longestPalindrome(method, s, want):
     ("0P", False),
     ("AbBa", True),
 ])
-def test_isPalindrome(s, want):
-    assert Solution().isPalindrome(s) == want
+@pytest.mark.parametrize("method", ["isPalindrome", "isPalindromeTwoPointers"])
+def test_isPalindrome(method, s, want):
+    assert getattr(Solution(), method)(s) == want
 
 
 @pytest.mark.parametrize("s, want", [
@@ -328,9 +329,10 @@ def test_string_matches_brute():
         for method in PALINDROME_METHODS:
             assert getattr(sol, method)(p) == want, (method, p)
 
-        q = rand_str(rng, "aB1 ,:", 1, 12)
+        q = rand_str(rng, "aAbB1 ,:", 1, 12)
         kept = [ch for ch in q.lower() if ch.isalnum()]
         assert sol.isPalindrome(q) == (kept == kept[::-1]), q
+        assert sol.isPalindromeTwoPointers(q) == (kept == kept[::-1]), q
 
         v = rand_str(rng, "abc", 1, 10)
         min_del = min_deletions_brute(v)
@@ -393,6 +395,8 @@ def test_string_large_inputs():
     half = rand_str(rng, "abc,: 1", 100000, 100000)
     assert sol.isPalindrome(half + half[::-1])
     assert not sol.isPalindrome(half + "x" + half[::-1] + "y")
+    assert sol.isPalindromeTwoPointers(half + half[::-1])
+    assert not sol.isPalindromeTwoPointers(half + "x" + half[::-1] + "y")
 
     # 680 at 10^5: p is a palindrome; one extra letter on either side of the
     # first mismatch is fixable, extra letters at both ends are not
