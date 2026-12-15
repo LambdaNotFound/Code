@@ -54,6 +54,10 @@ WORDS_METHODS = ["findWords", "findWordsNaive"]
     (["z"],        ["z"],                          ["z"]),
     # one word a prefix of another: both found, through one trie path
     (["abc"],      ["ab", "abc"],                  ["ab", "abc"]),
+    (["a"],        ["a"],                          ["a"]),
+    (["a"],        ["b"],                          []),
+    (["aa"],       ["a"],                          ["a"]),  # on the board twice, found once
+    (["ab", "dc"], ["abcd"],                       ["abcd"]),  # the path turns corners
 ])
 def test_findWords(method, rows, words, want):
     board = [list(row) for row in rows]

@@ -61,6 +61,8 @@ BREAK = ["wordBreak", "wordBreakCharIndex", "wordBreakTrie"]
     ("hello",         ["world"],                              False),
     ("aaaa",          ["a", "aa"],                            True),
     ("appleapple",    ["apple"],                              True),
+    ("aaab",          ["a", "aa", "aaa"],                     False),
+    ("ab",            ["a", "b"],                             True),
 ])
 def test_wordBreak139(method, s, wordDict, want):
     assert getattr(Solution(), method)(s, wordDict) is want
