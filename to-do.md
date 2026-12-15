@@ -45,7 +45,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `sliding_window` | 3 | 11 | 11 | 11 |
 | [x] | `stack` | 4 | 13 | 12 | 12 |
 | [x] | `string` | 2 | 14 | 14 | 14 |
-| [ ] | `topological_sort` | 4 | 5 | 0 | 0 |
+| [x] | `topological_sort` | 4 | 5 | 5 | 5 |
 | [ ] | `trie` | 4 | 5 | 0 | 0 |
 | [ ] | `two_pointers` | 4 | 13 | 0 | 0 |
 | [ ] | `union_find` | 4 | 5 | 0 | 0 |
