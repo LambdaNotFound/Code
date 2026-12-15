@@ -26,7 +26,7 @@ Code is grouped by language (`go/`, `python/`, `rust/`), then by kind of work:
 | `design/` | low-level designs and design patterns | yes | not yet | not yet |
 | `features/` | the language itself: concurrency, async, fundamentals | yes | not yet | yes |
 
-A language gets one of these folders when it first has code of that kind. `dsa/` is the exception: `python/dsa/` and `rust/dsa/` carry all 34 of `go/dsa/`'s tag folders plus `types/` and `utils/`, even folders with no solution yet. The root holds only what belongs to no single language.
+A language gets one of these folders when it first has code of that kind. `dsa/` is the exception: `python/dsa/` and `rust/dsa/` mirror all 34 of `go/dsa/`'s tag folders plus `types/` and `utils/`, and translate every problem there except where LeetCode offers that language no template. The root holds only what belongs to no single language.
 
 **`go/`** is one Go 1.23 module named `gocode`, so imports read `gocode/dsa/types`.
 - `go/dsa/<tag>/`: folders are leetcode.com tags in snake_case, shortened to `bfs`, `dfs`, `bst`, `dp`, `heap`, `mono_stack` and `mono_queue`; a package is its folder name without underscores (`package binarytree`). Beside them sit `types/` (`ListNode`, `TreeNode`, `Interval`, and `Node`, shared by graph, doubly linked and random-pointer problems), `utils/` (test-only helpers for lists, trees, graphs and matrices) and `containers/` (reference data structures; no solution imports them).
@@ -42,7 +42,7 @@ A language gets one of these folders when it first has code of that kind. `dsa/`
 - The folder is the leetcode.com tag that names the algorithm the code uses, even when LeetCode doesn't list that tag for the problem: 437 is in `prefix_sum`, 778 and 1631 in `shortest_path`.
 - Tree problems go in `binary_tree` or `bst`, even when solved by BFS or DFS; `bfs` and `dfs` hold graph and grid problems.
 - Groupings with no tag of their own go in the plain tag: knapsack in `dp`, multi-source and bidirectional BFS in `bfs`, Dijkstra and Bellman-Ford in `shortest_path`. So do solutions that aren't LeetCode problems: QuickSelect in `divide_and_conquer`, TSP in `bitmask`, rod cutting in `dp`, `bst/bst_core.go` in `bst`.
-- A file holding several solutions to one problem goes where its first solution goes: `dfs/number_of_islands.go` also holds the BFS and union-find versions. Adding a solution never moves an existing one, and every tag gets a folder, even for one file.
+- A file holding several solutions to one problem goes where its first solution goes: `dfs/number_of_islands.go` also holds the BFS and union-find versions. A second folder keeps no exact copy of a solution; a different approach stays in its own algorithm's folder, with its own README row. Adding a solution never moves an existing one, and every tag gets a folder, even for one file.
 - Python and Rust use the Go solution's folder and file name, with `.py` or `.rs` for `.go`, even when their approach differs. When Go has the problem in two files, one per approach, a translation goes beside the approach it uses. With no Go solution, the rules above pick the folder.
 - File names are lowercase snake_case and never start with a digit, so one name works as a Go file, a Python module and a Rust module. This volume is case-insensitive: a rename that only changes case takes two `git mv` steps.
 
@@ -77,14 +77,14 @@ Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`)
 ## Root README (`README.md`)
 
 A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source, with each source linked to a line. Add a row under the problem's tag section with each new solution.
-- The Daily Practice page reads this file from `main` (`parseSolutions` in the Pages repo's `practice/src/lib/practice.ts`): the cell linking to `/problems/<slug>` comes before the source cells, and source links stay relative to the repo root.
+- The Daily Practice page reads this file from `main` (`parseSolutions` in the Pages repo's `practice/src/lib/practice.ts`): the cell linking to `/problems/<slug>` comes before the source cells, and source links stay relative to the repo root. It keeps only a problem's first row, so another folder's approach to the same problem never shows there.
 - The page's "Show code" panel shows the comment holding the `#L` line and the code after it. Once code has started, the snippet ends at the next block comment or docstring at that comment's indentation, a `// N. Title` line, or a less-indented line (`practice/src/lib/snippet.ts`). So anchor on the problem's header comment, and write notes before alternatives as `//` or `#` comments, since a `/** */` there ends the snippet. A helper after `impl Solution` (Rust) or after the class (Python) never shows. A link to line 1 shows the whole file.
 - Anchors move when lines above a solution change; fix them in the same change. To find a line again, take its text from `git show HEAD:<old path>` and search the new file.
 - Every row has exactly six cells, even when empty (`|  |`). A stray `||` shifts a link into the next language's column.
 
 ## Python sub-project
 
-`python/` is independent of the Go module; run `pytest` from `python/`. [python/CLAUDE.md](python/CLAUDE.md) covers setup and conventions, and explains why imports are package-style (`from dsa.types import TreeNode`) and why nothing may put a `dsa/` folder on `sys.path`. `python/dsa/types/` and `python/dsa/utils/` hold the node classes and test helpers.
+`python/` is independent of the Go module; run `pytest` from `python/`. [python/CLAUDE.md](python/CLAUDE.md) covers setup and conventions, and explains why imports are package-style (`from dsa.types import TreeNode`) and why nothing may put a `dsa/` folder on `sys.path`. `python/dsa/types/` and `python/dsa/utils/` hold the node classes and test helpers. Python stops recursing near 1000 calls: where LeetCode's input can recurse deeper, the main solution is iterative, and a recursive alternative says so and is tested at 300 deep.
 
 ## Rust sub-project
 
@@ -92,8 +92,8 @@ A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode
 - `rust/dsa/` is the library target, rooted at `dsa/lib.rs`. A new file needs a `pub mod <file>;` line in its folder's `mod.rs`, or Cargo won't compile it.
 - `rust/interview/` sits outside `dsa/` but compiles into the same library, through a `#[path = "../interview/mod.rs"]` module in `dsa/lib.rs`, so it is `crate::interview`.
 - Each file defines its own `pub struct Solution;` with LeetCode's signature as an associated function, and keeps its tests in a `#[cfg(test)] mod tests` in the same file. An API LeetCode supplies (278's `isBadVersion`, 157's `read4`) becomes a closure parameter, so each test passes its own.
-- `dsa/types/` has LeetCode's `ListNode` and `TreeNode` (`crate::types::ListNode`). `dsa/utils/` is test-only: `build_tree`, `parse_tree` (from LeetCode's text, `"[3,9,20,null,null,15,7]"`), `find_node`, `build_list` and `list_to_vec`. Dropping, cloning, comparing or printing a long `Option<Box<ListNode>>` recurses once per node and can overflow a test thread's 2 MiB stack; `list_to_vec` frees a list one node at a time.
-- A problem LeetCode offers no Rust template for gets no Rust solution and keeps an empty Rust cell (133, 138, 141 and 2625). Premium problems' language lists weren't checked; `to-do.md` lists them.
+- `dsa/types/` has LeetCode's `ListNode` and `TreeNode` (`crate::types::ListNode`). `dsa/utils/` is test-only: `build_tree`, `parse_tree` (from LeetCode's text, `"[3,9,20,null,null,15,7]"`), `find_node`, `build_list` and `list_to_vec`. Dropping, cloning, comparing or printing a long `Option<Box<ListNode>>` recurses once per node and can overflow a test thread's 2 MiB stack; `list_to_vec` frees a list one node at a time. Deep recursion can overflow it too, so test a recursive solution at LeetCode's deepest input.
+- A problem LeetCode offers no Rust template for gets no Rust solution and keeps an empty Rust cell (133, 138, 141 and 2625). Premium problems' language lists weren't checked, and their Rust solutions assume LeetCode's usual signature; `to-do.md` lists them.
 - CI runs neither clippy nor rustfmt, so run `cargo clippy --all-targets --locked -- -D warnings` and `rustfmt --check --edition 2024 dsa/lib.rs`. Not `cargo fmt --check`: it also flags older files under `features/`.
 - `features/tokio/` and `features/basics/` hold runnable examples, each opening with a `//! Pattern:` line and a `//! Go comparison:` paragraph. Cargo doesn't discover them on its own, so each needs an `[[example]]` block in `Cargo.toml`.
 
