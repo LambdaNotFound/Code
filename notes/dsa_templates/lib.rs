@@ -60,5 +60,7 @@ pub mod sliding_window;
 pub mod stack;
 #[path = "string/template.rs"]
 pub mod string;
+#[path = "topological_sort/template.rs"]
+pub mod topological_sort;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
