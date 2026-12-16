@@ -34,7 +34,7 @@ A language gets one of these folders when it first has code of that kind. `dsa/`
 - `go/design/lld/` and `go/design/patterns/`. [The patterns README](go/design/patterns/README.md) lists the GoF patterns done; the `affirm_*` and `brex_*` files there are company OO problems, not patterns.
 - `go/features/concurrency/` and `go/features/basics/`. Most concurrency patterns are `Example*` functions in plain `.go` files, which `go test` doesn't run; the assertions are in the `_test.go` files.
 
-**Root folders:** `spaced_repetition/` (below), `system_design/` (written design notes), `agent-team-workspace/` (the PR loop's protocol, contract and run state, the definition validators `validate-definitions.py` and `validate-skills.py`, and `research/`), `notes/project_rules/` (interview-practice session prompts), `notes/interview_prep/` (interview prep plans), `scripts/` (`sync-claude.sh` copies `.claude/` into `~/.claude/`, tested by `test-sync-claude.sh`), `diagrams/` (one Excalidraw diagram whose spec no longer builds here) and `to-do.md` (open work, kept by hand). `.cursorrules` is Cursor's copy of the LeetCode conventions below.
+**Root folders:** `spaced_repetition/` (below), `system_design/` (written design notes), `agent-team-workspace/` (the PR loop's protocol, contract and run state, the definition validators `validate-definitions.py` and `validate-skills.py`, and `research/`), `notes/project_rules/` (interview-practice session prompts), `notes/interview_prep/` (interview prep plans), `notes/dsa_templates/` (below), `scripts/` (`sync-claude.sh` copies `.claude/` into `~/.claude/`, tested by `test-sync-claude.sh`), `diagrams/` (one Excalidraw diagram whose spec no longer builds here) and `to-do.md` (open work, kept by hand). `.cursorrules` is Cursor's copy of the LeetCode conventions below.
 
 ### Which tag folder a solution goes in
 
@@ -96,6 +96,14 @@ A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode
 - A problem LeetCode offers no Rust template for gets no Rust solution and keeps an empty Rust cell (133, 138, 141 and 2625). Premium problems' language lists weren't checked, and their Rust solutions assume LeetCode's usual signature; `to-do.md` lists them.
 - CI runs neither clippy nor rustfmt, so run `cargo clippy --all-targets --locked -- -D warnings` and `rustfmt --check --edition 2024 dsa/lib.rs`. Not `cargo fmt --check`: it also flags older files under `features/`.
 - `features/tokio/` and `features/basics/` hold runnable examples, each opening with a `//! Pattern:` line and a `//! Go comparison:` paragraph. Cargo doesn't discover them on its own, so each needs an `[[example]]` block in `Cargo.toml`.
+
+## DSA templates (`notes/dsa_templates/`)
+
+One folder per `go/dsa/` tag, each turning the repo's solutions into reusable templates in Go, Python and Rust, with a README on variants, cost and pitfalls. `dp/` is a deep dive with one file per family. [Its README](notes/dsa_templates/README.md) has the index and conventions.
+- It is its own Go module (`dsatemplates`), Cargo crate (`dsa_templates`) and pytest project, independent of `go/`, `python/` and `rust/`. CI doesn't run it: run `./check.sh` there after any change. It regenerates `lib.rs` from the folders, so a new folder needs no manual registration.
+- Run plain `pytest`, not `python -m pytest`, which would let `math/` and `string/` shadow the standard library. Every folder keeps an `__init__.py` for the same reason.
+- `SLOT:` comments mark the lines that change per problem. Go examples are `Example*` functions with `// Output:`; Python tests are doctests; Rust tests sit in each file. Rust avoids let-chains and recent std APIs, and clippy runs with `-D warnings`.
+- A README's "Repo problems" column lists only problems solved in this repo.
 
 ## Spaced-repetition practice (`spaced_repetition/`)
 
