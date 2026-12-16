@@ -26,5 +26,15 @@ pub mod dfs;
 pub mod divide_and_conquer;
 #[path = "dp/template.rs"]
 pub mod dp;
+#[path = "graph/template.rs"]
+pub mod graph;
+#[path = "greedy/template.rs"]
+pub mod greedy;
+#[path = "hash_table/template.rs"]
+pub mod hash_table;
+#[path = "heap/template.rs"]
+pub mod heap;
+#[path = "linked_list/template.rs"]
+pub mod linked_list;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
