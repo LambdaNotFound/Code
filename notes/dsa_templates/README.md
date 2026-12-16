@@ -49,7 +49,7 @@ This folder is its own project in each language, separate from `go/`, `python/` 
 
 - **Go:** module `dsatemplates` (`go.mod`). A folder's package is its name without underscores (`package twopointers`). Examples are `Example*` functions with `// Output:` comments, so `go test` checks them.
 - **Python:** doctests, run by `pytest` through `pytest.ini`. Every folder has an `__init__.py` so `math/` and `string/` don't shadow the standard library. Where recursion depth grows with the input and could pass Python's limit of about 1000 frames, the template uses an explicit stack (`topo_sort_dfs`, `rob_tree`).
-- **Rust:** crate `dsa_templates` (`Cargo.toml`, committed `Cargo.lock`). `lib.rs` is generated: one `#[path = "<tag>/template.rs"] pub mod <tag>;` per folder. Templates are free `pub fn`s with a `#[cfg(test)] mod tests` in the same file. They avoid let-chains and recent std additions such as `Option::is_none_or`.
+- **Rust:** crate `dsa_templates` (`Cargo.toml`, committed `Cargo.lock`). `lib.rs` is generated: one `#[path = "<tag>/template.rs"] pub mod <tag>;` per folder. Templates are free `pub fn`s with a `#[cfg(test)] mod tests` in the same file. They build on Rust 1.85, the `rust-version` in `Cargo.toml`, so they avoid let-chains and newer std APIs; clippy reads that version and won't suggest them.
 
 A `SLOT:` comment marks each line that changes from problem to problem; the rest is the reusable skeleton.
 
@@ -60,6 +60,6 @@ cd notes/dsa_templates
 ./check.sh
 ```
 
-`check.sh` regenerates `lib.rs`, then runs `gofmt -l`, `go vet ./...`, `go test ./...`, `pytest`, `cargo test`, `cargo clippy --all-targets -- -D warnings` and `rustfmt --check`, and exits non-zero if any fails. Run `pytest` itself, not `python -m pytest`: the latter puts this folder on `sys.path`, where `math/` and `string/` shadow the standard library. CI doesn't run these checks.
+`check.sh` regenerates `lib.rs`, then runs `gofmt -l`, `go vet ./...`, `go test ./...`, `pytest`, `cargo test`, `cargo clippy --all-targets -- -D warnings` and `rustfmt --check`, and exits non-zero if any fails. Run `pytest` itself, not `python -m pytest`: the latter puts this folder on `sys.path`, where `math/` and `string/` shadow the standard library. CI's `templates` job in [build.yml](../../.github/workflows/build.yml) runs `check.sh` on Go 1.23 and Python 3.10, then tests the crate on Rust 1.85.
 
 To add a tag folder, create the five files above and run `./check.sh`; it adds the folder to `lib.rs`.

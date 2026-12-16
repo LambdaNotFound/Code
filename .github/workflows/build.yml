@@ -1,6 +1,7 @@
-# Builds and tests each language project on every push to main: Go (go/),
-# Rust (rust/) and Python (python/). The jobs run in parallel and report as
-# separate checks, so one project's failure does not hide the others.
+# Builds and tests each project on every push to main: Go (go/), Rust
+# (rust/), Python (python/) and the DSA templates (notes/dsa_templates/). The
+# jobs run in parallel and report as separate checks, so one project's
+# failure does not hide the others.
 #
 # The two bot workflows (daily-leetcode.yml, log-solve.yml) push with the
 # default GITHUB_TOKEN, and GitHub starts no workflow runs for those pushes,
@@ -140,3 +141,56 @@ jobs:
             fi
           done < <(find . -name '*_test.py' | sort)
           exit "$failed"
+
+  # notes/dsa_templates/ is its own Go module, Cargo crate and pytest project.
+  # check.sh is the one list of its checks (gofmt, vet, go test, doctests,
+  # cargo test, clippy with warnings denied, rustfmt), so CI runs it rather
+  # than repeating them here.
+  templates:
+    name: DSA templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: notes/dsa_templates
+    steps:
+      - uses: actions/checkout@v7
+
+      # The module has no dependencies, so there is no go.sum to key a cache on.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: notes/dsa_templates/go.mod
+          cache: false
+
+      # The oldest Python whose annotations (list[int] | None) the templates
+      # import on.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install pytest
+        run: python -m pip install --disable-pip-version-check pytest
+
+      # No cache: the crate has no dependencies and builds in seconds.
+      - name: Install stable Rust with clippy and rustfmt
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy --component rustfmt
+          rustup default stable
+          rustc --version
+
+      - name: Run check.sh
+        run: ./check.sh
+
+      # Cargo.toml's rust-version (1.85, edition 2024's minimum) is the oldest
+      # Rust the templates promise to build on. Clippy reads it and suggests
+      # no newer std API; this step proves the code builds there.
+      - name: Test on the minimum Rust version
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" test --quiet --locked
+
+      # check.sh regenerates lib.rs from the folders before building, so the
+      # checks above pass even if the committed copy is stale; this catches it.
+      - name: Committed lib.rs matches the folders
+        run: git diff --exit-code lib.rs

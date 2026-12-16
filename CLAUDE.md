@@ -13,7 +13,7 @@ go test ./dsa/backtracking/ -run Test_solveSudoku  # one package, one test
 go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
 ```
 
-CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) checks each project on every push to `main`: Go with `go mod verify`, `build`, `vet` and `test -race`; Rust on stable with `cargo build` and `cargo test`, both `--all-targets --locked`; Python on 3.10 and 3.12 with `compileall`, the full `pytest` run, and each test file alone. It runs no formatter or linter, so check that `gofmt -l .` in `go/` lists nothing, and run clippy and rustfmt as the Rust section says. The two bot workflows push with `GITHUB_TOKEN`, so they don't trigger it. Lint workflow edits with `actionlint`.
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) checks each project on every push to `main`: Go with `go mod verify`, `build`, `vet` and `test -race`; Rust on stable with `cargo build` and `cargo test`, both `--all-targets --locked`; Python on 3.10 and 3.12 with `compileall`, the full `pytest` run, and each test file alone; and `notes/dsa_templates/` with its `check.sh`, Go 1.23, Python 3.10, and Rust both stable and its `rust-version`. For `go/`, `rust/` and `python/` it runs no formatter or linter, so check that `gofmt -l .` in `go/` lists nothing, and run clippy and rustfmt as the Rust section says. The two bot workflows push with `GITHUB_TOKEN`, so they don't trigger it. Lint workflow edits with `actionlint`.
 
 ## Architecture
 
@@ -100,9 +100,9 @@ A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode
 ## DSA templates (`notes/dsa_templates/`)
 
 One folder per `go/dsa/` tag, each turning the repo's solutions into reusable templates in Go, Python and Rust, with a README on variants, cost and pitfalls. `dp/` is a deep dive with one file per family. [Its README](notes/dsa_templates/README.md) has the index and conventions.
-- It is its own Go module (`dsatemplates`), Cargo crate (`dsa_templates`) and pytest project, independent of `go/`, `python/` and `rust/`. CI doesn't run it: run `./check.sh` there after any change. It regenerates `lib.rs` from the folders, so a new folder needs no manual registration.
+- It is its own Go module (`dsatemplates`), Cargo crate (`dsa_templates`) and pytest project, independent of `go/`, `python/` and `rust/`. Run `./check.sh` there after any change; CI runs the same script. It regenerates `lib.rs` from the folders, so a new folder needs no manual registration.
 - Run plain `pytest`, not `python -m pytest`, which would let `math/` and `string/` shadow the standard library. Every folder keeps an `__init__.py` for the same reason.
-- `SLOT:` comments mark the lines that change per problem. Go examples are `Example*` functions with `// Output:`; Python tests are doctests; Rust tests sit in each file. Rust avoids let-chains and recent std APIs, and clippy runs with `-D warnings`.
+- `SLOT:` comments mark the lines that change per problem. Go examples are `Example*` functions with `// Output:`; Python tests are doctests; Rust tests sit in each file. Rust stays on `Cargo.toml`'s `rust-version` (1.85): no let-chains or newer std APIs. Clippy reads that version and won't suggest them, and CI tests on it.
 - A README's "Repo problems" column lists only problems solved in this repo.
 
 ## Spaced-repetition practice (`spaced_repetition/`)
