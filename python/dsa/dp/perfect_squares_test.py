@@ -2,6 +2,9 @@
 Unit tests for perfect_squares.py — LeetCode 279: Perfect Squares
 """
 
+import math
+import random
+
 import pytest
 
 from dsa.dp.perfect_squares import Solution
@@ -38,7 +41,7 @@ def test_numSquares(n, want):
 
 
 def _is_perfect_square(x: int) -> bool:
-    return int(x ** 0.5) ** 2 == x
+    return math.isqrt(x) ** 2 == x
 
 
 @pytest.mark.parametrize("n, want_len", [
@@ -70,5 +73,29 @@ def _is_perfect_square(x: int) -> bool:
 def test_numSquaresWithList(n, want_len):
     result = Solution.numSquaresWithList(n)
     assert len(result) == want_len
+    assert sum(result) == n
+    assert all(_is_perfect_square(x) for x in result)
+
+
+def _squares_by_theorem(n: int) -> int:
+    """279 by number theory instead of DP. Lagrange: every n is a sum of four
+    squares. Legendre: n needs all four exactly when n = 4^a(8b+7). Otherwise
+    n needs one if it is a square, two if n - a² is a square for some a, and
+    three if neither."""
+    if _is_perfect_square(n):
+        return 1
+    if any(_is_perfect_square(n - a * a) for a in range(1, math.isqrt(n) + 1)):
+        return 2
+    while n % 4 == 0:
+        n //= 4
+    return 4 if n % 8 == 7 else 3
+
+
+@pytest.mark.parametrize("n", list(range(1, 301)) + random.Random(279).sample(range(1, 10001), 3) + [9999, 10000])
+def test_matches_theorem(n):
+    want = _squares_by_theorem(n)
+    assert Solution().numSquares(n) == want
+    result = Solution.numSquaresWithList(n)
+    assert len(result) == want
     assert sum(result) == n
     assert all(_is_perfect_square(x) for x in result)

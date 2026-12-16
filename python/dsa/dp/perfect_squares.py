@@ -1,9 +1,19 @@
+"""
+LeetCode DP problem: perfect squares
+"""
+
 
 class Solution:
     """
     279. Perfect Squares
+    Return the least number of perfect square numbers that sum to n.
 
-    dp[i] = min over k where k*k <= i  of  ( dp[i - k*k] + 1 )
+    DynamicProgramming, coin change whose coins are the squares 1, 4, 9, ...
+        dp[i] = min over k where k*k <= i  of  ( dp[i - k*k] + 1 )
+            base case: dp[0] = 0
+
+    Time: O(n√n)
+    Space: O(n)
     """
     def numSquares(self, n: int) -> int:
         # Base case: dp[0] = 0 (zero squares needed to make zero)
@@ -21,7 +31,13 @@ class Solution:
                 k += 1
 
         return dp[n]
-    
+
+    # numSquaresWithList returns the squares themselves, not just how many.
+    # Each dp[i] holds a whole list, but no list is longer than four (Lagrange:
+    # every number is a sum of four squares), so copying one is O(1).
+    # Time: O(n√n)
+    # Space: O(n)
+    @staticmethod
     def numSquaresWithList(n: int) -> list[int]:
         # dp[i] = the actual list of perfect squares summing to i (optimally)
         # dp[0] = [] (empty list — zero squares sum to zero)
