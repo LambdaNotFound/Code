@@ -340,4 +340,3 @@ func ExampleContextManualCancel() {
 
 	fmt.Println("first result:", first)
 }
-

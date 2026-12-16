@@ -212,7 +212,7 @@ func (m *TreeMap[K, V]) delete(z *rbNode[K, V]) {
 	y := z
 	yOrigColor := y.color
 
-	var x *rbNode[K, V]    // x replaces y's position; may be nil
+	var x *rbNode[K, V]       // x replaces y's position; may be nil
 	var xParent *rbNode[K, V] // x's parent (needed when x is nil)
 
 	if z.left == nil {

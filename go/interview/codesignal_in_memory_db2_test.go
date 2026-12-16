@@ -18,9 +18,9 @@ func Test_InMemoryDB_SetGet(t *testing.T) {
 		wantVal string
 	}{
 		{
-			name:    "get_nonexistent_key_returns_nil",
-			setup:   func(_ *InMemoryDB) {},
-			key:     "k1", field: "f1",
+			name:  "get_nonexistent_key_returns_nil",
+			setup: func(_ *InMemoryDB) {},
+			key:   "k1", field: "f1",
 			wantNil: true,
 		},
 		{
@@ -82,12 +82,12 @@ func Test_InMemoryDB_SetAtGetAt(t *testing.T) {
 
 func Test_InMemoryDB_TTL(t *testing.T) {
 	testCases := []struct {
-		name      string
-		setTime   int
-		ttl       int
-		getTime   int
-		wantNil   bool
-		wantVal   string
+		name    string
+		setTime int
+		ttl     int
+		getTime int
+		wantNil bool
+		wantVal string
 	}{
 		{
 			name:    "value_accessible_before_expiry",
@@ -125,11 +125,11 @@ func Test_InMemoryDB_TTL(t *testing.T) {
 
 func Test_InMemoryDB_Delete(t *testing.T) {
 	testCases := []struct {
-		name    string
-		setup   func(*InMemoryDB)
-		key     string
-		field   string
-		wantOk  bool
+		name   string
+		setup  func(*InMemoryDB)
+		key    string
+		field  string
+		wantOk bool
 	}{
 		{
 			name:  "delete_existing_field_returns_true",
@@ -166,14 +166,14 @@ func Test_InMemoryDB_DeleteAt(t *testing.T) {
 	t.Run("delete_expired_entry_returns_false", func(t *testing.T) {
 		db := NewInMemoryDB()
 		db.SetAtWithTTL("k", "f", "v", 1, 5) // expires at t=6
-		ok := db.DeleteAt("k", "f", 10)       // t=10 > 6, already expired
+		ok := db.DeleteAt("k", "f", 10)      // t=10 > 6, already expired
 		assert.False(t, ok)
 	})
 
 	t.Run("delete_live_entry_succeeds", func(t *testing.T) {
 		db := NewInMemoryDB()
 		db.SetAtWithTTL("k", "f", "v", 1, 10) // expires at t=11
-		ok := db.DeleteAt("k", "f", 5)         // t=5 < 11, still live
+		ok := db.DeleteAt("k", "f", 5)        // t=5 < 11, still live
 		assert.True(t, ok)
 	})
 }
@@ -329,7 +329,7 @@ func Test_InMemoryDB_Restore(t *testing.T) {
 	t.Run("restore_brings_back_deleted_key", func(t *testing.T) {
 		db := NewInMemoryDB()
 		db.Set("k", "f", "original")
-		db.Backup(10)    // snapshot at t=10 with k.f=original
+		db.Backup(10)       // snapshot at t=10 with k.f=original
 		db.Delete("k", "f") // delete after backup
 		db.Restore(20, 10)  // restore to t=10 state at t=20
 
@@ -341,7 +341,7 @@ func Test_InMemoryDB_Restore(t *testing.T) {
 	t.Run("restore_recalculates_ttl", func(t *testing.T) {
 		db := NewInMemoryDB()
 		db.SetAtWithTTL("k", "f", "val", 5, 10) // expireAt=15, TTL remaining at t=10: 5
-		db.Backup(10)                             // backup at t=10 (remaining TTL = 5)
+		db.Backup(10)                           // backup at t=10 (remaining TTL = 5)
 
 		// Restore at t=30: new expireAt = 30 + 5 = 35
 		db.Restore(30, 10)

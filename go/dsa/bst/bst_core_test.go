@@ -394,8 +394,8 @@ func Test_BST_Traversals(t *testing.T) {
 
 	t.Run("empty tree returns nil or empty", func(t *testing.T) {
 		e := NewBST()
-		assert.Empty(t, e.Inorder())   // existing impl returns []int{}, not nil
-		assert.Nil(t, e.LevelOrder())  // bstLevelOrder explicitly returns nil
+		assert.Empty(t, e.Inorder())  // existing impl returns []int{}, not nil
+		assert.Nil(t, e.LevelOrder()) // bstLevelOrder explicitly returns nil
 	})
 
 	t.Run("single node", func(t *testing.T) {

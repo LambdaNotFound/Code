@@ -295,8 +295,8 @@ func Test_RecipeManager_ListRecipes(t *testing.T) {
 			want:   []string{"recipe2", "recipe3", "recipe1"},
 		},
 		{
-			name: "empty_manager_returns_empty",
-			setup: func(_ *DigitalRecipeManager) {},
+			name:   "empty_manager_returns_empty",
+			setup:  func(_ *DigitalRecipeManager) {},
 			sortBy: "name",
 			want:   []string{},
 		},

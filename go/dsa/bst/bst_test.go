@@ -11,114 +11,114 @@ import (
 
 // helper to build a TreeNode manually
 func node(val int, left, right *TreeNode) *TreeNode {
-    return &TreeNode{Val: val, Left: left, Right: right}
+	return &TreeNode{Val: val, Left: left, Right: right}
 }
 
 func TestIsValidBST(t *testing.T) {
-    tests := []struct {
-        name     string
-        root     *TreeNode
-        expected bool
-    }{
-        {
-            name:     "Empty tree is valid",
-            root:     nil,
-            expected: true,
-        },
-        {
-            name: "Single node is valid",
-            root: &TreeNode{Val: 1},
-            expected: true,
-        },
-        {
-            name: "Valid BST",
-            //      2
-            //     / \
-            //    1   3
-            root:     node(2, &TreeNode{Val: 1}, &TreeNode{Val: 3}),
-            expected: true,
-        },
-        {
-            name: "Invalid BST (left child greater than root)",
-            //      5
-            //     / \
-            //    6   7
-            root:     node(5, &TreeNode{Val: 6}, &TreeNode{Val: 7}),
-            expected: false,
-        },
-        {
-            name: "Invalid BST (deep violation)",
-            //       10
-            //      /  \
-            //     5   15
-            //        /  \
-            //       6   20
-            root: node(10,
-                &TreeNode{Val: 5},
-                node(15, &TreeNode{Val: 6}, &TreeNode{Val: 20}),
-            ),
-            expected: false,
-        },
-        {
-            name: "Valid larger BST",
-            //       10
-            //      /  \
-            //     5   15
-            //        /  \
-            //       12   20
-            root: node(10,
-                &TreeNode{Val: 5},
-                node(15, &TreeNode{Val: 12}, &TreeNode{Val: 20}),
-            ),
-            expected: true,
-        },
-        {
-            name: "Invalid BST (right child equals root)",
-            //    1
-            //     \
-            //      1
-            root:     node(1, nil, &TreeNode{Val: 1}),
-            expected: false,
-        },
-        {
-            name: "Invalid BST (left child equals root)",
-            //      1
-            //     /
-            //    1
-            root:     node(1, &TreeNode{Val: 1}, nil),
-            expected: false,
-        },
-        {
-            name: "Invalid BST (deep violation in left subtree)",
-            //       10
-            //      /  \
-            //     5   15
-            //      \
-            //      12
-            root: node(10,
-                node(5, nil, &TreeNode{Val: 12}),
-                &TreeNode{Val: 15},
-            ),
-            expected: false,
-        },
-        {
-            name:     "Single node with the largest int32 is valid",
-            root:     &TreeNode{Val: math.MaxInt32},
-            expected: true,
-        },
-        {
-            name:     "Single node with the smallest int32 is valid",
-            root:     &TreeNode{Val: math.MinInt32},
-            expected: true,
-        },
-    }
+	tests := []struct {
+		name     string
+		root     *TreeNode
+		expected bool
+	}{
+		{
+			name:     "Empty tree is valid",
+			root:     nil,
+			expected: true,
+		},
+		{
+			name:     "Single node is valid",
+			root:     &TreeNode{Val: 1},
+			expected: true,
+		},
+		{
+			name: "Valid BST",
+			//      2
+			//     / \
+			//    1   3
+			root:     node(2, &TreeNode{Val: 1}, &TreeNode{Val: 3}),
+			expected: true,
+		},
+		{
+			name: "Invalid BST (left child greater than root)",
+			//      5
+			//     / \
+			//    6   7
+			root:     node(5, &TreeNode{Val: 6}, &TreeNode{Val: 7}),
+			expected: false,
+		},
+		{
+			name: "Invalid BST (deep violation)",
+			//       10
+			//      /  \
+			//     5   15
+			//        /  \
+			//       6   20
+			root: node(10,
+				&TreeNode{Val: 5},
+				node(15, &TreeNode{Val: 6}, &TreeNode{Val: 20}),
+			),
+			expected: false,
+		},
+		{
+			name: "Valid larger BST",
+			//       10
+			//      /  \
+			//     5   15
+			//        /  \
+			//       12   20
+			root: node(10,
+				&TreeNode{Val: 5},
+				node(15, &TreeNode{Val: 12}, &TreeNode{Val: 20}),
+			),
+			expected: true,
+		},
+		{
+			name: "Invalid BST (right child equals root)",
+			//    1
+			//     \
+			//      1
+			root:     node(1, nil, &TreeNode{Val: 1}),
+			expected: false,
+		},
+		{
+			name: "Invalid BST (left child equals root)",
+			//      1
+			//     /
+			//    1
+			root:     node(1, &TreeNode{Val: 1}, nil),
+			expected: false,
+		},
+		{
+			name: "Invalid BST (deep violation in left subtree)",
+			//       10
+			//      /  \
+			//     5   15
+			//      \
+			//      12
+			root: node(10,
+				node(5, nil, &TreeNode{Val: 12}),
+				&TreeNode{Val: 15},
+			),
+			expected: false,
+		},
+		{
+			name:     "Single node with the largest int32 is valid",
+			root:     &TreeNode{Val: math.MaxInt32},
+			expected: true,
+		},
+		{
+			name:     "Single node with the smallest int32 is valid",
+			root:     &TreeNode{Val: math.MinInt32},
+			expected: true,
+		},
+	}
 
-    for _, tt := range tests {
-        t.Run(tt.name, func(t *testing.T) {
-            assert.Equal(t, tt.expected, isValidBST(tt.root), "isValidBST")
-            assert.Equal(t, tt.expected, isValidBSTInorder(tt.root), "isValidBSTInorder")
-        })
-    }
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expected, isValidBST(tt.root), "isValidBST")
+			assert.Equal(t, tt.expected, isValidBSTInorder(tt.root), "isValidBSTInorder")
+		})
+	}
 }
 
 func Test_sortedArrayToBST(t *testing.T) {

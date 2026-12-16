@@ -269,4 +269,3 @@ func NewLogFile(fileName string) *LogFile {
 func (file *LogFile) Size() int {
 	return len(file.LogEntries)
 }
-

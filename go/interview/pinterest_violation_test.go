@@ -24,7 +24,7 @@ func Test_CountByPolicy(t *testing.T) {
 		policy   string
 		expected int
 	}{
-		{name: "spam", policy: "spam", expected: 3},   // pins 1, 2, 5
+		{name: "spam", policy: "spam", expected: 3},     // pins 1, 2, 5
 		{name: "nudity", policy: "nudity", expected: 3}, // pins 2, 3, 4
 		{name: "unknown_policy", policy: "violence", expected: 0},
 	}
@@ -45,12 +45,12 @@ func Test_CountUniqueInRange(t *testing.T) {
 		endDate   string
 		expected  int
 	}{
-		{name: "single_day", startDate: "2024-01-01", endDate: "2024-01-01", expected: 2},        // pins 1, 2
-		{name: "two_days", startDate: "2024-01-01", endDate: "2024-01-02", expected: 3},           // pins 1, 2, 3
-		{name: "full_range", startDate: "2024-01-01", endDate: "2024-01-05", expected: 5},         // pins 1–5
+		{name: "single_day", startDate: "2024-01-01", endDate: "2024-01-01", expected: 2}, // pins 1, 2
+		{name: "two_days", startDate: "2024-01-01", endDate: "2024-01-02", expected: 3},   // pins 1, 2, 3
+		{name: "full_range", startDate: "2024-01-01", endDate: "2024-01-05", expected: 5}, // pins 1–5
 		{name: "gap_skips_missing_date", startDate: "2024-01-04", endDate: "2024-01-04", expected: 0},
 		{name: "before_any_record", startDate: "2023-12-01", endDate: "2023-12-31", expected: 0},
-		{name: "end_only", startDate: "2024-01-05", endDate: "2024-01-05", expected: 1},           // pin 5
+		{name: "end_only", startDate: "2024-01-05", endDate: "2024-01-05", expected: 1}, // pin 5
 	}
 
 	for _, tt := range tests {

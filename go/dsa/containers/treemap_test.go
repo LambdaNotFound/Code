@@ -214,8 +214,8 @@ func Test_TreeMap_Floor(t *testing.T) {
 	}
 
 	tests := []struct {
-		query    int
-		wantKey  int
+		query     int
+		wantKey   int
 		wantFound bool
 	}{
 		{3, 3, true},  // exact match
@@ -248,8 +248,8 @@ func Test_TreeMap_Ceiling(t *testing.T) {
 	}
 
 	tests := []struct {
-		query    int
-		wantKey  int
+		query     int
+		wantKey   int
 		wantFound bool
 	}{
 		{3, 3, true},  // exact match

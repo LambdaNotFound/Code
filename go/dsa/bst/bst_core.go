@@ -60,12 +60,12 @@ func NewBST() *BST { return &BST{} }
 // NewBSTFromSorted builds a height-balanced BST from a sorted slice of
 // distinct integers. Reuses the existing sortedArrayToBST implementation.
 //
-//   NewBSTFromSorted([]int{1, 2, 3, 4, 5, 6, 7})
-//       4
-//      / \
-//     2   6
-//    / \ / \
-//   1  3 5  7
+//	NewBSTFromSorted([]int{1, 2, 3, 4, 5, 6, 7})
+//	    4
+//	   / \
+//	  2   6
+//	 / \ / \
+//	1  3 5  7
 func NewBSTFromSorted(vals []int) *BST {
 	return &BST{root: sortedArrayToBST(vals)}
 }
@@ -73,12 +73,12 @@ func NewBSTFromSorted(vals []int) *BST {
 // NewBSTFromLevelOrder builds a binary tree from a LeetCode-style level-order
 // slice. Use LevelOrderNull (math.MinInt) to represent absent nodes.
 //
-//   NewBSTFromLevelOrder([]int{4, 2, 7, 1, 3})
-//       4
-//      / \
-//     2   7
-//    / \
-//   1   3
+//	NewBSTFromLevelOrder([]int{4, 2, 7, 1, 3})
+//	    4
+//	   / \
+//	  2   7
+//	 / \
+//	1   3
 //
 // Note: this function builds any binary tree, not only valid BSTs.
 // Call IsValid() afterward to verify the BST property if needed.
@@ -132,7 +132,7 @@ func bstInsert(root *TreeNode, val int) *TreeNode {
 		root.Left = bstInsert(root.Left, val)
 	case val > root.Val:
 		root.Right = bstInsert(root.Right, val)
-	// val == root.Val: duplicate — no-op
+		// val == root.Val: duplicate — no-op
 	}
 	return root
 }
@@ -144,11 +144,11 @@ func bstInsert(root *TreeNode, val int) *TreeNode {
 // Delete removes val from the BST. If val is not present, the tree is unchanged.
 //
 // Three cases:
-//   1. Leaf (no children)   → remove and return nil.
-//   2. One child            → splice the node out, return its child.
-//   3. Two children         → replace node's value with its inorder successor
-//                             (minimum of right subtree), then delete that
-//                             successor from the right subtree.
+//  1. Leaf (no children)   → remove and return nil.
+//  2. One child            → splice the node out, return its child.
+//  3. Two children         → replace node's value with its inorder successor
+//     (minimum of right subtree), then delete that
+//     successor from the right subtree.
 //
 // Do not keep *TreeNode pointers across a Delete. In case 3 the deleted value's
 // node stays but takes the successor's value, and the successor's own node is
@@ -237,10 +237,10 @@ func bstMax(root *TreeNode) *TreeNode {
 // Floor returns the node with the largest value ≤ target, or nil if every
 // node in the tree is strictly greater than target.
 //
-//   BST: 1 3 5 7 9
-//   Floor(4) → node(3)
-//   Floor(5) → node(5)   (exact match)
-//   Floor(0) → nil       (nothing ≤ 0)
+//	BST: 1 3 5 7 9
+//	Floor(4) → node(3)
+//	Floor(5) → node(5)   (exact match)
+//	Floor(0) → nil       (nothing ≤ 0)
 func (b *BST) Floor(target int) *TreeNode { return bstFloor(b.root, target) }
 
 func bstFloor(root *TreeNode, target int) *TreeNode {
@@ -264,10 +264,10 @@ func bstFloor(root *TreeNode, target int) *TreeNode {
 // Ceiling returns the node with the smallest value ≥ target, or nil if every
 // node in the tree is strictly less than target.
 //
-//   BST: 1 3 5 7 9
-//   Ceiling(4) → node(5)
-//   Ceiling(5) → node(5)   (exact match)
-//   Ceiling(10) → nil      (nothing ≥ 10)
+//	BST: 1 3 5 7 9
+//	Ceiling(4) → node(5)
+//	Ceiling(5) → node(5)   (exact match)
+//	Ceiling(10) → nil      (nothing ≥ 10)
 func (b *BST) Ceiling(target int) *TreeNode { return bstCeiling(b.root, target) }
 
 func bstCeiling(root *TreeNode, target int) *TreeNode {
@@ -303,7 +303,7 @@ func bstPredecessor(root *TreeNode, target int) *TreeNode {
 	var res *TreeNode
 	for root != nil {
 		if root.Val < target {
-			res = root    // best candidate so far
+			res = root // best candidate so far
 			root = root.Right
 		} else {
 			root = root.Left
@@ -323,7 +323,7 @@ func bstSuccessor(root *TreeNode, target int) *TreeNode {
 	var res *TreeNode
 	for root != nil {
 		if root.Val > target {
-			res = root    // best candidate so far
+			res = root // best candidate so far
 			root = root.Left
 		} else {
 			root = root.Right

@@ -126,15 +126,15 @@ func Test_BankingSystem_Transfer(t *testing.T) {
 			wantNil: true,
 		},
 		{
-			name:    "nonexistent_source_returns_nil",
-			setup:   func(b *BankingSystem) { b.CreateAccount(1, "dst") },
-			srcId:   "ghost", dstId: "dst", amount: 10,
+			name:  "nonexistent_source_returns_nil",
+			setup: func(b *BankingSystem) { b.CreateAccount(1, "dst") },
+			srcId: "ghost", dstId: "dst", amount: 10,
 			wantNil: true,
 		},
 		{
-			name:    "nonexistent_target_returns_nil",
-			setup:   func(b *BankingSystem) { b.CreateAccount(1, "src"); b.Deposit(2, "src", 100) },
-			srcId:   "src", dstId: "ghost", amount: 10,
+			name:  "nonexistent_target_returns_nil",
+			setup: func(b *BankingSystem) { b.CreateAccount(1, "src"); b.Deposit(2, "src", 100) },
+			srcId: "src", dstId: "ghost", amount: 10,
 			wantNil: true,
 		},
 	}
@@ -285,7 +285,7 @@ func Test_BankingSystem_CancelPayment(t *testing.T) {
 		b := NewBankingSystem()
 		b.CreateAccount(1, "acc")
 		b.Deposit(2, "acc", 1000)
-		b.SchedulePayment(2, "acc", 100, 10) // payment1
+		b.SchedulePayment(2, "acc", 100, 10)         // payment1
 		pay2 := b.SchedulePayment(2, "acc", 200, 10) // payment2
 
 		// Cancel the second — loop must skip payment1 (p.id != paymentId → continue)
@@ -450,9 +450,9 @@ func Test_BankingSystem_GetBalance(t *testing.T) {
 			wantBal: 400,
 		},
 		{
-			name: "nonexistent_account_returns_nil",
+			name:  "nonexistent_account_returns_nil",
 			setup: func(_ *BankingSystem) {},
-			acc:  "ghost", timeAt: 5,
+			acc:   "ghost", timeAt: 5,
 			wantNil: true,
 		},
 	}

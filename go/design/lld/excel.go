@@ -9,16 +9,16 @@ package lld
  */
 
 type Cell interface {
-    SetContent(content string)
-    Evaluate() string
-    AddListener(c cell)
-    RemoveListener(c cell)
+	SetContent(content string)
+	Evaluate() string
+	AddListener(c cell)
+	RemoveListener(c cell)
 }
 
 type cell struct {
-    content   string
-    alias     string // 'A2'
-    listeners []cell
+	content   string
+	alias     string // 'A2'
+	listeners []cell
 }
 
 /**
@@ -27,16 +27,16 @@ type cell struct {
  * Large or mutable structs → pointer receiver.
  */
 
-func (c* cell) SetContent(content string) {
-    c.content = content
+func (c *cell) SetContent(content string) {
+	c.content = content
 }
 
 type Sheet interface {
-    UpdateCell(alias string, content string)
+	UpdateCell(alias string, content string)
 
-    updateListeners(alias string)
+	updateListeners(alias string)
 }
 
 type sheet struct {
-    cellsMap map[string]cell
+	cellsMap map[string]cell
 }

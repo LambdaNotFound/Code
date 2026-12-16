@@ -60,7 +60,7 @@ func Test_TaskScheduler_AddNextNotify(t *testing.T) {
 	testCases := []struct {
 		name      string
 		setupFn   func() (*TaskScheduler, []ITask) // returns scheduler + tasks in add order
-		wantOrder []string                          // IDs of tasks returned by Next, in order
+		wantOrder []string                         // IDs of tasks returned by Next, in order
 	}{
 		{
 			// Single task with no dependencies — immediately ready.
@@ -133,7 +133,7 @@ func Test_TaskScheduler_AddNextNotify(t *testing.T) {
 			setupFn: func() (*TaskScheduler, []ITask) {
 				s := NewTaskScheduler()
 				t1 := NewTask("t1")
-				t1.Complete()            // already done — t2 should be immediately ready
+				t1.Complete() // already done — t2 should be immediately ready
 				t2 := NewTask("t2", t1)
 				s.Add(t2)
 				return s, []ITask{t2}
@@ -186,10 +186,10 @@ func Test_TaskScheduler_Next_skips_already_completed(t *testing.T) {
 
 func Test_PrintOrder(t *testing.T) {
 	testCases := []struct {
-		name        string
-		buildTasks  func() []ITask
-		wantIDs     []string // expected topological order of IDs
-		wantErr     bool
+		name       string
+		buildTasks func() []ITask
+		wantIDs    []string // expected topological order of IDs
+		wantErr    bool
 	}{
 		{
 			name: "single_task",

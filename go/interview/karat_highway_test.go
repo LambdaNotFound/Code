@@ -100,16 +100,16 @@ func Test_CatchSpeeders(t *testing.T) {
 	// TST003 journey 2: one segment at ~130 km/h → 1 ticket (≥130 rule)
 	lines := []string{
 		"0.000 TST003 100E ENTRY",
-		"288.000 TST003 110E MAINROAD",  // speed=125 km/h, highCount=1
-		"576.000 TST003 120E EXIT",      // speed=125 km/h, highCount=2 → flagged; journey reset
+		"288.000 TST003 110E MAINROAD", // speed=125 km/h, highCount=1
+		"576.000 TST003 120E EXIT",     // speed=125 km/h, highCount=2 → flagged; journey reset
 		"1000.000 TST003 100E ENTRY",
-		"1276.000 TST003 110E EXIT",     // speed≈130.4 km/h → flagged; journey reset
+		"1276.000 TST003 110E EXIT", // speed≈130.4 km/h → flagged; journey reset
 		"90750.191 JOX304 250E ENTRY",
 		"91081.684 JOX304 260E MAINROAD", // speed≈109 km/h
 		"91483.251 JOX304 270E MAINROAD", // speed≈90 km/h
 		"91874.493 JOX304 280E EXIT",     // speed≈92 km/h
 		"93005.405 TST002 270W ENTRY",
-		"93280.609 TST002 260W EXIT",    // speed≈131 km/h → flagged
+		"93280.609 TST002 260W EXIT", // speed≈131 km/h → flagged
 	}
 
 	t.Run("two_plates_three_tickets", func(t *testing.T) {
@@ -159,9 +159,9 @@ func Test_CatchSpeeders(t *testing.T) {
 		// Three ≥130 segments in one journey — plate should appear only once
 		result := logFileFromLines([]string{
 			"0.000 PLT003 100E ENTRY",
-			"270.000 PLT003 110E MAINROAD",  // speed≈133 km/h
-			"540.000 PLT003 120E MAINROAD",  // speed≈133 km/h
-			"810.000 PLT003 130E EXIT",      // speed≈133 km/h
+			"270.000 PLT003 110E MAINROAD", // speed≈133 km/h
+			"540.000 PLT003 120E MAINROAD", // speed≈133 km/h
+			"810.000 PLT003 130E EXIT",     // speed≈133 km/h
 		}).CatchSpeeders()
 		assert.Equal(t, []string{"PLT003"}, result)
 	})

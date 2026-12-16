@@ -1,6 +1,5 @@
 package interview
 
-
 type Node struct {
 	value      string
 	signalName string

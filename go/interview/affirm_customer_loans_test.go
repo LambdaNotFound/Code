@@ -9,7 +9,7 @@ import (
 func Test_resolveTopLevelIssuers(t *testing.T) {
 	t.Run("simple_hierarchy", func(t *testing.T) {
 		hierarchy := map[string][]string{
-			"Root": {"ChildA", "ChildB"},
+			"Root":   {"ChildA", "ChildB"},
 			"ChildA": {"GrandChildA"},
 		}
 		issuers, err := resolveTopLevelIssuers(hierarchy, []string{"GrandChildA", "ChildB"})

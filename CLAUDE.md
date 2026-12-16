@@ -13,7 +13,7 @@ go test ./dsa/backtracking/ -run Test_solveSudoku  # one package, one test
 go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
 ```
 
-CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) checks each project on every push to `main`: Go with `go mod verify`, `build`, `vet` and `test -race`; Rust on stable with `cargo build` and `cargo test`, both `--all-targets --locked`; Python on 3.10 and 3.12 with `compileall`, the full `pytest` run, and each test file alone. It runs no formatter or linter, so run `gofmt -l` on the Go files you change (26 older files fail it; see `to-do.md`), and clippy and rustfmt as the Rust section says. The two bot workflows push with `GITHUB_TOKEN`, so they don't trigger it. Lint workflow edits with `actionlint`.
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) checks each project on every push to `main`: Go with `go mod verify`, `build`, `vet` and `test -race`; Rust on stable with `cargo build` and `cargo test`, both `--all-targets --locked`; Python on 3.10 and 3.12 with `compileall`, the full `pytest` run, and each test file alone. It runs no formatter or linter, so check that `gofmt -l .` in `go/` lists nothing, and run clippy and rustfmt as the Rust section says. The two bot workflows push with `GITHUB_TOKEN`, so they don't trigger it. Lint workflow edits with `actionlint`.
 
 ## Architecture
 
