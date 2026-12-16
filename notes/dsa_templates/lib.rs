@@ -56,5 +56,7 @@ pub mod shortest_path;
 pub mod simulation;
 #[path = "sliding_window/template.rs"]
 pub mod sliding_window;
+#[path = "stack/template.rs"]
+pub mod stack;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
