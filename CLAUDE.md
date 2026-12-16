@@ -72,7 +72,7 @@ A language gets one of these folders when it first has code of that kind. `dsa/`
 
 ## Commit messages
 
-Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`), at most 72 characters; the body and trailers go below a blank line. `.githooks/commit-msg` enforces this once a clone runs `git config core.hooksPath .githooks`: it rejects impossible dates and long subjects, and lets git's own merge, revert and fixup subjects through. Run `bash .githooks/test-commit-msg.sh` after changing it. The two GitHub workflows commit in the same format with the Pacific date (`Record daily LeetCode plan`, `Keep daily LeetCode plan paused`, `Log missed LeetCode solves`, `Log LeetCode solves from issue #N`). No hook checks those, so keep the format when editing a workflow.
+Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`), at most 72 characters; the body and trailers go below a blank line. `.githooks/commit-msg` enforces this once a clone runs `git config core.hooksPath .githooks`: it rejects impossible dates and long subjects, and lets git's own merge, revert and fixup subjects through. Run `bash .githooks/test-commit-msg.sh` after changing it. `.githooks/post-commit` then pushes the branch to its remote upstream, never forcing, and says why when the push fails; `git config hooks.autoPush false` turns it off, and `bash .githooks/test-post-commit.sh` tests it. The two GitHub workflows commit in the same format with the Pacific date (`Record daily LeetCode plan`, `Keep daily LeetCode plan paused`, `Log missed LeetCode solves`, `Log LeetCode solves from issue #N`). No hook checks those, so keep the format when editing a workflow.
 
 ## Root README (`README.md`)
 

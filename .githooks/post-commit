@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+#
+# post-commit hook: push the current branch to its upstream after each commit,
+# so origin keeps up without a separate push.
+#
+# It pushes only from a branch whose upstream is on a remote (main tracks
+# origin/main). A detached HEAD is skipped, which covers every commit
+# `git rebase` replays, so a half-rebased branch never goes out. It never
+# forces: when the remote refuses the push, because origin has commits this
+# clone lacks or a pushed commit was amended, it prints why and the commit
+# stays local. A post-commit hook can't undo the commit, and git ignores its
+# exit status.
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+# Turn off in one clone:  git config hooks.autoPush false
+# Tests:                  bash .githooks/test-post-commit.sh
+#
+# Plain bash 3.2 (the macOS /bin/bash).
+
+set -u
+
+[ "$(git config --bool hooks.autoPush 2>/dev/null)" = false ] && exit 0
+
+branch=$(git symbolic-ref -q --short HEAD) || exit 0
+
+remote=$(git config --get "branch.$branch.remote")
+merge=$(git config --get "branch.$branch.merge")
+if [ -z "$remote" ] || [ -z "$merge" ] || [ "$remote" = . ]; then
+  echo "post-commit: $branch tracks no remote branch, so nothing was pushed (git push -u origin $branch sets one)" >&2
+  exit 0
+fi
+
+# With no stored credential, git would wait at a username prompt that GitHub
+# Desktop or a script never shows; fail at once instead.
+if out=$(GIT_TERMINAL_PROMPT=0 git push --quiet "$remote" "HEAD:$merge" 2>&1 </dev/null); then
+  echo "post-commit: pushed $branch to $remote"
+  exit 0
+fi
+
+{
+  echo "post-commit: pushing $branch to $remote failed; the commit is kept locally."
+  printf '%s\n' "$out" | sed 's/^/  /'
+  case "$out" in
+    *"[rejected]"*)
+      echo "  $remote has commits this clone lacks, or a pushed commit was rewritten."
+      echo "  Run git pull --rebase, then git push. The hook never forces a push." ;;
+    *"could not read Username"* | *"Authentication failed"* | *"Permission to "*" denied"*)
+      echo "  Command-line git has no GitHub credential that can push here." ;;
+  esac
+} >&2
+exit 0
