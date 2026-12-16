@@ -4,9 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.104"
 tokio = { version = "1.53.1", features = ["full"] }
-tokio-util = "0.7.19"
 
 # LeetCode solutions under dsa/, mirroring go/dsa/. A library target so
 # `cargo test` runs their unit tests; src/main.rs does not use it.
@@ -14,8 +12,12 @@ tokio-util = "0.7.19"
 name = "dsa"
 path = "dsa/lib.rs"
 
+# anyhow and tokio-util are used only by the examples under features/, which
+# build with dev-dependencies.
 [dev-dependencies]
+anyhow = "1.0.104"
 tokio = { version = "1.53.1", features = ["test-util"] }
+tokio-util = "0.7.19"
 
 # Cargo only auto-discovers examples in a folder literally named `examples/`;
 # this crate's examples live in `features/tokio/` and `features/basics/`, so
