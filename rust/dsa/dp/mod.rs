@@ -14,6 +14,7 @@ pub mod lis;
 pub mod max_profit;
 pub mod maximal_square;
 pub mod palindrome;
+pub mod perfect_squares;
 pub mod rod_cutting;
 pub mod unique_paths;
 pub mod wildcard_matching;

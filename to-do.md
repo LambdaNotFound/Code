@@ -16,7 +16,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | Done | Folder | Go files | Rows | Python | Rust |
 |---|---|---|---|---|---|
 | [x] | `array` | 4 | 14 | 14 | 14 |
-| [x] | `backtracking` | 7 | 17 | 17 | 16 |
+| [x] | `backtracking` | 7 | 17 | 17 | 17 |
 | [x] | `bfs` | 10 | 11 | 11 | 11 |
 | [x] | `binary_search` | 5 | 13 | 13 | 13 |
 | [x] | `binary_tree` | 8 | 24 | 24 | 24 |
@@ -27,7 +27,7 @@ Checks before committing: `go test -race ./...`; `pytest` on Python 3.10 and 3.1
 | [x] | `design` | 18 | 19 | 19 | 19 |
 | [x] | `dfs` | 4 | 6 | 6 | 6 |
 | [x] | `divide_and_conquer` | 4 | 3 | 3 | 3 |
-| [x] | `dp` | 19 | 30 | 30 | 29 |
+| [x] | `dp` | 19 | 30 | 30 | 30 |
 | [x] | `graph` | 1 | 1 | 1 | 0 |
 | [x] | `greedy` | 2 | 6 | 6 | 6 |
 | [x] | `hash_table` | 5 | 8 | 8 | 8 |
