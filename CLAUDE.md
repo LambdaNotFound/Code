@@ -13,7 +13,7 @@ go test ./dsa/backtracking/ -run Test_solveSudoku  # one package, one test
 go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
 ```
 
-CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) checks each project on every push to `main`: Go with `go mod verify`, `build`, `vet` and `test -race`; Rust on stable with `cargo build` and `cargo test`, both `--all-targets --locked`; Python on 3.10 and 3.12 with `compileall`, the full `pytest` run, and each test file alone. The two bot workflows push with `GITHUB_TOKEN`, so they don't trigger it. Lint workflow edits with `actionlint`.
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) checks each project on every push to `main`: Go with `go mod verify`, `build`, `vet` and `test -race`; Rust on stable with `cargo build` and `cargo test`, both `--all-targets --locked`; Python on 3.10 and 3.12 with `compileall`, the full `pytest` run, and each test file alone. It runs no formatter or linter, so run `gofmt -l` on the Go files you change (26 older files fail it; see `to-do.md`), and clippy and rustfmt as the Rust section says. The two bot workflows push with `GITHUB_TOKEN`, so they don't trigger it. Lint workflow edits with `actionlint`.
 
 ## Architecture
 
@@ -77,7 +77,7 @@ Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`)
 ## Root README (`README.md`)
 
 A hand-kept table of every solved problem, Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source, with each source linked to a line. Add a row under the problem's tag section with each new solution.
-- The Daily Practice page reads this file from `main` (`parseSolutions` in the Pages repo's `practice/src/lib/practice.ts`): the cell linking to `/problems/<slug>` comes before the source cells, and source links stay relative to the repo root. It keeps only a problem's first row, so another folder's approach to the same problem never shows there.
+- The Daily Practice page reads this file from `main` (`parseSolutions` in the Pages repo's `practice/src/lib/practice.ts`): the cell linking to `/problems/<slug>` comes before the source cells, and source links stay relative to the repo root. It keeps only a problem's first row, so another folder's approach to the same problem never shows there: put the main solution's row first, and an `_alt` file's row right after it.
 - The page's "Show code" panel shows the comment holding the `#L` line and the code after it. Once code has started, the snippet ends at the next block comment or docstring at that comment's indentation, a `// N. Title` line, or a less-indented line (`practice/src/lib/snippet.ts`). So anchor on the problem's header comment, and write notes before alternatives as `//` or `#` comments, since a `/** */` there ends the snippet. A helper after `impl Solution` (Rust) or after the class (Python) never shows. A link to line 1 shows the whole file.
 - Anchors move when lines above a solution change; fix them in the same change. To find a line again, take its text from `git show HEAD:<old path>` and search the new file.
 - Every row has exactly six cells, even when empty (`|  |`). A stray `||` shifts a link into the next language's column.

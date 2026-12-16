@@ -41,7 +41,7 @@ Concerned with how objects *communicate* and distribute responsibility.
 | Command | Encapsulate a request as an object, enabling queuing, undo/redo, logging | [command_test.go](command_test.go#L21) |
 | Chain of Responsibility | Pass a request along a chain of handlers until one handles it (middleware pipelines) | not yet added |
 | Template Method | Define an algorithm's skeleton in a base type, letting subtypes override specific steps | not yet added |
-| Iterator | Sequential access to a collection's elements without exposing its internals (Go's `range` largely covers this natively) | [iterator_test.go](iterator_test.go#L31) |
+| Iterator | Sequential access to a collection's elements without exposing its internals (Go's `range` largely covers this natively) | [iterator_test.go](iterator_test.go#L28) |
 | Visitor | Add operations to a type hierarchy without modifying the types themselves | not yet added |
 | Memento | Capture/restore an object's internal state for undo | not yet added |
 | Interpreter | Model a grammar as an object tree | not yet added |
