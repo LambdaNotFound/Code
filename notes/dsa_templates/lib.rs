@@ -66,3 +66,5 @@ pub mod topological_sort;
 pub mod trie;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
+#[path = "union_find/template.rs"]
+pub mod union_find;
