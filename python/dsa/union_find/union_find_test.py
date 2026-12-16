@@ -1,5 +1,6 @@
 """
-Unit tests for union_find.py — LeetCode 323 and 128
+Unit tests for union_find.py — LeetCode 323 and 128, and the four union
+find templates
 """
 
 import random
@@ -7,7 +8,13 @@ from collections import deque
 
 import pytest
 
-from dsa.union_find.union_find import Solution
+from dsa.union_find.union_find import (
+    Solution,
+    union_find,
+    union_find_by_rank,
+    union_find_by_size,
+    union_find_string,
+)
 
 COMPONENT_METHODS = ["countComponents", "countComponentsBFS", "countComponentsDFS"]
 
@@ -148,3 +155,67 @@ def test_countComponentsDFS_recursion_limit():
     # the reason countComponents is the one to submit
     with pytest.raises(RecursionError):
         Solution().countComponentsDFS(2000, [[i - 1, i] for i in range(1, 2000)])
+
+
+# Templates: each returns the number of components. As in Go, the graphs
+# reach every branch: a path (plain union and find), a triangle (union's
+# "already one root" return), equal ranks (by_rank's promotion), and a
+# lower-ranked or smaller root going under the other.
+TEMPLATES = [union_find, union_find_by_rank, union_find_by_size]
+
+
+@pytest.mark.parametrize("template", TEMPLATES, ids=lambda f: f.__name__)
+@pytest.mark.parametrize("n, graph, want", [
+    (4, [(0, 1), (1, 2), (2, 3)], 1),          # a path
+    (3, [(0, 1), (1, 2), (0, 2)], 1),          # the triangle's last edge is redundant
+    (5, [], 5),                                # no edges
+    (4, [(0, 1), (2, 3), (0, 2)], 1),          # two rank-1 roots: equal-rank branch
+    (4, [(0, 1), (1, 2), (2, 3), (0, 3)], 1),  # last edge finds one root
+    (3, [(0, 1), (2, 0)], 1),                  # rank 0 root goes under rank 1
+    (4, [(0, 1), (0, 2), (3, 1)], 1),          # size 1 root goes under size 3
+    (5, [(0, 1), (2, 3), (3, 4)], 2),
+])
+def test_union_find_templates(template, n, graph, want):
+    assert template(n, graph) == want
+
+
+@pytest.mark.parametrize("graph, want", [
+    ([], 0),
+    ([("a", "b")], 1),
+    ([("a", "b"), ("b", "c"), ("a", "c")], 1),  # the third edge finds a and c joined
+    ([("a", "b"), ("b", "c"), ("c", "d")], 1),  # a chain: find("a") walks to "d"
+    ([("a", "b"), ("x", "y"), ("y", "z")], 2),
+])
+def test_union_find_string(graph, want):
+    assert union_find_string(graph) == want
+
+
+def test_union_find_templates_match_brute():
+    rng = random.Random(4)
+    for _ in range(2000):
+        n = 1 + rng.randrange(10)
+        edges = random_graph(rng, n, rng.randrange(2 * n))
+        want = components_brute(n, edges)
+        pairs = [(a, b) for a, b in edges]
+        for template in TEMPLATES:
+            assert template(n, pairs) == want, (template.__name__, n, edges)
+        # the string version counts only the nodes some edge names
+        named = {v for edge in edges for v in edge}
+        assert union_find_string([(str(a), str(b)) for a, b in edges]) == want - (n - len(named))
+
+
+def test_union_find_templates_deep_chain():
+    # Joined in order, a path becomes one chain n deep under union_find and
+    # union_find_string, which neither rank nor size balance. The closing
+    # edge's find, and the string version's final count, walk all of it: a
+    # recursive find would raise RecursionError here. The balanced versions
+    # do recurse, so a balancing bug that let either order build a deep
+    # tree would raise it too.
+    n = 100_000
+    path = [(i, i + 1) for i in range(n - 1)]
+    reversed_path = [(i + 1, i) for i in range(n - 1)]
+    for template in TEMPLATES:
+        assert template(n, path + [(0, n - 1)]) == 1
+        assert template(n, reversed_path + [(0, n - 1)]) == 1
+        assert template(n, path[: n // 2]) == n - n // 2
+    assert union_find_string([(str(a), str(b)) for a, b in path]) == 1

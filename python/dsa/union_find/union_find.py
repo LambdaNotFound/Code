@@ -1,12 +1,161 @@
 """
 LeetCode union find problems: number of connected components in an
-undirected graph, longest consecutive sequence
+undirected graph, longest consecutive sequence; and four union find
+templates, which solve no LeetCode problem
 
-translated from go/dsa/union_find/union_find.go (its templates, which
-solve no LeetCode problem, stay Go only)
+translated from go/dsa/union_find/union_find.go
 """
 
 from collections import defaultdict, deque
+
+
+def union_find_string(graph: list[tuple[str, str]]) -> int:
+    """
+    Union Find Template (string nodes)
+
+    find creates a node the first time it meets it, then follows parents to
+    the root, pointing each node on the way straight at the root (path
+    compression). union links one root under the other and reports whether
+    the two were apart. Returns the number of components among the nodes
+    the edges name.
+
+    To finalize the map, call find on every node after all unions, as the
+    count at the end does.
+
+    find walks up in a loop where Go recurses: with no rank or size, a run
+    of unions can build a tree as deep as there are nodes, and Python stops
+    recursing near 1000 calls.
+
+    translated from go/dsa/union_find/union_find.go (unionFindString)
+    """
+    parent: dict[str, str] = {}
+
+    def find(x: str) -> str:
+        parent.setdefault(x, x)
+        root = x
+        while parent[root] != root:
+            root = parent[root]
+        while parent[x] != root:  # second pass: point the path at the root
+            parent[x], x = root, parent[x]
+        return root
+
+    def union(x: str, y: str) -> bool:
+        root_x, root_y = find(x), find(y)
+        if root_x == root_y:
+            return False
+        parent[root_x] = root_y
+        return True
+
+    for x, y in graph:
+        union(x, y)
+
+    return len({find(x) for x in parent})
+
+
+def union_find(n: int, graph: list[tuple[int, int]]) -> int:
+    """
+    Union Find Template
+
+    Nodes 0..n-1, each its own parent at first, with path compression in
+    find. Returns the number of components: n, less one for every union
+    that joins two.
+
+    find loops for the same reason as in union_find_string.
+
+    translated from go/dsa/union_find/union_find.go (unionFind)
+    """
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        root = x
+        while parent[root] != root:
+            root = parent[root]
+        while parent[x] != root:  # second pass: point the path at the root
+            parent[x], x = root, parent[x]
+        return root
+
+    def union(x: int, y: int) -> bool:
+        root_x, root_y = find(x), find(y)
+        if root_x == root_y:
+            return False
+        parent[root_x] = root_y
+        return True
+
+    components = n
+    for x, y in graph:
+        if union(x, y):
+            components -= 1
+    return components
+
+
+def union_find_by_rank(n: int, graph: list[tuple[int, int]]) -> int:
+    """
+    union hangs the root of lower rank (a bound on its tree's height) under
+    the other, so trees stay O(log n) tall even without path compression.
+    That is also why find can recurse here: no tree is deeper than log2(n).
+
+    translated from go/dsa/union_find/union_find.go (unionFindByRank)
+    """
+    parent = list(range(n))
+    rank = [0] * n
+
+    def find(x: int) -> int:
+        if x != parent[x]:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    def union(x: int, y: int) -> bool:
+        root_x, root_y = find(x), find(y)
+        if root_x == root_y:
+            return False
+        if rank[root_x] < rank[root_y]:
+            parent[root_x] = root_y
+        elif rank[root_x] > rank[root_y]:
+            parent[root_y] = root_x
+        else:
+            parent[root_y] = root_x
+            rank[root_x] += 1
+        return True
+
+    components = n
+    for x, y in graph:
+        if union(x, y):
+            components -= 1
+    return components
+
+
+def union_find_by_size(n: int, graph: list[tuple[int, int]]) -> int:
+    """
+    union hangs the smaller tree under the larger, which gives the same
+    O(log n) height bound, so find recurses here too.
+
+    translated from go/dsa/union_find/union_find.go (unionFindBySize)
+    """
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(x: int) -> int:
+        if x != parent[x]:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    def union(x: int, y: int) -> bool:
+        root_x, root_y = find(x), find(y)
+        if root_x == root_y:
+            return False
+        if size[root_x] < size[root_y]:
+            parent[root_x] = root_y
+            size[root_y] += size[root_x]
+        else:
+            parent[root_y] = root_x
+            size[root_x] += size[root_y]
+        return True
+
+    components = n
+    for x, y in graph:
+        if union(x, y):
+            components -= 1
+    return components
 
 
 class Solution:
