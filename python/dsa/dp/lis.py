@@ -1,5 +1,4 @@
 from bisect import bisect_left
-from typing import List
 
 """
 subsequence => non-contiguous
@@ -21,7 +20,7 @@ class Solution:
     Answer: max(dp)
     """
 
-    def lengthOfLIS(self, nums: List[int]) -> int:
+    def lengthOfLIS(self, nums: list[int]) -> int:
         n = len(nums)
         dp = [1] * n
 
@@ -40,8 +39,8 @@ class Solution:
     # Time: O(n log n)
     # Space: O(n)
     # translated from go/dsa/dp/lis.go
-    def lengthOfLISBinarySearch(self, nums: List[int]) -> int:
-        tails: List[int] = []
+    def lengthOfLISBinarySearch(self, nums: list[int]) -> int:
+        tails: list[int] = []
         for num in nums:
             i = bisect_left(tails, num)
             if i == len(tails):
@@ -58,9 +57,9 @@ class Solution:
     O(n² × k) time and O(n × k) space where k is the number of LIS (can be exponential)
     """
 
-    def computeLIS(self, nums: List[int]) -> List[List[int]]:
+    def computeLIS(self, nums: list[int]) -> list[list[int]]:
         n = len(nums)
-        dp: List[List[int]] = [[[nums[i]]] for i in range(n)]
+        dp: list[list[int]] = [[[nums[i]]] for i in range(n)]
 
         for i in range(n):
             max_len = 1
@@ -85,7 +84,7 @@ class Solution:
     Complexity: O(n²) time, O(n) space
     """
 
-    def countLIS(self, nums: List[int]) -> int:
+    def countLIS(self, nums: list[int]) -> int:
         n = len(nums)
         length = [1] * n  # length of LIS ending at i
         count = [1] * n  # number of such LIS

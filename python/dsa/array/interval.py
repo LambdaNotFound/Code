@@ -1,7 +1,6 @@
 import heapq
 from collections import Counter
 from itertools import accumulate, pairwise
-from typing import List
 
 """
 Sort by a computed value:
@@ -18,7 +17,7 @@ class Solution:
     56. Merge Intervals
     """
 
-    def merge(self, intervals: List[List[int]]) -> List[List[int]]:
+    def merge(self, intervals: list[list[int]]) -> list[list[int]]:
         intervals.sort(key=lambda i: i[0])
 
         merged = [intervals[0]]
@@ -37,8 +36,8 @@ class Solution:
     """
 
     def insert(
-        self, intervals: List[List[int]], newInterval: List[int]
-    ) -> List[List[int]]:
+        self, intervals: list[list[int]], newInterval: list[int]
+    ) -> list[list[int]]:
         before, after = [], []
         for curr in range(len(intervals)):
             if intervals[curr][1] < newInterval[0]:
@@ -57,7 +56,7 @@ class Solution:
     435. Non-overlapping Intervals
     """
 
-    def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+    def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
         intervals.sort(key=lambda i: i[0])
         removed, prev = 0, 0
         for curr in range(1, len(intervals)):
@@ -74,7 +73,7 @@ class Solution:
     # leaves the most room for the rest, so after sorting by end, every
     # interval that starts before the last kept end is removed.
     # translated from go/dsa/array/interval.go
-    def eraseOverlapIntervalsSortByEndTime(self, intervals: List[List[int]]) -> int:
+    def eraseOverlapIntervalsSortByEndTime(self, intervals: list[list[int]]) -> int:
         intervals.sort(key=lambda i: i[1])
         removed, prev_end = 0, float("-inf")
         for start, end in intervals:
@@ -89,9 +88,9 @@ class Solution:
     """
 
     def intervalIntersection(
-        self, firstList: List[List[int]], secondList: List[List[int]]
-    ) -> List[List[int]]:
-        result: List[List[int]] = []
+        self, firstList: list[list[int]], secondList: list[list[int]]
+    ) -> list[list[int]]:
+        result: list[list[int]] = []
         i, j = 0, 0
         while i < len(firstList) and j < len(secondList):
             first, second = firstList[i], secondList[j]
@@ -118,7 +117,7 @@ class Solution:
     translated from go/dsa/array/interval.go
     """
 
-    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:
+    def canAttendMeetings(self, intervals: list[list[int]]) -> bool:
         intervals.sort()
         return all(prev[1] <= curr[0] for prev, curr in pairwise(intervals))
 
@@ -133,7 +132,7 @@ class Solution:
     translated from go/dsa/array/interval.go
     """
 
-    def minMeetingRooms(self, intervals: List[List[int]]) -> int:
+    def minMeetingRooms(self, intervals: list[list[int]]) -> int:
         starts = sorted(start for start, _ in intervals)
         ends = sorted(end for _, end in intervals)
         rooms = end_ptr = 0
@@ -147,7 +146,7 @@ class Solution:
     # Sweep line: +1 at each start, -1 at each end, and the peak of the running
     # sum is the answer. An end and a start at the same time cancel in one key,
     # so back-to-back meetings share a room.
-    def minMeetingRoomsSweepLine(self, intervals: List[List[int]]) -> int:
+    def minMeetingRoomsSweepLine(self, intervals: list[list[int]]) -> int:
         timeline: Counter[int] = Counter()
         for start, end in intervals:
             timeline[start] += 1
@@ -157,8 +156,8 @@ class Solution:
     # Min-heap: process meetings by start time; the heap holds the end time of
     # every room in use. heapreplace pops the earliest end and pushes the new
     # one in a single sift when that room is free.
-    def minMeetingRoomsMinHeap(self, intervals: List[List[int]]) -> int:
-        ends: List[int] = []
+    def minMeetingRoomsMinHeap(self, intervals: list[list[int]]) -> int:
+        ends: list[int] = []
         for start, end in sorted(intervals):
             if ends and ends[0] <= start:  # earliest-ending room is free: reuse it
                 heapq.heapreplace(ends, end)
@@ -176,7 +175,7 @@ class Solution:
     translated from go/dsa/array/interval.go
     """
 
-    def carPooling(self, trips: List[List[int]], capacity: int) -> bool:
+    def carPooling(self, trips: list[list[int]], capacity: int) -> bool:
         events = []
         for passengers, start, end in trips:
             events.append((start, passengers))  # board
@@ -193,7 +192,7 @@ class Solution:
     # 0 <= from < to <= 1000, so index the stops directly instead of sorting.
     # O(n + 1001) time. diff[s] is the net change at stop s and its running
     # sum is the load; drop-offs and pickups at one stop cancel inside diff[s].
-    def carPoolingDifferenceArray(self, trips: List[List[int]], capacity: int) -> bool:
+    def carPoolingDifferenceArray(self, trips: list[list[int]], capacity: int) -> bool:
         diff = [0] * 1001
         for passengers, start, end in trips:
             diff[start] += passengers
@@ -217,7 +216,7 @@ class Solution:
     translated from go/dsa/array/interval.go
     """
 
-    def employeeFreeTime(self, schedule: List[List[List[int]]]) -> List[List[int]]:
+    def employeeFreeTime(self, schedule: list[list[list[int]]]) -> list[list[int]]:
         intervals = sorted(
             (interval for employee in schedule for interval in employee),
             key=lambda interval: interval[0],
@@ -235,7 +234,7 @@ class Solution:
     # heapq.merge yields every interval in start order in O(n log k) for k
     # employees, lazily, without the full sort. It keeps one cursor per
     # employee in a heap, the same thing the Go version builds by hand.
-    def employeeFreeTimeHeap(self, schedule: List[List[List[int]]]) -> List[List[int]]:
+    def employeeFreeTimeHeap(self, schedule: list[list[list[int]]]) -> list[list[int]]:
         intervals = heapq.merge(*schedule, key=lambda interval: interval[0])
 
         free = []
@@ -261,8 +260,8 @@ class Solution:
     """
 
     def minAvailableDuration(
-        self, slots1: List[List[int]], slots2: List[List[int]], duration: int
-    ) -> List[int]:
+        self, slots1: list[list[int]], slots2: list[list[int]], duration: int
+    ) -> list[int]:
         slots1.sort()
         slots2.sort()
         i = j = 0

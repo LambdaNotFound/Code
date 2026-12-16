@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 """
 End Of Day Balance
 
@@ -13,7 +11,7 @@ Output: [0, 70, 85, 95]
 """
 
 class Solution:
-    def getEndOfDayBalance(self, transactions: List[List[str]], initialBalance: List[List[str]]) -> List[int]:
+    def getEndOfDayBalance(self, transactions: list[list[str]], initialBalance: list[list[str]]) -> list[int]:
         balances: dict[str, int] = {}
         for _, list in enumerate(initialBalance):
             name, balance = list[0], int(list[1])
@@ -23,7 +21,7 @@ class Solution:
             balances[src] -= amount
             balances[dst] += amount
 
-        result: List[int] = []
+        result: list[int] = []
         for _, v in balances.items():
             result.append(v)
         return result
@@ -32,7 +30,7 @@ class Solution:
     465. Optimal Account Balancing
     """
     # minimum transfers = (number of non-zero balances) - (maximum perfect cancellations)
-    def minTransfers(self, transactions: List[List[int]]) -> int:
+    def minTransfers(self, transactions: list[list[int]]) -> int:
         balances: dict[int, int] = {}
         for src, dst, amount in transactions:
             balances[src] = balances.get(src, 0) - amount

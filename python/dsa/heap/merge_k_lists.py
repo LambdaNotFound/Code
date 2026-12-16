@@ -1,6 +1,6 @@
 from dsa.types import ListNode
 
-from typing import List, Optional
+from typing import Optional
 import heapq
 
 """
@@ -9,8 +9,8 @@ import heapq
 
 
 class Solution:
-    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:
-        minHeap: List[tuple[int, int, ListNode]] = []
+    def mergeKLists(self, lists: list[Optional[ListNode]]) -> Optional[ListNode]:
+        minHeap: list[tuple[int, int, ListNode]] = []
         for i, node in enumerate(lists):
             if node:
                 heapq.heappush(minHeap, (node.val, i, node))

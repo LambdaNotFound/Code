@@ -1,5 +1,4 @@
 from collections import Counter
-from typing import List
 
 
 class Solution:
@@ -25,7 +24,7 @@ class Solution:
     Output: []
     """
 
-    def wordBreak2(self, s: str, wordDict: List[str]) -> List[str]:
+    def wordBreak2(self, s: str, wordDict: list[str]) -> list[str]:
         word_set = set(wordDict)
 
         n = len(s)
@@ -65,7 +64,7 @@ class Solution:
     translated from go/dsa/dp/word_break.go
     """
 
-    def wordBreak(self, s: str, wordDict: List[str]) -> bool:
+    def wordBreak(self, s: str, wordDict: list[str]) -> bool:
         words = set(wordDict)
         n = len(s)
         dp = [False] * (n + 1)
@@ -77,7 +76,7 @@ class Solution:
     # so the whole-prefix check folds into the loop.
     # Time: O(n² · L)
     # Space: O(n + W)
-    def wordBreakCharIndex(self, s: str, wordDict: List[str]) -> bool:
+    def wordBreakCharIndex(self, s: str, wordDict: list[str]) -> bool:
         words = set(wordDict)
         dp = [True] + [False] * len(s)
         for i in range(len(s)):
@@ -90,7 +89,7 @@ class Solution:
     # the end of a word (the words are lowercase letters).
     # Time: O(n² + W)
     # Space: O(n + W)
-    def wordBreakTrie(self, s: str, wordDict: List[str]) -> bool:
+    def wordBreakTrie(self, s: str, wordDict: list[str]) -> bool:
         root: dict = {}
         for word in wordDict:
             node = root
@@ -125,7 +124,7 @@ class Solution:
     #
     # Time: O(2ⁿ · n) worst case
     # Space: O(n + W)
-    def wordBreakNoReuse(self, s: str, words: List[str]) -> bool:
+    def wordBreakNoReuse(self, s: str, words: list[str]) -> bool:
         left = Counter(words)
 
         def backtrack(start: int) -> bool:
