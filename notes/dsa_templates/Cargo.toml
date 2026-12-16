@@ -1,0 +1,10 @@
+[package]
+name = "dsa_templates"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# One library whose modules are the category folders' template.rs files,
+# wired up in lib.rs. No dependencies: everything is std, as on LeetCode.
+[lib]
+path = "lib.rs"
