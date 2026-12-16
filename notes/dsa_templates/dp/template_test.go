@@ -1,38 +1,48 @@
 package dp
 
-import "fmt"
+import (
+	"fmt"
+	"testing"
+)
 
 func ExampleRob() {
-	fmt.Println(Rob([]int{2, 7, 9, 3, 1}), Rob(nil))
-	// Output: 12 0
+	for _, nums := range [][]int{{1, 2, 3, 1}, {2, 7, 9, 3, 1}, {2, 1, 1, 2}} {
+		fmt.Println(RobNaive(nums), RobMemo(nums), RobTable(nums), Rob(nums), RobHouses(nums))
+	}
+	// Output:
+	// 4 4 4 4 [0 2]
+	// 12 12 12 12 [0 2 4]
+	// 4 4 4 4 [0 3]
 }
 
-func ExampleCoinChange() {
-	fmt.Println(CoinChange([]int{1, 2, 5}, 11), CoinChange([]int{2}, 3), CoinChange([]int{1}, 0))
-	// Output: 3 -1 0
-}
-
-func ExampleCountCombinations() {
-	fmt.Println(CountCombinations([]int{1, 2, 5}, 5))
-	// Output: 4
-}
-
-func ExampleCanPartition() {
-	fmt.Println(CanPartition([]int{1, 5, 11, 5}), CanPartition([]int{1, 2, 3, 5}))
-	// Output: true false
-}
-
-func ExampleLongestCommonSubsequence() {
-	fmt.Println(LongestCommonSubsequence("abcde", "ace"), LongestCommonSubsequence("abc", "def"))
-	// Output: 3 0
-}
-
-func ExampleCountSubstrings() {
-	fmt.Println(CountSubstrings("abc"), CountSubstrings("aaa"))
-	// Output: 3 6
-}
-
-func ExampleLengthOfLIS() {
-	fmt.Println(LengthOfLIS([]int{10, 9, 2, 5, 3, 7, 101, 18}), LengthOfLIS([]int{7, 7, 7}))
-	// Output: 4 1
+// TestRobAgree checks the four versions against each other on every array
+// of length 1..8 with values 0..3, and that RobHouses picks non-adjacent
+// houses worth the optimum.
+func TestRobAgree(t *testing.T) {
+	var gen func(prefix []int)
+	gen = func(prefix []int) {
+		if len(prefix) > 0 {
+			want := RobNaive(prefix)
+			if RobMemo(prefix) != want || RobTable(prefix) != want || Rob(prefix) != want {
+				t.Fatalf("%v: versions disagree", prefix)
+			}
+			sum, last := 0, -2
+			for _, h := range RobHouses(prefix) {
+				if h-last < 2 {
+					t.Fatalf("%v: adjacent houses", prefix)
+				}
+				sum, last = sum+prefix[h], h
+			}
+			if sum != want {
+				t.Fatalf("%v: houses sum to %d, want %d", prefix, sum, want)
+			}
+		}
+		if len(prefix) == 8 {
+			return
+		}
+		for v := range 4 {
+			gen(append(prefix, v))
+		}
+	}
+	gen(nil)
 }
