@@ -46,5 +46,9 @@ pub mod memoization;
 pub mod mono_queue;
 #[path = "mono_stack/template.rs"]
 pub mod mono_stack;
+#[path = "ordered_set/template.rs"]
+pub mod ordered_set;
+#[path = "prefix_sum/template.rs"]
+pub mod prefix_sum;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
