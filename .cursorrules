@@ -1,6 +1,6 @@
 # LeetCode Rules
 - **Goal:** Solve algorithmic problems with optimal time ($T$) and space ($S$) complexity.
-- **Language:** Golang, C++.
+- **Language:** Go, Python, Rust.
 - **Constraints:**
   - Strictly adhere to the provided function signature.
   - Assume input constraints are met (no extra validation needed unless specified).
