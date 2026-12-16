@@ -1,5 +1,4 @@
 from bisect import bisect_left, bisect_right
-from typing import List
 
 """
 Lower bound, the first index where nums[i] >= target: bisect_left(nums, target)
@@ -32,7 +31,7 @@ class Solution:
     search for exact match
     """
 
-    def search(self, nums: List[int], target: int) -> int:
+    def search(self, nums: list[int], target: int) -> int:
         if not nums:
             return -1
 
@@ -58,7 +57,7 @@ class Solution:
     81. Search in Rotated Sorted Array II
     """
 
-    def searchWithDuplicates(self, nums: List[int], target: int) -> bool:
+    def searchWithDuplicates(self, nums: list[int], target: int) -> bool:
         left, right = 0, len(nums) - 1
         while left <= right:
             mid = left + (right - left) // 2
@@ -87,7 +86,7 @@ class Solution:
     translated from go/dsa/binary_search/binary_search.go
     """
 
-    def findMin(self, nums: List[int]) -> int:
+    def findMin(self, nums: list[int]) -> int:
         left, right = 0, len(nums) - 1
         while left < right:
             mid = (left + right) // 2
@@ -108,7 +107,7 @@ class Solution:
     translated from go/dsa/binary_search/binary_search.go
     """
 
-    def findMinWithDuplicates(self, nums: List[int]) -> int:
+    def findMinWithDuplicates(self, nums: list[int]) -> int:
         left, right = 0, len(nums) - 1
         while left < right:
             mid = (left + right) // 2
@@ -129,7 +128,7 @@ class Solution:
     translated from go/dsa/binary_search/binary_search.go
     """
 
-    def searchRange(self, nums: List[int], target: int) -> List[int]:
+    def searchRange(self, nums: list[int], target: int) -> list[int]:
         first, last = -1, -1
 
         left, right = 0, len(nums)  # [0, len)
@@ -158,7 +157,7 @@ class Solution:
 
     # The same two bounds from the standard library. They are equal exactly
     # when the target is missing, so one comparison covers every such case.
-    def searchRangeBisect(self, nums: List[int], target: int) -> List[int]:
+    def searchRangeBisect(self, nums: list[int], target: int) -> list[int]:
         lower, upper = bisect_left(nums, target), bisect_right(nums, target)
         return [lower, upper - 1] if lower < upper else [-1, -1]
 
@@ -187,7 +186,7 @@ class Solution:
     translated from go/dsa/binary_search/binary_search.go
     """
 
-    def binarySearch(self, nums: List[int], target: int) -> int:
+    def binarySearch(self, nums: list[int], target: int) -> int:
         left, right = 0, len(nums)
         while left < right:
             mid = (left + right) // 2
@@ -209,7 +208,7 @@ class Solution:
     translated from go/dsa/binary_search/binary_search.go
     """
 
-    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:
+    def searchMatrix(self, matrix: list[list[int]], target: int) -> bool:
         m, n = len(matrix), len(matrix[0])
         left, right = 0, m * n
         while left < right:
@@ -236,7 +235,7 @@ class Solution:
     translated from go/dsa/binary_search/binary_search.go
     """
 
-    def searchMatrix2(self, matrix: List[List[int]], target: int) -> bool:
+    def searchMatrix2(self, matrix: list[list[int]], target: int) -> bool:
         if not matrix or not matrix[0]:
             return False
 

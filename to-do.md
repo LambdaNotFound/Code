@@ -62,7 +62,8 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [x] The Maze problems were numbered the wrong way round: LeetCode's 505 is The Maze II and 499 is The Maze III (confirmed against doocs/leetcode). Fixed in the README and `go/dsa/shortest_path/dijkstra.go` 12-06-2026.
 - [x] The README's tag sections predated the 11-26 folder reorganization. 48, 54 and 73 now sit under a new Matrix section, and 102, 103, 199, 863 and 958 under Tree, 12-15-2026. The rows for 105's and 1293's `_alt` files came before their main rows, so the practice page showed the alternatives; they and 465's now sit right after their main rows.
 - [ ] There is no local Python 3.10 or newer. `python/CLAUDE.md` says `source venv/bin/activate`, but the clone has no `venv/`, and the system `python3` is 3.9.0, which cannot import the `X | None` annotations.
-- [ ] `python/dsa/binary_search/binary_search.py` uses `typing.List`, while newer files use `list[int]`.
+- [x] `python/dsa/binary_search/binary_search.py` used `typing.List`; it uses `list[int]` since 12-15-2026.
+- [ ] Six more Python files still import `typing.List`: `dsa/array/interval.py`, `dsa/heap/top_k_frequent.py`, `dsa/heap/merge_k_lists.py`, `dsa/dp/lis.py`, `dsa/dp/word_break.py` and `interview/affirm_end_of_day_balance.py`.
 - [ ] In `rust/dsa/bst/bst.rs`, `is_valid_bst_deep_tree` passes only because its last call frees the 10,000-node chain one node at a time. Dropping the chain whole overflows a test thread's 2 MiB stack, because `TreeNode`'s drop recurses once per level. `binary_tree/tree_traversal.rs` has a `drop_iteratively` test helper for this.
 - [ ] `scripts/sync-claude.sh` defaults to `~/src/GoCode`, not this clone. Run it with `GOCODE_REPO="$PWD"`.
 - [ ] The practice page shows only the first README row per problem (`!out.has(slug)` in the Pages repo's `practice/src/lib/practice.ts`), so rows for a second approach never appear.
