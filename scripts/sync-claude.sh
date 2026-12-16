@@ -5,7 +5,8 @@
 #
 # Idempotent. Re-run after any git pull that touches .claude/.
 #
-#   ./sync-claude.sh                   sync from $GOCODE_REPO (default ~/src/GoCode)
+#   ./sync-claude.sh                   sync from $GOCODE_REPO, or else from the
+#                                      checkout this script sits in
 #   ./sync-claude.sh ~/work/GoCode     or name the checkout explicitly
 #   ./sync-claude.sh --dry-run         report what would change, write nothing
 #   ./sync-claude.sh --exclude PATH    leave PATH alone: a top-level name or a unit
@@ -76,7 +77,8 @@ MANAGED=(
 DRY_RUN=0
 PRUNE=1
 STRICT=0
-REPO="${GOCODE_REPO:-$HOME/src/GoCode}"
+# By default, the checkout that holds this script (scripts/ is one level down).
+REPO="${GOCODE_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

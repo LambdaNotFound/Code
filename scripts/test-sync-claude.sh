@@ -244,6 +244,9 @@ echo "--- how it's launched ---"
 setup; mk go-review; commit
 out="$(PATH="$FAKEBIN:$PATH" "$BASH" --posix "$SYNC" "$R" 2>&1)"; code=$?
 chk "bash in POSIX mode (macOS 'sh') works" "$code/$(grep -c '^copy *skills/go-review' <<<"$out")" "0/1"
+mkdir -p "$R/scripts" && cp "$SYNC" "$R/scripts/"
+out="$(cd "$W" && env -u GOCODE_REPO PATH="$FAKEBIN:$PATH" "$BASH" "$R/scripts/sync-claude.sh" 2>&1)"; code=$?
+chk "no path given: syncs the checkout holding the script" "$code/$(grep -cE '^(copy|ok) +skills/go-review' <<<"$out")" "0/1"
 for other in dash zsh; do
   if command -v "$other" >/dev/null 2>&1; then
     out="$("$other" "$SYNC" "$R" 2>&1)"; code=$?
