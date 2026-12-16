@@ -42,5 +42,9 @@ pub mod math;
 pub mod matrix;
 #[path = "memoization/template.rs"]
 pub mod memoization;
+#[path = "mono_queue/template.rs"]
+pub mod mono_queue;
+#[path = "mono_stack/template.rs"]
+pub mod mono_stack;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
