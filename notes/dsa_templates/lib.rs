@@ -36,5 +36,11 @@ pub mod hash_table;
 pub mod heap;
 #[path = "linked_list/template.rs"]
 pub mod linked_list;
+#[path = "math/template.rs"]
+pub mod math;
+#[path = "matrix/template.rs"]
+pub mod matrix;
+#[path = "memoization/template.rs"]
+pub mod memoization;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
