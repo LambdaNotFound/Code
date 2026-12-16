@@ -50,5 +50,9 @@ pub mod mono_stack;
 pub mod ordered_set;
 #[path = "prefix_sum/template.rs"]
 pub mod prefix_sum;
+#[path = "shortest_path/template.rs"]
+pub mod shortest_path;
+#[path = "simulation/template.rs"]
+pub mod simulation;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
