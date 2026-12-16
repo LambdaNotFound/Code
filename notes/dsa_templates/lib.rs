@@ -18,5 +18,13 @@ pub mod bitmask;
 pub mod bst;
 #[path = "counting/template.rs"]
 pub mod counting;
+#[path = "design/template.rs"]
+pub mod design;
+#[path = "dfs/template.rs"]
+pub mod dfs;
+#[path = "divide_and_conquer/template.rs"]
+pub mod divide_and_conquer;
+#[path = "dp/template.rs"]
+pub mod dp;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
