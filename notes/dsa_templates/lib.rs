@@ -58,5 +58,7 @@ pub mod simulation;
 pub mod sliding_window;
 #[path = "stack/template.rs"]
 pub mod stack;
+#[path = "string/template.rs"]
+pub mod string;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
