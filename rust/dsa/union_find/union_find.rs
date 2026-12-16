@@ -1,9 +1,194 @@
 //! LeetCode union find problems: number of connected components in an
-//! undirected graph, longest consecutive sequence (go/dsa/union_find's
-//! templates solve no LeetCode problem and stay Go only)
+//! undirected graph, longest consecutive sequence; and four union find
+//! templates, which solve no LeetCode problem
+//!
+//! translated from go/dsa/union_find/union_find.go
 
+use std::cmp::Ordering;
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet, VecDeque};
+
+/**
+ * Union Find Template (string nodes)
+ *
+ * find creates a node the first time it meets it, then follows parents to
+ * the root, pointing each node on the way straight at the root (path
+ * compression). union links one root under the other and reports whether
+ * the two were apart. Returns the number of components among the nodes
+ * the edges name.
+ *
+ * To finalize the map, call find on every node after all unions, as the
+ * count at the end does.
+ *
+ * find walks up in a loop where Go recurses: with no rank or size, a run
+ * of unions can build a tree as deep as there are nodes, one stack frame
+ * per level, and a test thread has 2 MiB of stack.
+ *
+ * translated from go/dsa/union_find/union_find.go (unionFindString)
+ */
+pub fn union_find_string(graph: &[[&str; 2]]) -> usize {
+    fn find<'a>(parent: &mut HashMap<&'a str, &'a str>, x: &'a str) -> &'a str {
+        let mut root = *parent.entry(x).or_insert(x);
+        while parent[root] != root {
+            root = parent[root];
+        }
+        let mut x = x;
+        while parent[x] != root {
+            // second pass: point the path at the root
+            let next = parent[x];
+            parent.insert(x, root);
+            x = next;
+        }
+        root
+    }
+
+    fn union<'a>(parent: &mut HashMap<&'a str, &'a str>, x: &'a str, y: &'a str) -> bool {
+        let (root_x, root_y) = (find(parent, x), find(parent, y));
+        if root_x == root_y {
+            return false;
+        }
+        parent.insert(root_x, root_y);
+        true
+    }
+
+    let mut parent = HashMap::new();
+    for &[x, y] in graph {
+        union(&mut parent, x, y);
+    }
+
+    let nodes: Vec<&str> = parent.keys().copied().collect();
+    let roots: HashSet<&str> = nodes.into_iter().map(|x| find(&mut parent, x)).collect();
+    roots.len()
+}
+
+/**
+ * Union Find Template
+ *
+ * Nodes 0..n-1, each its own parent at first, with path compression in
+ * find. Returns the number of components: n, less one for every union
+ * that joins two.
+ *
+ * find loops for the same reason as in union_find_string.
+ *
+ * translated from go/dsa/union_find/union_find.go (unionFind)
+ */
+pub fn union_find(n: usize, graph: &[[usize; 2]]) -> usize {
+    fn find(parent: &mut [usize], mut x: usize) -> usize {
+        let mut root = x;
+        while parent[root] != root {
+            root = parent[root];
+        }
+        while parent[x] != root {
+            // second pass: point the path at the root
+            let next = parent[x];
+            parent[x] = root;
+            x = next;
+        }
+        root
+    }
+
+    fn union(parent: &mut [usize], x: usize, y: usize) -> bool {
+        let (root_x, root_y) = (find(parent, x), find(parent, y));
+        if root_x == root_y {
+            return false;
+        }
+        parent[root_x] = root_y;
+        true
+    }
+
+    let mut parent: Vec<usize> = (0..n).collect();
+    let mut components = n;
+    for &[x, y] in graph {
+        if union(&mut parent, x, y) {
+            components -= 1;
+        }
+    }
+    components
+}
+
+/**
+ * union hangs the root of lower rank (a bound on its tree's height) under
+ * the other, so trees stay O(log n) tall even without path compression.
+ * That is also why find can recurse here: no tree is deeper than log2(n).
+ *
+ * translated from go/dsa/union_find/union_find.go (unionFindByRank)
+ */
+pub fn union_find_by_rank(n: usize, graph: &[[usize; 2]]) -> usize {
+    fn find(parent: &mut [usize], x: usize) -> usize {
+        if parent[x] != x {
+            let up = parent[x];
+            parent[x] = find(parent, up);
+        }
+        parent[x]
+    }
+
+    fn union(parent: &mut [usize], rank: &mut [usize], x: usize, y: usize) -> bool {
+        let (root_x, root_y) = (find(parent, x), find(parent, y));
+        if root_x == root_y {
+            return false;
+        }
+        match rank[root_x].cmp(&rank[root_y]) {
+            Ordering::Less => parent[root_x] = root_y,
+            Ordering::Greater => parent[root_y] = root_x,
+            Ordering::Equal => {
+                parent[root_y] = root_x;
+                rank[root_x] += 1;
+            }
+        }
+        true
+    }
+
+    let mut parent: Vec<usize> = (0..n).collect();
+    let mut rank = vec![0; n];
+    let mut components = n;
+    for &[x, y] in graph {
+        if union(&mut parent, &mut rank, x, y) {
+            components -= 1;
+        }
+    }
+    components
+}
+
+/**
+ * union hangs the smaller tree under the larger, which gives the same
+ * O(log n) height bound, so find recurses here too.
+ *
+ * translated from go/dsa/union_find/union_find.go (unionFindBySize)
+ */
+pub fn union_find_by_size(n: usize, graph: &[[usize; 2]]) -> usize {
+    fn find(parent: &mut [usize], x: usize) -> usize {
+        if parent[x] != x {
+            let up = parent[x];
+            parent[x] = find(parent, up);
+        }
+        parent[x]
+    }
+
+    fn union(parent: &mut [usize], size: &mut [usize], x: usize, y: usize) -> bool {
+        let (root_x, root_y) = (find(parent, x), find(parent, y));
+        if root_x == root_y {
+            return false;
+        }
+        if size[root_x] < size[root_y] {
+            parent[root_x] = root_y;
+            size[root_y] += size[root_x];
+        } else {
+            parent[root_y] = root_x;
+            size[root_x] += size[root_y];
+        }
+        true
+    }
+
+    let mut parent: Vec<usize> = (0..n).collect();
+    let mut size = vec![1; n];
+    let mut components = n;
+    for &[x, y] in graph {
+        if union(&mut parent, &mut size, x, y) {
+            components -= 1;
+        }
+    }
+    components
+}
 
 pub struct Solution;
 
@@ -211,12 +396,13 @@ impl Solution {
 
 /**
  * Tests: the Go cases, a BFS component count on random graphs, a sort for
- * 128, and LeetCode's largest inputs. `Rng`, `components_brute` and
- * `random_graph` are shared with the folder's other test modules.
+ * 128, LeetCode's largest inputs, and 100,000-node chains for the
+ * templates. `Rng`, `components_brute` and `random_graph` are shared with
+ * the folder's other test modules.
  */
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::Solution;
+    use super::{Solution, union_find, union_find_by_rank, union_find_by_size, union_find_string};
     use std::collections::{HashSet, VecDeque};
 
     /// xorshift; the crate has no rand
@@ -410,5 +596,112 @@ pub(crate) mod tests {
             Solution::longest_consecutive((1..=100000).rev().collect()),
             100000
         );
+    }
+
+    type Template = fn(usize, &[[usize; 2]]) -> usize;
+    const TEMPLATES: [(&str, Template); 3] = [
+        ("union_find", union_find),
+        ("union_find_by_rank", union_find_by_rank),
+        ("union_find_by_size", union_find_by_size),
+    ];
+
+    fn pairs(edges: &[Vec<i32>]) -> Vec<[usize; 2]> {
+        edges
+            .iter()
+            .map(|e| [e[0] as usize, e[1] as usize])
+            .collect()
+    }
+
+    #[test]
+    fn union_find_templates() {
+        // as in Go, the graphs reach every branch: a path, a triangle (union's
+        // "already one root" return), equal ranks (by_rank's promotion), and
+        // a lower-ranked or smaller root going under the other
+        type Case = (usize, &'static [[usize; 2]], usize);
+        let cases: &[Case] = &[
+            (4, &[[0, 1], [1, 2], [2, 3]], 1),
+            (3, &[[0, 1], [1, 2], [0, 2]], 1),
+            (5, &[], 5),
+            (4, &[[0, 1], [2, 3], [0, 2]], 1),
+            (4, &[[0, 1], [1, 2], [2, 3], [0, 3]], 1),
+            (3, &[[0, 1], [2, 0]], 1),
+            (4, &[[0, 1], [0, 2], [3, 1]], 1),
+            (5, &[[0, 1], [2, 3], [3, 4]], 2),
+        ];
+        for (name, template) in TEMPLATES {
+            for &(n, graph, want) in cases {
+                assert_eq!(template(n, graph), want, "{name}({n}, {graph:?})");
+            }
+        }
+    }
+
+    #[test]
+    fn union_find_string_template() {
+        let cases: &[(&[[&str; 2]], usize)] = &[
+            (&[], 0),
+            (&[["a", "b"]], 1),
+            (&[["a", "b"], ["b", "c"], ["a", "c"]], 1),
+            (&[["a", "b"], ["b", "c"], ["c", "d"]], 1),
+            (&[["a", "b"], ["x", "y"], ["y", "z"]], 2),
+        ];
+        for &(graph, want) in cases {
+            assert_eq!(union_find_string(graph), want, "{graph:?}");
+        }
+    }
+
+    #[test]
+    fn templates_match_brute() {
+        let mut rng = Rng(0x94D0_49BB_1331_11EB);
+        for _ in 0..2000 {
+            let n = rng.between(1, 10) as usize;
+            let count = rng.below(2 * n as u64) as usize;
+            let edges = random_graph(&mut rng, n, count);
+            let want = components_brute(n, &edges);
+            for (name, template) in TEMPLATES {
+                assert_eq!(template(n, &pairs(&edges)), want, "{name}({n}, {edges:?})");
+            }
+            // the string version counts only the nodes some edge names
+            let named: HashSet<i32> = edges.iter().flatten().copied().collect();
+            let labels: Vec<[String; 2]> = edges
+                .iter()
+                .map(|e| [e[0].to_string(), e[1].to_string()])
+                .collect();
+            let labelled: Vec<[&str; 2]> = labels
+                .iter()
+                .map(|[a, b]| [a.as_str(), b.as_str()])
+                .collect();
+            assert_eq!(
+                union_find_string(&labelled),
+                want - (n - named.len()),
+                "{edges:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn templates_on_deep_chains() {
+        // Joined in order, a path becomes one chain n deep under union_find
+        // and union_find_string; the closing edge's find, and the string
+        // version's final count, walk all of it, which a recursive find could
+        // not do on a test thread's stack. The balanced versions recurse, so
+        // a balancing bug that let either order build a deep tree would
+        // overflow too.
+        let n = 100_000;
+        let path: Vec<[usize; 2]> = (0..n - 1).map(|i| [i, i + 1]).collect();
+        let reversed: Vec<[usize; 2]> = (0..n - 1).map(|i| [i + 1, i]).collect();
+        for (name, template) in TEMPLATES {
+            for edges in [&path, &reversed] {
+                let mut closed = edges.clone();
+                closed.push([0, n - 1]);
+                assert_eq!(template(n, &closed), 1, "{name}");
+            }
+            assert_eq!(template(n, &path[..n / 2]), n - n / 2, "{name}");
+        }
+        let labels: Vec<String> = (0..n).map(|i| i.to_string()).collect();
+        let labelled: Vec<[&str; 2]> = path
+            .iter()
+            .map(|&[a, b]| [labels[a].as_str(), labels[b].as_str()])
+            .collect();
+        assert_eq!(union_find_string(&labelled), 1);
     }
 }

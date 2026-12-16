@@ -6,9 +6,9 @@ Open work in this repo, kept by hand. Last updated 12-15-2026.
 
 All 34 tag folders were reviewed in Go and translated into `python/dsa/` and `rust/dsa/` between 11-26 and 12-14-2026, one commit per step. 279 and 2048, which had only Python solutions, gained Go and Rust on 12-15-2026. The README has 287 rows: 285 with a source in `go/dsa/`, plus 631 Design Excel Sum Formula (`go/design/lld/excel.go`, Go only) and 407 Trapping Rain Water II (`go/interview/otterai_trap_rain_water.go`, translated into `python/interview/` and `rust/interview/`). `bitmask` holds TSP, which is not a LeetCode problem, so it has no row.
 
-Left untranslated on purpose: the problems in the next section; `shortest_path/generic_heap.go`, an adapter for Go's `container/heap`; and the four union-find templates at the top of `union_find/union_find.go`, which solve no LeetCode problem. Every alternative solution Go has is translated, or its Python or Rust file says why not.
+Left untranslated on purpose: the problems in the next section, and `shortest_path/generic_heap.go`, an adapter for Go's `container/heap`. Every alternative solution Go has is translated, or its Python or Rust file says why not.
 
-- [ ] Decide whether to translate the union-find templates anyway, as TSP, QuickSelect and `bst/bst_core.go` were.
+- [x] The four union-find templates at the top of `union_find/union_find.go` solve no LeetCode problem, but were translated like TSP, QuickSelect and `bst/bst_core.go`: Python 12-15-2026, Rust 12-16-2026.
 
 ## Problems with no Rust version on LeetCode
 
@@ -68,4 +68,4 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [ ] `scripts/sync-claude.sh` defaults to `~/src/GoCode`, not this clone. Run it with `GOCODE_REPO="$PWD"`.
 - [ ] The practice page shows only the first README row per problem (`!out.has(slug)` in the Pages repo's `practice/src/lib/practice.ts`), so rows for a second approach never appear.
 - [x] `go/features/basics/enum_test.go` (a `Color` enum and a card-purchase model guarded by a mutex) and `time_test.go` (layout notes and a `parse_date` helper) held code but no `Test` functions. Both have tests since 12-15-2026; `parse_date` had ignored its argument, and the layout mnemonic's 7 is the zone offset, not the weekday. (`go/dsa/math/rotate_test.go`, an empty stub, was deleted 12-07-2026.)
-- [x] 26 Go files failed `gofmt -l`, and CI doesn't check formatting; all were formatted 12-15-2026 (whitespace only, no README anchor moved). Six are in reviewed folders, last changed before `gofmt` joined each folder's Go pass: `array/array_test.go`, `binary_search/binary_search_test.go` and `median_of_two_sorted_arrays_test.go`, and `bst/bst_core.go`, `bst_core_test.go` and `bst_test.go`. The other 20 are in `dsa/containers/`, `design/lld/`, `interview/` and `features/concurrency/`. Formatting can move lines, so check the README anchors after.
+- [x] 26 Go files failed `gofmt -l`, which CI doesn't run: six in reviewed folders (array, binary_search, bst), last changed before `gofmt` joined each folder's Go pass, and 20 in `dsa/containers/`, `design/lld/`, `interview/` and `features/concurrency/`. All were formatted 12-15-2026; the diff was whitespace only, and no README anchor moved.
