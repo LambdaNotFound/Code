@@ -1,13 +1,13 @@
-You're using a system-managed Python. Use a virtual environment instead:
+# Python solutions
 
-python3 --version             # must be 3.10 or newer
-python3 -m venv venv          # create virtual env
-source venv/bin/activate      # activate it each time !!!
-pip install pytest            # now install freely
-pytest                        # run tests
+Needs Python 3.10 or newer and pytest. A system-managed Python won't let you install packages globally, so use a virtual environment, created once from this folder:
 
-Your terminal prompt will show (venv) when active. To deactivate later:
+```bash
+python3 --version          # must be 3.10 or newer
+python3 -m venv venv       # create the virtual environment
+source venv/bin/activate   # activate it, in every new terminal
+pip install pytest
+pytest                     # run all tests
+```
 
-deactivate
-
-You'll need to source venv/bin/activate each time you open a new terminal session in that project.
+The prompt shows `(venv)` while it is active; `deactivate` leaves it. [CLAUDE.md](CLAUDE.md) has the layout, the import rules and the test conventions.

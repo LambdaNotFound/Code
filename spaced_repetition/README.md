@@ -53,7 +53,7 @@ python3 sr.py resume    # end a pause
 
 ## Files
 
-- `problems.json` — the 165-problem set: id, title, slug, difficulty, tags, source lists, URL (premium entries carry `alt_url` to leetcode.ca)
+- `problems.json` — the 165-problem set: id, title, slug, difficulty, tags, category, source lists, URL, and `paid` (premium entries also carry `alt_url` to leetcode.ca)
 - `state.json` — created on first run; review cards, served plans, and full solve log. Delete it to reset all progress.
 - `sr.py` — scheduler, stdlib only
 - `test_sr.py` — its tests, run against a temporary state file: `python3 spaced_repetition/test_sr.py`

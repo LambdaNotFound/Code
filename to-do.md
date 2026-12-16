@@ -1,6 +1,6 @@
 # To-do
 
-Open work in this repo, kept by hand. Last updated 12-15-2026.
+Open work in this repo, kept by hand. Last updated 12-16-2026.
 
 ## Translating `go/dsa`: done
 
@@ -57,7 +57,7 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 
 ## Known issues
 
-- [x] `python/dsa/dp/lcs.py` was a 4-line stub that the README linked as 1143's Python solution. It now translates all of `go/dsa/dp/lcs.go` (1143, 718, 1048), 12-06-2026; Rust waits for the `dp` folder.
+- [x] `python/dsa/dp/lcs.py` was a 4-line stub that the README linked as 1143's Python solution. It now translates all of `go/dsa/dp/lcs.go` (1143, 718, 1048), 12-06-2026; Rust followed with the `dp` folder.
 - [x] 252 Meeting Rooms, 253 Meeting Rooms II and 759 Employee Free Time had no README row, so the practice page showed no "My solution" link for them. Rows added 12-06-2026.
 - [x] The Maze problems were numbered the wrong way round: LeetCode's 505 is The Maze II and 499 is The Maze III (confirmed against doocs/leetcode). Fixed in the README and `go/dsa/shortest_path/dijkstra.go` 12-06-2026.
 - [x] The README's tag sections predated the 11-26 folder reorganization. 48, 54 and 73 now sit under a new Matrix section, and 102, 103, 199, 863 and 958 under Tree, 12-15-2026. The rows for 105's and 1293's `_alt` files came before their main rows, so the practice page showed the alternatives; they and 465's now sit right after their main rows.
@@ -65,7 +65,11 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [x] `python/dsa/binary_search/binary_search.py` used `typing.List`; it uses `list[int]` since 12-15-2026.
 - [x] Six more Python files imported `typing.List`: `dsa/array/interval.py`, `dsa/heap/top_k_frequent.py`, `dsa/heap/merge_k_lists.py`, `dsa/dp/lis.py`, `dsa/dp/word_break.py` and `interview/affirm_end_of_day_balance.py`. They use `list[...]` since 12-16-2026, and no file in `python/` imports `typing.List`.
 - [x] In `rust/dsa/bst/bst.rs`, `is_valid_bst_deep_tree` passed only because its last call freed the 10,000-node chain one node at a time; dropped whole, the chain overflows a test thread's 2 MiB stack. Since 12-15-2026 it frees the chain with its own copy of `drop_iteratively`.
-- [ ] `scripts/sync-claude.sh` defaults to `~/src/GoCode`, not this clone. Run it with `GOCODE_REPO="$PWD"`.
+- [x] `scripts/sync-claude.sh` defaulted to `~/src/GoCode`, not this clone. Since 12-16-2026 it defaults to the checkout that holds the script, and `test-sync-claude.sh` covers that.
 - [ ] The practice page shows only the first README row per problem (`!out.has(slug)` in the Pages repo's `practice/src/lib/practice.ts`), so rows for a second approach never appear.
 - [x] `go/features/basics/enum_test.go` (a `Color` enum and a card-purchase model guarded by a mutex) and `time_test.go` (layout notes and a `parse_date` helper) held code but no `Test` functions. Both have tests since 12-15-2026; `parse_date` had ignored its argument, and the layout mnemonic's 7 is the zone offset, not the weekday. (`go/dsa/math/rotate_test.go`, an empty stub, was deleted 12-07-2026.)
 - [x] 26 Go files failed `gofmt -l`, which CI doesn't run: six in reviewed folders (array, binary_search, bst), last changed before `gofmt` joined each folder's Go pass, and 20 in `dsa/containers/`, `design/lld/`, `interview/` and `features/concurrency/`. All were formatted 12-15-2026; the diff was whitespace only, and no README anchor moved.
+- [x] Eight README rows sat in a section that contradicted their folder while a matching section existed: 31 and 1570 now sit under Two Pointers, 36 under Hash Table, 104 and 543 under Tree, 311 under Matrix, 630 (greedy, not a topological sort) under Greedy and 1429 under Design, 12-16-2026. Each has one row, so the practice page shows the same solution.
+- [ ] Other README sections still differ from the folders on purpose or for want of a section: the Graph sections hold `bfs/`, `dfs/`, `union_find/` and `shortest_path/` rows, 157 and 158 (`simulation/`) sit under Design, 169 (`counting/`) under Math, 339 and 341 (`dfs/`) under Recursion, and 53 and 152 under Dynamic Programming (Knapsack), as `dp/knapsack.go` groups them, though neither is a knapsack.
+- [x] `anyhow` and `tokio-util` were `rust/` dependencies that only the `features/` examples use, which Cargo 1.100's `unused_dependencies` lint reports. They are dev-dependencies since 12-16-2026; `Cargo.lock` is unchanged.
+- [x] `spaced_repetition/test_sr.py` ran in no CI job, though `sr.py` runs on GitHub every day. A `Spaced repetition` job in `build.yml` runs it since 12-16-2026.

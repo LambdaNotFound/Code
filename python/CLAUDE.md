@@ -66,7 +66,9 @@ Do not import `interview/` package-style (`from interview.foo import X`): nothin
 
 ## Interview problems (`interview/`)
 
-**Module-level design comment** — every interview solution opens with a block comment (not a docstring) describing the data model, key invariants, and complexity rationale. Format:
+New interview solutions follow the next three conventions. Older files predate them: only `doordash_bootstrap.py`, `doordash_delivery_cost.py` and `rippling_snapshot_map.py` have the design comment, and half of the 14 annotate complexity.
+
+**Module-level design comment** — a block comment (not a docstring) near the top describing the data model, key invariants, and complexity rationale. Format:
 
 ```python
 # Design:
