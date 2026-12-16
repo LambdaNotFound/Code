@@ -243,6 +243,19 @@ mod tests {
         build_tree(&vals)
     }
 
+    /// Frees a tree one node at a time. Dropping a TreeNode drops its
+    /// children inside its own drop, one stack frame per level, which
+    /// overflows a test thread's 2 MiB stack on a 10,000-level chain.
+    /// Copied from the tests in binary_tree/tree_traversal.rs.
+    fn drop_iteratively(tree: Tree) {
+        let mut stack: Vec<_> = tree.into_iter().collect();
+        while let Some(rc) = stack.pop() {
+            let mut node = rc.borrow_mut();
+            stack.extend(node.left.take());
+            stack.extend(node.right.take());
+        }
+    }
+
     #[test]
     fn is_valid_bst() {
         let cases: &[(Vals, bool)] = &[
@@ -288,7 +301,10 @@ mod tests {
         let root = right_chain(10_000);
         assert_eq!(Solution::kth_smallest(root.clone(), 10_000), 10_000);
         assert!(Solution::is_valid_bst(root.clone()));
-        assert!(Solution::is_valid_bst_inorder(root));
+        assert!(Solution::is_valid_bst_inorder(root.clone()));
+        // freed here rather than by whichever call happens to hold the last
+        // handle: dropped whole, the chain would overflow the stack
+        drop_iteratively(root);
     }
 
     #[test]
