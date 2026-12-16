@@ -1,7 +1,8 @@
 # Builds and tests each project on every push to main: Go (go/), Rust
-# (rust/), Python (python/) and the DSA templates (notes/dsa_templates/). The
-# jobs run in parallel and report as separate checks, so one project's
-# failure does not hide the others.
+# (rust/), Python (python/), the DSA templates (notes/dsa_templates/) and the
+# spaced-repetition scheduler (spaced_repetition/). The jobs run in parallel
+# and report as separate checks, so one project's failure does not hide the
+# others.
 #
 # The two bot workflows (daily-leetcode.yml, log-solve.yml) push with the
 # default GITHUB_TOKEN, and GitHub starts no workflow runs for those pushes,
@@ -194,3 +195,16 @@ jobs:
       # checks above pass even if the committed copy is stale; this catches it.
       - name: Committed lib.rs matches the folders
         run: git diff --exit-code lib.rs
+
+  # sr.py runs on GitHub every day, in daily-leetcode.yml and log-solve.yml,
+  # on the runner's own python3 with nothing installed. Its tests run the same
+  # way, against a temporary state file, so the real state.json is untouched.
+  spaced-repetition:
+    name: Spaced repetition
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test sr.py
+        run: python3 spaced_repetition/test_sr.py
