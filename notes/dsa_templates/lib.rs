@@ -54,5 +54,7 @@ pub mod prefix_sum;
 pub mod shortest_path;
 #[path = "simulation/template.rs"]
 pub mod simulation;
+#[path = "sliding_window/template.rs"]
+pub mod sliding_window;
 #[path = "two_pointers/template.rs"]
 pub mod two_pointers;
