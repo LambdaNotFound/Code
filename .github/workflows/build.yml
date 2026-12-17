@@ -1,6 +1,6 @@
 # Builds and tests each project on every push to main: Go (go/), Rust
 # (rust/), Python (python/), the DSA templates (notes/dsa_templates/) and the
-# spaced-repetition scheduler (spaced_repetition/). The jobs run in parallel
+# spaced-repetition scheduler (spaced_repetition/), and checks README.md's links. The jobs run in parallel
 # and report as separate checks, so one project's failure does not hide the
 # others.
 #
@@ -208,3 +208,19 @@ jobs:
 
       - name: Test sr.py
         run: python3 spaced_repetition/test_sr.py
+
+  # The Daily Practice page reads README.md from main and shows the code each
+  # source link points at, so a link to a missing file or a line that moved
+  # shows the wrong code there. Runner's python3, nothing installed.
+  readme:
+    name: README links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the checker
+        run: python3 scripts/test_check_readme_links.py
+
+      - name: Check README.md's links
+        run: python3 scripts/check_readme_links.py
