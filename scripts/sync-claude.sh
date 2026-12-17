@@ -12,6 +12,8 @@
 #   ./sync-claude.sh --exclude PATH    leave PATH alone: a top-level name or a unit
 #                                      (see below); repeatable, globs allowed, e.g.
 #                                      --exclude settings.json --exclude 'skills/wip-*'
+#   ./sync-claude.sh --with-settings   also replace ~/.claude/settings.json, which
+#                                      is left alone by default (see EXCLUDE)
 #   ./sync-claude.sh --no-prune        keep things that were deleted from the repo
 #   ./sync-claude.sh --strict          refuse to sync if validation reports anything
 #
@@ -59,6 +61,9 @@ EXCLUDE=(
   # the two scripts overwrite each other.
   skills/scope-problem skills/draw-diagram
   skills/new-design skills/review-design skills/implement-design
+  # settings.json is added after the flags are read, unless --with-settings is
+  # passed. It replaces ~/.claude/settings.json whole, and the global copy keeps
+  # machine-local settings (terminal hooks, model) that the repo's copy lacks.
 )
 
 # Claude Code's own data in ~/.claude: the names on the docs page "Explore the
@@ -77,6 +82,7 @@ MANAGED=(
 DRY_RUN=0
 PRUNE=1
 STRICT=0
+WITH_SETTINGS=0
 # By default, the checkout that holds this script (scripts/ is one level down).
 REPO="${GOCODE_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
@@ -85,6 +91,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run)   DRY_RUN=1 ;;
     --no-prune)  PRUNE=0 ;;
     --strict)    STRICT=1 ;;
+    --with-settings) WITH_SETTINGS=1 ;;
     --exclude)   [[ $# -ge 2 ]] || { echo "--exclude needs a path" >&2; exit 2; }
                  EXCLUDE+=("${2%/}"); shift ;;
     --exclude=*) v="${1#--exclude=}"; EXCLUDE+=("${v%/}") ;;
@@ -94,6 +101,8 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+# An explicit --exclude settings.json still wins over --with-settings.
+(( WITH_SETTINGS )) || EXCLUDE+=(settings.json)
 
 # A unit is copied whole, so excluding a path inside one can't stop that path
 # from being overwritten. Refuse the pattern instead.
@@ -239,7 +248,11 @@ for (( i = 0; i < ${#units[@]}; i++ )); do
     echo "skip    $unit  ($why)" >&2
     ustatus[i]=reserved
   elif matches "$unit" ${EXCLUDE[@]+"${EXCLUDE[@]}"}; then
-    echo "exclude $unit"
+    if [[ $unit == settings.json ]] && (( ! WITH_SETTINGS )); then
+      echo "exclude $unit  (by default; --with-settings syncs it)"
+    else
+      echo "exclude $unit"
+    fi
     ustatus[i]=excluded
   elif [[ $unit == skills/* ]] && ! grep -qxF "$unit/SKILL.md" <<<"${ufiles[i]}"; then
     echo "skip    $unit  (no SKILL.md)" >&2

@@ -106,11 +106,21 @@ chk "output style synced"          "$(yn "[[ -f $H/output-styles/terse.md ]]")" 
 chk "keybindings synced"           "$(yn "[[ -f $H/keybindings.json ]]")" "y"
 chk "launch.json synced"           "$(yn "[[ -f $H/launch.json ]]")" "y"
 chk "personal agent kept (merge)"  "$(cat "$H/agents/personal.md")" "my agent"
-chk "settings.json replaced"       "$(grep -c 'go test' "$H/settings.json")" "1"
 chk "CLAUDE.md replaced"           "$(cat "$H/CLAUDE.md")" "# GoCode instructions"
+chk "settings.json kept by default" "$(cat "$H/settings.json")" '{"model":"opus"}'
+chk "...and says how to sync it"   "$(grep -c '^exclude settings.json  (by default; --with-settings syncs it)' <<<"$out")" "1"
+chk "...and not in state"          "$(grep -cx settings.json "$ST")" "0"
+out="$(q --with-settings --exclude settings.json)"
+chk "--exclude beats --with-settings" "$(cat "$H/settings.json")" '{"model":"opus"}'
+out="$(q --with-settings)"
+chk "--with-settings replaces it"  "$(grep -c 'go test' "$H/settings.json")" "1"
 chk "replace announced (settings)" "$(grep -c '^replace settings.json' <<<"$out")" "1"
 chk "global-effect note shown"     "$(grep -c 'note: ~/.claude/settings.json now comes from the repo' <<<"$out")" "1"
-chk "note silent when unchanged"   "$(q | grep -c '^note: ~/.claude')" "0"
+chk "note silent when unchanged"   "$(q --with-settings | grep -c '^note: ~/.claude')" "0"
+echo '{"model":"mine"}' > "$H/settings.json"
+out="$(q)"
+chk "default again: untracked"     "$(grep -c '^untrack settings.json' <<<"$out")" "1"
+chk "...and left in place"         "$(cat "$H/settings.json")" '{"model":"mine"}'
 git -C "$R" rm -q .claude/agents/reviewer.md; commit; q >/dev/null
 chk "deleted agent pruned"         "$(yn "[[ -e $H/agents/reviewer.md ]]")" "n"
 chk "personal agent still kept"    "$(cat "$H/agents/personal.md")" "my agent"
@@ -150,13 +160,13 @@ chk "credentials untouched"        "$(cat "$H/.credentials.json")" "secret"
 chk "managed paths reported"       "$(grep -c 'Claude Code manages this' <<<"$out")" "3"
 
 echo "--- --exclude ---"
-echo '{"permissions":{"allow":["Bash(go vet:*)"]}}' > "$C/settings.json"; commit
-echo '{"model":"mine"}' > "$H/settings.json"
-out="$(q --exclude settings.json)"
-chk "--exclude: file untouched"    "$(cat "$H/settings.json")" '{"model":"mine"}'
-chk "--exclude: untracked, kept"   "$(grep -c '^untrack settings.json' <<<"$out")" "1"
-chk "--exclude: not in state"      "$(grep -cx settings.json "$ST")" "0"
-chk "--exclude: survives re-run"   "$(q --exclude settings.json >/dev/null; cat "$H/settings.json")" '{"model":"mine"}'
+echo '{"configurations":["repo"]}' > "$C/launch.json"; commit
+echo '{"configurations":["mine"]}' > "$H/launch.json"
+out="$(q --exclude launch.json)"
+chk "--exclude: file untouched"    "$(cat "$H/launch.json")" '{"configurations":["mine"]}'
+chk "--exclude: untracked, kept"   "$(grep -c '^untrack launch.json' <<<"$out")" "1"
+chk "--exclude: not in state"      "$(grep -cx launch.json "$ST")" "0"
+chk "--exclude: survives re-run"   "$(q --exclude launch.json >/dev/null; cat "$H/launch.json")" '{"configurations":["mine"]}'
 q --exclude='skills/wip*' >/dev/null
 chk "--exclude=glob keeps file"    "$(yn "[[ -f $H/skills/wip/SKILL.md ]]")" "y"
 chk "--exclude=glob untracks"      "$(grep -cx skills/wip "$ST")" "0"
@@ -185,7 +195,7 @@ else
 fi
 echo '{"bindings":[]}' > "$C/keybindings.json"; commit
 echo '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"$CLAUDE_PROJECT_DIR/x.sh"}]}]}}' > "$C/settings.json"; commit
-chk "CLAUDE_PROJECT_DIR warning"   "$(q | grep -c 'uses \$CLAUDE_PROJECT_DIR')" "1"
+chk "CLAUDE_PROJECT_DIR warning"   "$(q --with-settings | grep -c 'uses \$CLAUDE_PROJECT_DIR')" "1"
 PATH="$FAKEBIN:$PATH" "$BASH" "$SYNC" "$W/r/elsewhere" >/dev/null 2>&1
 chk "non-git dir refused"          "$?" "1"
 
