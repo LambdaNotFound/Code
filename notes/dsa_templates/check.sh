@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Regenerates lib.rs from the tag folders, then runs every check the
-# templates must pass: gofmt, go vet, go test, pytest (doctests), cargo test,
-# clippy with warnings denied and rustfmt. Exits non-zero if any fails.
+# templates must pass: gofmt, go vet, go test, pytest (doctests), the README
+# "Repo problems" check, cargo test, clippy with warnings denied and rustfmt.
+# Exits non-zero if any fails.
 set -u
 cd "$(dirname "$0")" || exit 1
 
@@ -31,6 +32,9 @@ fi
 run go vet ./...
 run go test ./...
 run pytest
+# -I keeps this folder off sys.path, where math/ and string/ would shadow the
+# standard library.
+run python3 -I check_repo_problems.py
 run cargo test --quiet --locked
 run cargo clippy --quiet --all-targets --locked -- -D warnings
 run rustfmt --check --edition 2024 lib.rs

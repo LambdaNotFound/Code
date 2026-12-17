@@ -103,7 +103,7 @@ One folder per `go/dsa/` tag, each turning the repo's solutions into reusable te
 - It is its own Go module (`dsatemplates`), Cargo crate (`dsa_templates`) and pytest project, independent of `go/`, `python/` and `rust/`. Run `./check.sh` there after any change; CI runs the same script. It regenerates `lib.rs` from the folders, so a new folder needs no manual registration.
 - Run plain `pytest`, not `python -m pytest`, which would let `math/` and `string/` shadow the standard library. Every folder keeps an `__init__.py` for the same reason.
 - `SLOT:` comments mark the lines that change per problem. Go examples are `Example*` functions with `// Output:`; Python tests are doctests; Rust tests sit in each file. Rust stays on `Cargo.toml`'s `rust-version` (1.85): no let-chains or newer std APIs. Clippy reads that version and won't suggest them, and CI tests on it.
-- A README's "Repo problems" column lists only problems solved in this repo.
+- A README's "Repo problems" column lists only problems solved in this repo, meaning problems with a root README row. `check.sh` enforces this with `check_repo_problems.py`; it cannot tell whether a problem sits in the right variant's row.
 
 ## Spaced-repetition practice (`spaced_repetition/`)
 

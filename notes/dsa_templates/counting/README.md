@@ -6,7 +6,7 @@ Use it for "the element that appears more than n/k times", for "the k most frequ
 |---|---|---|---|
 | Majority vote | `MajorityElement` · `majority_element` | cancel each vote with one against | 169 |
 | n/k majority | `MajorityElements` · `majority_elements` | k−1 candidates, then confirm | 229 (in binary_search) |
-| Bucket by frequency | `TopKFrequent` · `top_k_frequent` | a count is at most n, so index buckets by it | 347, 451 |
+| Bucket by frequency | `TopKFrequent` · `top_k_frequent` | a count is at most n, so index buckets by it | 347 |
 
 **Why voting works:** each cancellation removes one copy of the candidate and one other value. A value that fills more than half can't be cancelled out entirely. Without that guarantee the survivor means nothing, so verify it with a second pass.
 

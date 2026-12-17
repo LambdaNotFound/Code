@@ -5,9 +5,9 @@ Use it when the input is one or two large numbers rather than a collection, or w
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
 | Fast power | `MyPow` · `my_pow` | square the base, halve the exponent | 50 |
-| Modular power | `ModPow` · `mod_pow` | reduce after every multiply | (372, 1922) |
+| Modular power | `ModPow` · `mod_pow` | reduce after every multiply | (none in the repo) |
 | GCD / LCM | `GCD` `LCM` · `gcd` `lcm` | Euclid; LCM divides before it multiplies | 365 (in bfs) |
-| Sieve | `Sieve` · `sieve` | cross out from p², for p up to √n | (204) |
+| Sieve | `Sieve` · `sieve` | cross out from p², for p up to √n | (none in the repo) |
 
 Two repo problems are closed forms. Egg Drop with 2 eggs (1884) asks for the smallest k with k(k+1)/2 ≥ n. Points Inside a Circle (1828) tests (x−cx)² + (y−cy)² ≤ r², comparing squares so no `sqrt` is needed.
 

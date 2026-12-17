@@ -5,7 +5,7 @@ Use it to visit every cell or node reachable from a start: count regions, measur
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
 | Count regions | `NumIslands` · `num_islands` | each unvisited start is a new region; sink it | 200, 733 |
-| Measure regions | `MaxAreaOfIsland` · `max_area_of_island` | the fill returns what it measured | 695, 463, 827 |
+| Measure regions | `MaxAreaOfIsland` · `max_area_of_island` | the fill returns what it measured | 463, 827 |
 | Graph components | `CountComponents` · `count_components` | adjacency list + visited | 323 |
 
 Nested structures (339 Nested List Weight Sum, 341) are the same recursion over a tree that wasn't built explicitly: pass the depth down and sum on the way back. Cycle detection and ordering live in [topological_sort](../topological_sort/).

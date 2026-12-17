@@ -9,7 +9,7 @@ Use it when a problem asks for O(1) space over integers, says "every element app
 | XOR cancellation | `MissingNumber` · `missing_number` | `a^a = 0`, `a^0 = a` | 268 |
 | Reverse bits | `ReverseBits` · `reverse_bits` | shift out of one end, into the other | 190 |
 | Add without `+` | `GetSum` · `get_sum` | sum = `a^b`, carry = `(a&b)<<1` | 371 |
-| Isolate the lowest bit | `LowestSetBit` · `lowest_set_bit` | `x & -x` | (Fenwick tree, 260) |
+| Isolate the lowest bit | `LowestSetBit` · `lowest_set_bit` | `x & -x` | (Fenwick tree; none in the repo) |
 
 **Other identities worth knowing:** `x & 1` is the parity. `x >> k & 1` reads bit k. `x | 1<<k` sets it, `x &^ (1<<k)` in Go or `x & !(1<<k)` in Rust clears it, and `x ^ 1<<k` toggles it. `x > 0 && x&(x-1) == 0` tests for a power of two.
 

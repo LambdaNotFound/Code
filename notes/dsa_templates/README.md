@@ -60,6 +60,6 @@ cd notes/dsa_templates
 ./check.sh
 ```
 
-`check.sh` regenerates `lib.rs`, then runs `gofmt -l`, `go vet ./...`, `go test ./...`, `pytest`, `cargo test`, `cargo clippy --all-targets -- -D warnings` and `rustfmt --check`, and exits non-zero if any fails. Run `pytest` itself, not `python -m pytest`: the latter puts this folder on `sys.path`, where `math/` and `string/` shadow the standard library. CI's `templates` job in [build.yml](../../.github/workflows/build.yml) runs `check.sh` on Go 1.23 and Python 3.10, then tests the crate on Rust 1.85.
+`check.sh` regenerates `lib.rs`, then runs `gofmt -l`, `go vet ./...`, `go test ./...`, `pytest`, `check_repo_problems.py` (every number in a README's "Repo problems" column has a row in the [root README](../../README.md); write "(none in the repo)" for a pattern the repo doesn't use), `cargo test`, `cargo clippy --all-targets -- -D warnings` and `rustfmt --check`, and exits non-zero if any fails. Run `pytest` itself, not `python -m pytest`: the latter puts this folder on `sys.path`, where `math/` and `string/` shadow the standard library. CI's `templates` job in [build.yml](../../.github/workflows/build.yml) runs `check.sh` on Go 1.23 and Python 3.10, then tests the crate on Rust 1.85.
 
 To add a tag folder, create the five files above and run `./check.sh`; it adds the folder to `lib.rs`.

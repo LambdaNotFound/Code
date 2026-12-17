@@ -4,7 +4,7 @@ Use it for the **fewest steps** in an unweighted graph or grid, for distance fro
 
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
-| Grid, level by level | `ShortestPathGrid` · `shortest_path_grid` | one round per distance; mark on enqueue | 1091, 1293 |
+| Grid, level by level | `ShortestPathGrid` · `shortest_path_grid` | one round per distance; mark on enqueue | 1293 |
 | Multi-source | `MultiSourceDistances` · `multi_source_distances` | every source starts at distance 0 | 542, 994, 417 |
 | Implicit state graph | `ShortestPath` · `shortest_path` | generic state + `next` function | 127, 365, 815, 1197, 1293 |
 | Bidirectional | `BidirectionalBFS` · `bidirectional_bfs` | grow the smaller frontier; stop when they touch | 127 |

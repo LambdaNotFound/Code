@@ -7,7 +7,7 @@ Use it when a locally best choice provably never hurts: a choice you can swap in
 | Farthest reach | `CanJump` · `can_jump` | extend the reach; fail when i passes it | 55 |
 | Levels without a queue | `Jump` · `jump` | the next level ends at the farthest reach | 45, 1024 |
 | Running balance | `CanCompleteCircuit` · `can_complete_circuit` | a deficit at i rules out every start up to i | 134 |
-| Earliest end first | `EraseOverlapIntervals` · `erase_overlap_intervals` | keep the interval that frees up soonest | 435, 452 |
+| Earliest end first | `EraseOverlapIntervals` · `erase_overlap_intervals` | keep the interval that frees up soonest | 435 |
 | Undo with a heap | `ScheduleCourse` · `schedule_course` | take everything; on a violation, drop the worst so far | 630, 621 |
 
 Task Scheduler (621) is a counting formula, `max(n, (maxFreq-1)·(gap+1) + #maxFreq)`, or the same heap simulation.

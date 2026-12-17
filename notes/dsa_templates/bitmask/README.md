@@ -5,7 +5,7 @@ Use it when n ≤ ~20 and the state is **which items are used so far**, as in "v
 | Variant | Go · Python/Rust | State | Repo problems |
 |---|---|---|---|
 | Path over a subset | `ShortestTour` · `shortest_tour` | `dp[mask][last]` | TSP (`tsp.go`) |
-| Fill groups | `CanPartitionKSubsets` · `can_partition_k_subsets` | `dp[mask]` = fill of the open group | 698 |
+| Fill groups | `CanPartitionKSubsets` · `can_partition_k_subsets` | `dp[mask]` = fill of the open group | (none in the repo) |
 | Split into two sets | `Submasks` · `submasks` | `sub = (sub-1) & mask` | 465 (DP alternative to backtracking) |
 
 **Operations:** `mask >> i & 1` tests bit i, `mask | 1<<i` adds item i, `mask & (mask-1)` drops the lowest item, `(1<<n) - 1` is the full set, and `bits.OnesCount` / `bit_count()` / `count_ones()` give the size.

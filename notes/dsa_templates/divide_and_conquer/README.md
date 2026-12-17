@@ -4,8 +4,8 @@ Use it when a problem splits into independent halves whose answers combine cheap
 
 | Variant | Go · Python/Rust | Where the work is | Repo problems |
 |---|---|---|---|
-| Merge sort | `MergeSort` · `merge_sort` | combine: merge two sorted halves | 148, 912 |
-| Quicksort | `QuickSort` · `quick_sort` | split: partition around a pivot | 912 |
+| Merge sort | `MergeSort` · `merge_sort` | combine: merge two sorted halves | 148 |
+| Quicksort | `QuickSort` · `quick_sort` | split: partition around a pivot | 148 (`quick_sort.go`) |
 | Quickselect | `QuickSelect` · `quick_select` | split, then keep one side | 215 |
 
 Building a balanced BST from sorted input (108, 109) is the same split at the middle; see [bst](../bst/). Merging k lists pairwise (23) is merge sort's combine step applied to lists.

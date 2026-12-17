@@ -145,8 +145,8 @@ jobs:
 
   # notes/dsa_templates/ is its own Go module, Cargo crate and pytest project.
   # check.sh is the one list of its checks (gofmt, vet, go test, doctests,
-  # cargo test, clippy with warnings denied, rustfmt), so CI runs it rather
-  # than repeating them here.
+  # the README "Repo problems" check, cargo test, clippy with warnings denied,
+  # rustfmt), so CI runs it rather than repeating them here.
   templates:
     name: DSA templates
     runs-on: ubuntu-latest

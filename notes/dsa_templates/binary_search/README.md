@@ -4,8 +4,8 @@ Use it when the input is sorted or rotated, or when you are asked for the minimu
 
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
-| Lower bound | `LowerBound` · `lower_bound` | first index where the predicate turns true | 34, 35, 704, 278, 74 |
-| Search on the answer | `FirstTrue` · `first_true` | guess a value, test it with a feasibility check | 475, 1235, 778 |
+| Lower bound | `LowerBound` · `lower_bound` | first index where the predicate turns true | 34, 704, 278, 74, 229, 475, 1235 |
+| Search on the answer | `FirstTrue` · `first_true` | guess a value, test it with a feasibility check | 778 |
 | Rotated search | `SearchRotated` · `search_rotated` | one half is always sorted | 33, 81 |
 | Rotated minimum | `FindMinRotated` · `find_min_rotated` | compare `mid` with the right end | 153, 154 |
 

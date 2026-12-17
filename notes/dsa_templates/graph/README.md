@@ -5,7 +5,7 @@ Before you pick a traversal, decide what the nodes and edges are. Words become n
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
 | Edge list → adjacency | `BuildAdjacency` · `build_adjacency` | `adj[u]` lists u's neighbors; both ways if undirected | (start of most graph problems) |
-| Two-coloring | `IsBipartite` · `is_bipartite` | neighbors get opposite colors; a clash is an odd cycle | 785, 886 |
+| Two-coloring | `IsBipartite` · `is_bipartite` | neighbors get opposite colors; a clash is an odd cycle | (none in the repo) |
 | Deep copy | `CloneGraph` · `clone_graph` | an original→clone map is both visited set and lookup | 133 (`graph.go`), 138 |
 
 **Choosing the traversal**
