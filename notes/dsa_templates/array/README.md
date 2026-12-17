@@ -4,9 +4,9 @@ Use it for interval problems (merge, intersect, count overlaps), for "find the m
 
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
-| Merge intervals | `Merge` · `merge` | sort by start; extend the last one or open a new one | 56, 57, 435 |
+| Merge intervals | `Merge` · `merge` | sort by start; extend the last one or open a new one | 56, 57, 435, 252, 759 |
 | Intersect two lists | `Intersect` · `intersect` | overlap = `[max starts, min ends]`; advance the earlier end | 986, 1229 |
-| Sweep line | `MaxOverlap` · `max_overlap` | +1/−1 events, ends before starts on a tie | 253, 1094, 759, 252 |
+| Sweep line | `MaxOverlap` · `max_overlap` | +1/−1 events, ends before starts on a tie | 253, 1094 |
 | Cyclic sort | `FirstMissingPositive` · `first_missing_positive` | value `v` belongs at index `v-1` | 41 |
 | Reverse to rotate | `Rotate` · `rotate` | reverse all, then each part | 189 |
 

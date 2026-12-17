@@ -7,7 +7,7 @@ Use it for the longest or shortest contiguous subarray or substring meeting a co
 | Longest valid window | `LongestKDistinct` · `longest_k_distinct` | shrink while invalid, then record | 340, 3, 424, 1004, 395 |
 | Shortest valid window | `MinSubArrayLen` · `min_sub_array_len` | record and shrink while valid | 209 |
 | Cover a multiset | `MinWindow` · `min_window` | `need` counts plus a `missing` total | 76, 30 |
-| Fixed size | `FindAnagrams` · `find_anagrams` | add the entering element, drop the one k back | 438, 219 |
+| Fixed size | `FindAnagrams` · `find_anagrams` | add the entering element, drop the one k back | 438 |
 
 **The skeleton**
 ```

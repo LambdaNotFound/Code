@@ -7,7 +7,7 @@ Linked list problems test pointer bookkeeping, not algorithms. Four moves cover 
 | Reverse | `Reverse` · `reverse` | save next, point back, advance | 206, 24, 25, 234, 143 |
 | Middle | `Middle` · `middle` | fast takes two steps per slow step | 876, 234, 148 |
 | Cycle start | `DetectCycle` · `detect_cycle` | Floyd: meet, then walk from head and the meeting point together | 141 |
-| Gap of n | `RemoveNthFromEnd` · `remove_nth_from_end` | lead starts n+1 ahead of trail | 19, 61 |
+| Gap of n | `RemoveNthFromEnd` · `remove_nth_from_end` | lead starts n+1 ahead of trail | 19 |
 | Dummy + merge | `MergeTwo` · `merge_two` | the dummy removes every head special case | 21, 2, 328, 148 |
 
 Copy List with Random Pointer (138) maps each original to its copy, the same move as [graph](../graph/)'s `CloneGraph`, or interleaves copies into the list. LRU Cache (146) is a doubly linked list plus a map; see [design](../design/).

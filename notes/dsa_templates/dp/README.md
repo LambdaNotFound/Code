@@ -55,7 +55,7 @@ All three languages test every version against the naive one on every small arra
 |---|---|---|---|---|
 | Linear | [linear](linear.go) | dp[i] over a prefix or ending at i | `DecodeWays`, `MaxSubArray` (Kadane), `MaxProduct`, `WordBreak` | 198, 213, 91, 53, 152, 139, 140, 55, 45 |
 | Knapsack | [knapsack](knapsack.go) | dp[capacity] over items | `Knapsack01`, `CanPartition`, `FindTargetSumWays`, `CoinChange`, `CountCombinations`, `CountOrderings` | 416, 494, 322, 518, 377, 39 |
-| Two sequences | [sequences](sequences.go) | dp[i][j] over `a[:i]`, `b[:j]` | `LongestCommonSubsequence`, `LCSString`, `MinDistance`, `IsMatch`, `LengthOfLIS` | 1143, 718, 44, 300, 1048 |
+| Two sequences | [sequences](sequences.go) | dp[i][j] over `a[:i]`, `b[:j]`; for LIS, dp[i] ends at i | `LongestCommonSubsequence`, `LCSString`, `MinDistance`, `IsMatch`, `LengthOfLIS` | 1143, 718, 44, 300, 1048 |
 | Grid | [grid](grid.go) | dp[r][c] from above and left | `UniquePathsWithObstacles`, `MinPathSum`, `MaximalSquare` | 62, 64, 221 |
 | Interval | [interval](interval.go) | dp[i][j] over `s[i..j]` | `CountSubstrings`, `LongestPalindromeSubseq`, `MaxCoins` | 647, 5 |
 | State machine | [state_machine](state_machine.go) | a few named states per step | `MaxProfitCooldown`, `MaxProfitFee`, `MaxProfitK` | 121 |

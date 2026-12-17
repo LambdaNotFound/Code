@@ -4,7 +4,7 @@ Use it whenever you would otherwise search: "have I seen the value that complete
 
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
-| Complement lookup | `TwoSum` · `two_sum` | look up the partner, then store yourself | 1, 217 |
+| Complement lookup | `TwoSum` · `two_sum` | look up the partner, then store yourself | 1, 217, 219 |
 | Canonical key | `GroupAnagrams` · `group_anagrams` | map each item to a form its class shares | 49, 1152 |
 | Run starts | `LongestConsecutive` · `longest_consecutive` | count only from values whose predecessor is missing | 128 |
 | Fixed-alphabet count | `CanConstruct` · `can_construct` | `[26]int` instead of a map | 383, 242, 36 |

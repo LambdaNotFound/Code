@@ -6,8 +6,8 @@ Use it for traversal orders (spiral, diagonal), in-place transforms (rotate, tra
 |---|---|---|---|
 | Spiral | `SpiralOrder` · `spiral_order` | four bounds shrink after each side | 54 |
 | Rotate | `Rotate` · `rotate` | transpose, then reverse each row | 48 |
-| In-place markers | `SetZeroes` · `set_zeroes` | row 0 and column 0 store the marks; flags save their own state | 73 |
-| Staircase search | `SearchSorted` · `search_sorted` | from the top-right, each step drops a row or a column | 240, 74 (in [binary_search](../../../go/dsa/binary_search/)) |
+| In-place markers | `SetZeroes` · `set_zeroes` | row 0 and column 0 store the marks; flags save their own state | 73 (the repo keeps O(m + n) flag arrays instead) |
+| Staircase search | `SearchSorted` · `search_sorted` | from the top-right, each step drops a row or a column | 240 (in [binary_search](../../../go/dsa/binary_search/)) |
 
 Sparse Matrix Multiplication (311, in the repo) skips zero entries: for each nonzero `a[i][k]`, loop over the nonzeros of row k in b. Game of Life ([simulation](../simulation/)) uses the same in-place trick as `SetZeroes`, storing the next state in spare bits.
 

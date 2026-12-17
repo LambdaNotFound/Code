@@ -4,7 +4,7 @@ Use it when a problem asks for O(1) space over integers, says "every element app
 
 | Trick | Go · Python/Rust | Identity | Repo problems |
 |---|---|---|---|
-| Clear the lowest set bit | `HammingWeight` · `hamming_weight` | `x & (x-1)` | 191 |
+| Clear the lowest set bit | `HammingWeight` · `hamming_weight` | `x & (x-1)` | 191 (the repo shifts one bit at a time instead) |
 | DP on bits | `CountBits` · `count_bits` | `bits(i) = bits(i>>1) + (i&1)` | 338 |
 | XOR cancellation | `MissingNumber` · `missing_number` | `a^a = 0`, `a^0 = a` | 268 |
 | Reverse bits | `ReverseBits` · `reverse_bits` | shift out of one end, into the other | 190 |

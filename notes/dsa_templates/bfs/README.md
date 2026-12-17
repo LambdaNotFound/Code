@@ -6,8 +6,8 @@ Use it for the **fewest steps** in an unweighted graph or grid, for distance fro
 |---|---|---|---|
 | Grid, level by level | `ShortestPathGrid` · `shortest_path_grid` | one round per distance; mark on enqueue | 1293 |
 | Multi-source | `MultiSourceDistances` · `multi_source_distances` | every source starts at distance 0 | 542, 994, 417 |
-| Implicit state graph | `ShortestPath` · `shortest_path` | generic state + `next` function | 127, 365, 815, 1197, 1293 |
-| Bidirectional | `BidirectionalBFS` · `bidirectional_bfs` | grow the smaller frontier; stop when they touch | 127 |
+| Implicit state graph | `ShortestPath` · `shortest_path` | generic state + `next` function | 127, 365, 815, 1293 |
+| Bidirectional | `BidirectionalBFS` · `bidirectional_bfs` | grow the smaller frontier; stop when they touch | 127, 1197 |
 
 **Modeling the state:** a state is everything that decides what moves come next. For 1293 that's `(r, c, eliminations left)`; for 815 it's a bus route rather than a stop; for 365 it's the pair of jug levels. Once the state is right, every one of these problems is `ShortestPath`.
 

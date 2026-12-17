@@ -4,7 +4,7 @@ Use it for the string problems that are not [sliding_window](../sliding_window/)
 
 | Variant | Go · Python/Rust | Key idea | Repo problems |
 |---|---|---|---|
-| Expand around centre | `LongestPalindrome` · `longest_palindrome` | 2n − 1 centres, grow while ends match | 5, 647 (in [dp](../../../go/dsa/dp/)) |
+| Expand around centre | `LongestPalindrome` · `longest_palindrome` | 2n − 1 centres, grow while ends match | 5, 647 (the repo uses the interval DP in [dp](../../../go/dsa/dp/) instead) |
 | Two pointers with a skip | `ValidPalindrome` · `valid_palindrome` | at the first mismatch, try each skip once | 680, 125 |
 | Digit arithmetic | `AddStrings` · `add_strings` | last digit first, carry, reverse; any base | 415, 67 |
 | Parse and clamp | `MyAtoi` · `my_atoi` | spaces, sign, digits; clamp the moment it overflows | 8 |

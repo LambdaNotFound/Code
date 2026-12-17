@@ -8,7 +8,7 @@ Almost every tree problem is one recursion: **what does a node need from its chi
 | Top-down state | `PathSum` · `path_sum` | pass sums, bounds or paths down as arguments | 113, 1026 |
 | Level order | `LevelOrder` · `level_order` | one round per level | 102, 103, 199, 958, 863 |
 | In-order iterator | `Inorder` · `inorder` · `Inorder` | stack the left spine; pop, visit, go right | 94, 144, 145, 230 |
-| LCA | `LowestCommonAncestor` · `lowest_common_ancestor` | return a found node upward; the first node with both | 236, 1026 |
+| LCA | `LowestCommonAncestor` · `lowest_common_ancestor` | return a found node upward; the first node with both | 236 |
 | Build from traversals | `BuildTree` · `build_tree` | preorder gives the root, inorder splits it | 105 |
 
 **Bottom-up or top-down?** If the answer at a node depends on its subtrees (height, sum, "is balanced"), go bottom-up and return it. If it depends on the path from the root (running sum, ancestor min/max), go top-down and pass it in. When the answer can bend through a node but the parent can only extend one branch, return one value and keep the answer in a variable outside the recursion.
