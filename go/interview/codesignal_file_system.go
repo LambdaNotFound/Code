@@ -89,16 +89,18 @@ type UserV1 struct {
  *   level 3: per-user ownership with capacity limits (AddUser,
  *            AddFileByUser tracks usage by summing owned file sizes)
  *   level 4: UpdateCapacity evicts largest-file-first (name-desc tie-break)
- *            until under the new cap; CopyFile respects owner capacity;
- *            Compress/DecompressFile halve/restore size via originalSize
+ *            until under the new cap; CopyFile respects owner capacity and
+ *            copies a compressed file as compressed; Compress/DecompressFile
+ *            halve/restore size via originalSize, and DecompressFile fails
+ *            when the restored size would exceed the owner's capacity
  *
  * Storage: files map[name]*FileV1 for O(1) lookup, cross-referenced by
  * users[id].files map[name]*FileV1 (same pointers) so per-user usage can
  * be recomputed by summing that user's file map without touching fs.files.
  *
  * Complexity: AddFile/GetFileSize/DeleteFile/CopyFile/Compress/Decompress
- * are O(1) (O(u) for AddFileByUser/CopyFile's capacity scan, u = user's
- * file count). FindFiles is O(n log n). UpdateCapacity is O(u^2) worst
+ * are O(1) (O(u) for the capacity scan in AddFileByUser, CopyFile and
+ * DecompressFile, u = user's file count). FindFiles is O(n log n). UpdateCapacity is O(u^2) worst
  * case (linear victim scan repeated per eviction).
  */
 type ProgressiveFS struct {
@@ -128,7 +130,8 @@ func (fs *ProgressiveFS) GetFileSize(name string) *int {
 	if !ok {
 		return nil
 	}
-	return &f.size
+	size := f.size // a copy, since CompressFile changes f.size in place
+	return &size
 }
 
 func (fs *ProgressiveFS) DeleteFile(name string) bool {
@@ -264,6 +267,7 @@ func (fs *ProgressiveFS) CopyFile(fromName, toName string) bool {
 		name:         toName,
 		size:         src.size,
 		originalSize: src.originalSize,
+		compressed:   src.compressed,
 		ownerId:      src.ownerId,
 	}
 	fs.files[toName] = f
@@ -287,6 +291,17 @@ func (fs *ProgressiveFS) DecompressFile(name string) bool {
 	f, ok := fs.files[name]
 	if !ok || !f.compressed {
 		return false
+	}
+	// Check owner capacity if owned
+	if f.ownerId != "" {
+		u := fs.users[f.ownerId]
+		used := 0
+		for _, owned := range u.files {
+			used += owned.size
+		}
+		if used-f.size+f.originalSize > u.capacity {
+			return false
+		}
 	}
 	f.size = f.originalSize
 	f.compressed = false
@@ -314,10 +329,11 @@ type FileSnapshot struct {
  *            (panics on upload-name conflict or copy of a dead/missing
  *            source, rather than returning a bool/error)
  *   level 4: saveSnapshot deep-copies the whole file map after every
- *            mutation; Rollback finds the latest snapshot at or before a
- *            timestamp and restores it, shifting each restored file's
- *            expireAt forward by the elapsed time so TTLs measured from
- *            the rollback point behave as if they'd been ticking all along
+ *            mutation; Rollback(t) restores the state as it stood at t,
+ *            from the latest snapshot at or before t. expireAt is an
+ *            absolute time, so a file still alive at t keeps it unchanged,
+ *            and one that had expired by t stays gone. Snapshots after t
+ *            are dropped: a later Rollback can't bring back undone changes
  *
  * Complexity: FileUpload/FileGet/FileCopy are O(1) plus O(n) for the
  * post-mutation snapshot copy (n = live file count). FileSearch is
@@ -436,25 +452,21 @@ func (fs *FileServer) saveSnapshot(timestamp int) {
 
 func (fs *FileServer) Rollback(timestamp int) {
 	// find latest snapshot at or before timestamp
-	var target *FileSnapshot
-	for i := len(fs.snapshots) - 1; i >= 0; i-- {
-		if fs.snapshots[i].timestamp <= timestamp {
-			target = &fs.snapshots[i]
-			break
-		}
+	last := len(fs.snapshots) - 1
+	for last >= 0 && fs.snapshots[last].timestamp > timestamp {
+		last--
 	}
-	if target == nil {
+	if last < 0 {
 		return
 	}
+	fs.snapshots = fs.snapshots[:last+1]
 
-	// Restore, recalculating expireAt
 	fs.files = make(map[string]*FileV2)
-	elapsed := timestamp - target.timestamp
-	for k, f := range target.files {
-		restored := *f
-		if restored.expireAt != 0 {
-			restored.expireAt += elapsed // shift expiry forward by elapsed time
+	for k, f := range fs.snapshots[last].files {
+		if f.expireAt != 0 && timestamp >= f.expireAt {
+			continue // expired between the snapshot and timestamp
 		}
+		restored := *f
 		fs.files[k] = &restored
 	}
 }

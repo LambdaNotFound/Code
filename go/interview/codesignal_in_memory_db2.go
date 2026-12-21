@@ -117,17 +117,22 @@ func (db *InMemoryDB) scanByPrefixAt(key, prefix string, timestamp int) []string
 	if !ok {
 		return []string{}
 	}
-	var result []string
+	fields := make([]string, 0, len(rec))
 	for field, e := range rec {
 		// skip expired
 		if e.expireAt != 0 && timestamp >= e.expireAt {
 			continue
 		}
 		if strings.HasPrefix(field, prefix) {
-			result = append(result, field+"("+e.value+")")
+			fields = append(fields, field)
 		}
 	}
-	sort.Strings(result)
+	sort.Strings(fields) // by field, before "(value)" is added; see formatAndSort
+
+	var result []string
+	for _, field := range fields {
+		result = append(result, field+"("+rec[field].value+")")
+	}
 	return result
 }
 

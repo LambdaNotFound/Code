@@ -7,7 +7,7 @@ import (
 
 /**
  * InMemoryDBV1 — level 1 baseline of the in-memory key/field/value store
- * (see InMemoryDB in in_memory_db2.go for the TTL + backup levels).
+ * (see InMemoryDB in codesignal_in_memory_db2.go for the TTL + backup levels).
  *
  * Storage: two-level map, records[key][field] = value. No ordering is
  * maintained on write; Scan/ScanByPrefix build and sort their output
@@ -15,7 +15,7 @@ import (
  *
  * Complexity: Set/Get/Delete are O(1) average (map access). Scan and
  * ScanByPrefix are O(f log f) where f is the number of fields under key,
- * dominated by sort.Strings.
+ * dominated by sorting the fields.
  */
 type InMemoryDBV1 struct {
 	records map[string]map[string]string // key -> field -> value
@@ -77,12 +77,19 @@ func (db *InMemoryDBV1) ScanByPrefix(key, prefix string) []string {
 
 // shared helper
 func formatAndSort(rec map[string]string, prefix string) []string {
-	var result []string
-	for field, value := range rec {
+	fields := make([]string, 0, len(rec))
+	for field := range rec {
 		if strings.HasPrefix(field, prefix) {
-			result = append(result, field+"("+value+")")
+			fields = append(fields, field)
 		}
 	}
-	sort.Strings(result) // lexicographic on field name, and since format is "field(value)", this works
+	// Sort the fields, not the formatted strings: ' ' and '!' come before '(',
+	// so "a b(2)" would sort ahead of "a(1)".
+	sort.Strings(fields)
+
+	var result []string
+	for _, field := range fields {
+		result = append(result, field+"("+rec[field]+")")
+	}
 	return result
 }
