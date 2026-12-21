@@ -1,10 +1,10 @@
 # To-do
 
-Open work in this repo, kept by hand. Last updated 12-16-2026.
+Open work in this repo, kept by hand. Last updated 12-21-2026.
 
 ## Translating `go/dsa`: done
 
-All 34 tag folders were reviewed in Go and translated into `python/dsa/` and `rust/dsa/` between 11-26 and 12-14-2026, one commit per step. 279 and 2048, which had only Python solutions, gained Go and Rust on 12-15-2026. The README has 287 rows: 285 with a source in `go/dsa/`, plus 631 Design Excel Sum Formula (`go/design/lld/excel.go`, Go only) and 407 Trapping Rain Water II (`go/interview/otterai_trap_rain_water.go`, translated into `python/interview/` and `rust/interview/`). `bitmask` holds TSP, which is not a LeetCode problem, so it has no row.
+All 34 tag folders were reviewed in Go and translated into `python/dsa/` and `rust/dsa/` between 11-26 and 12-14-2026, one commit per step. 279 and 2048, which had only Python solutions, gained Go and Rust on 12-15-2026. 7, 9, 658 and 1730, which the practice deck had but the repo did not, were added in all three languages on 12-21-2026. The README has 291 rows: 289 with a source in `go/dsa/`, plus 631 Design Excel Sum Formula (`go/design/lld/excel.go`, Go only) and 407 Trapping Rain Water II (`go/interview/otterai_trap_rain_water.go`, translated into `python/interview/` and `rust/interview/`). `bitmask` holds TSP, which is not a LeetCode problem, so it has no row.
 
 Left untranslated on purpose: the problems in the next section, and `shortest_path/generic_heap.go`, an adapter for Go's `container/heap`. Every alternative solution Go has is translated, or its Python or Rust file says why not.
 
@@ -54,6 +54,7 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [ ] 1229 Meeting Scheduler
 - [ ] 1429 First Unique Number
 - [ ] 1570 Dot Product of Two Sparse Vectors
+- [ ] 1730 Shortest Path to Get Food
 
 ## Known issues
 
@@ -75,3 +76,5 @@ LeetCode hides a premium problem's languages from a logged-out request. To check
 - [x] `spaced_repetition/test_sr.py` ran in no CI job, though `sr.py` runs on GitHub every day. A `Spaced repetition` job in `build.yml` runs it since 12-16-2026.
 - [x] The DSA templates' READMEs cited 15 problems the repo doesn't solve in their "Repo problems" columns (35, 40, 204, 260, 372, 451, 452, 695, 698, 701, 785, 886, 912, 1091, 1922), against the rule in CLAUDE.md, and `binary_search/README.md` listed 475 and 1235 under search on the answer, though the repo solves both with an upper-bound search. Fixed 12-16-2026; `check.sh` now runs `check_repo_problems.py`, which fails on a citation with no root README row.
 - [x] A pass over all 239 template citations against the repo's own solutions moved those filed under a variant their solution doesn't use: 252 and 759 to merge intervals (both merge), 1197 to bidirectional BFS, 219 to hash-table complement lookup, and dropped 1026 from LCA, 621 from undo-with-a-heap, 61 from gap-of-n, 74 from staircase search, and 229 and 365 from counting's and math's rows. 73, 191, 347 and 5/647 stay, marked with the approach the repo uses instead. 12-16-2026; `check_repo_problems.py` can't catch this kind, so recheck by hand when a README row changes.
+- [x] `go/interview` was reviewed 12-21-2026, and the bugs found were fixed with tests: the CodeSignal file server's rollback, overdue payments and merged histories in the banking system, a recipe history that nothing recorded, a nil map in the notification limiter, and smaller ones listed in the commit. `task_management.go` and `track_user_login.go`, commented out whole, are code again.
+- [ ] Three `go/interview` files leave a question only the original problem statement can answer: `affirm_user_offer.go` never lists an offer a user hasn't redeemed yet, `graph_coloring.go` treats 0° and 355° as far apart, and `affirm_transaction_counter.go` counts a transaction from exactly 3600 seconds ago while its commented-out alternative doesn't. Two readings were chosen without the statement: `ProgressiveFS.DecompressFile` fails when the owner lacks the capacity, and a merged bank account's past balance is the sum of both.
