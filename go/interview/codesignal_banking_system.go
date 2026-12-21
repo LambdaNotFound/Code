@@ -32,7 +32,8 @@ type Payment struct {
  *   level 3: delayed/scheduled Payments, lazily applied via processPending
  *            (called at the top of every operation) instead of a timer
  *   level 4: per-account balance history (BalanceSnapshot) for point-in-time
- *            GetBalance, and MergeAccounts combining two accounts' state
+ *            GetBalance, and MergeAccounts combining two accounts' state,
+ *            where the merged history is the sum of both balances over time
  *
  * Storage: accounts map[id]*Account for O(1) lookup; payments kept in a
  * single slice ordered by creation time and scanned+filtered on each
@@ -40,10 +41,11 @@ type Payment struct {
  * are just flagged in place.
  *
  * Complexity: CreateAccount/Deposit/Transfer/GetBalance are O(1) plus the
- * O(p) cost of processPending (p = total payments ever scheduled) and,
- * for GetBalance, O(h) to scan an account's history (h = snapshot count).
+ * O(p + d log d) cost of processPending (p = total payments ever scheduled,
+ * d = those now due) and, for GetBalance, O(h) to scan an account's history
+ * (h = snapshot count).
  * TopSpenders is O(a log a) (a = number of accounts) for the sort.
- * MergeAccounts is O(h1+h2) to merge and re-sort combined history.
+ * MergeAccounts is O(h1+h2) to merge the two histories.
  */
 type BankingSystem struct {
 	accounts map[string]*Account
@@ -66,14 +68,18 @@ func NewBankingSystem() *BankingSystem {
 
 // level 3 Call this at the start of every operation
 func (b *BankingSystem) processPending(timestamp int) {
+	var due []*Payment
 	for _, p := range b.payments {
-		if p.canceled || p.executed {
-			continue
+		if !p.canceled && !p.executed && p.executeAt <= timestamp {
+			due = append(due, p)
 		}
-		if p.executeAt > timestamp {
-			continue
-		}
-		// Execute in creation order (slice is already ordered)
+	}
+	// Execute by due time, then in creation order (a stable sort keeps it).
+	// Out of order, a payment could be refused for a balance spent later, and
+	// the history would no longer be ordered by timestamp.
+	sort.SliceStable(due, func(i, j int) bool { return due[i].executeAt < due[j].executeAt })
+
+	for _, p := range due {
 		acc, ok := b.accounts[p.accountId]
 		if !ok || acc.balance < p.amount {
 			p.executed = true // skip but mark done
@@ -110,7 +116,8 @@ func (b *BankingSystem) Deposit(timestamp int, accountId string, amount int) *in
 	}
 	acc.balance += amount
 	acc.recordSnapshot(timestamp) // level 4
-	return &acc.balance
+	balance := acc.balance        // a copy, so later operations can't change it
+	return &balance
 }
 
 func (b *BankingSystem) Transfer(timestamp int, sourceId, targetId string, amount int) *int {
@@ -136,7 +143,8 @@ func (b *BankingSystem) Transfer(timestamp int, sourceId, targetId string, amoun
 
 	target.balance += amount
 	target.recordSnapshot(timestamp) // level 4
-	return &source.balance
+	balance := source.balance
+	return &balance
 }
 
 // level 2
@@ -213,18 +221,13 @@ func (b *BankingSystem) MergeAccounts(timestamp int, accountId1, accountId2 stri
 		return false
 	}
 
-	// Merge balance
+	// Merge history, then balance
+	acc1.history = mergeHistories(acc1.history, acc2.history)
 	acc1.balance += acc2.balance
 	acc1.recordSnapshot(timestamp)
 
 	// Merge outgoing
 	acc1.outgoing += acc2.outgoing
-
-	// Merge history — combine and sort by timestamp
-	acc1.history = append(acc1.history, acc2.history...)
-	sort.Slice(acc1.history, func(i, j int) bool {
-		return acc1.history[i].timestamp < acc1.history[j].timestamp
-	})
 
 	// Move pending payments from acc2 to acc1
 	for _, p := range b.payments {
@@ -235,6 +238,25 @@ func (b *BankingSystem) MergeAccounts(timestamp int, accountId1, accountId2 stri
 
 	delete(b.accounts, accountId2)
 	return true
+}
+
+// mergeHistories adds two balance histories: at every timestamp in either one,
+// the result holds the sum of both balances (0 before an account existed).
+func mergeHistories(h1, h2 []BalanceSnapshot) []BalanceSnapshot {
+	merged := make([]BalanceSnapshot, 0, len(h1)+len(h2))
+	balance1, balance2 := 0, 0
+	for i, j := 0, 0; i < len(h1) || j < len(h2); {
+		var timestamp int
+		if j == len(h2) || i < len(h1) && h1[i].timestamp <= h2[j].timestamp {
+			timestamp, balance1 = h1[i].timestamp, h1[i].balance
+			i++
+		} else {
+			timestamp, balance2 = h2[j].timestamp, h2[j].balance
+			j++
+		}
+		merged = append(merged, BalanceSnapshot{timestamp: timestamp, balance: balance1 + balance2})
+	}
+	return merged
 }
 
 func (b *BankingSystem) GetBalance(timestamp int, accountId string, timeAt int) *int {

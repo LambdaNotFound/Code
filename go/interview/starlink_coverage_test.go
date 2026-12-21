@@ -1,6 +1,8 @@
 package interview
 
 import (
+	"math/bits"
+	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -57,4 +59,35 @@ func Test_minStationsCover(t *testing.T) {
 func Test_minStationsCoverTest(t *testing.T) {
 	// covers the demo driver function
 	minStationsCoverTest()
+}
+
+func Test_minStationsCover_matchesBruteForce(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+	for round := 0; round < 2000; round++ {
+		stations := make([]Station, rng.Intn(8))
+		for i := range stations {
+			stations[i] = Station{id: i, pos: float64(rng.Intn(20)), reach: float64(1 + rng.Intn(5))}
+		}
+		// covers reports whether these stations leave no gap in [0, 20].
+		covers := func(mask int) bool {
+			frontier := 0.0
+			for moved := true; moved && frontier < 20; {
+				moved = false
+				for i, s := range stations {
+					if mask>>i&1 == 1 && s.left() <= frontier && s.right() > frontier {
+						frontier, moved = s.right(), true
+					}
+				}
+			}
+			return frontier >= 20
+		}
+		want := -1
+		for mask := 0; mask < 1<<len(stations); mask++ {
+			if n := bits.OnesCount(uint(mask)); covers(mask) && (want == -1 || n < want) {
+				want = n
+			}
+		}
+		got, _ := minStationsCover(0, 20, append([]Station{}, stations...))
+		assert.Equal(t, want, got, "%v", stations)
+	}
 }

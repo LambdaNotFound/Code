@@ -471,3 +471,65 @@ func Test_BankingSystem_GetBalance(t *testing.T) {
 		})
 	}
 }
+
+// Payments due at different times but applied by one later call must run in the
+// order they fell due, not the order they were scheduled.
+func Test_BankingSystem_PaymentsRunInDueOrder(t *testing.T) {
+	t.Run("history_is_in_time_order", func(t *testing.T) {
+		b := NewBankingSystem()
+		b.CreateAccount(1, "a")
+		b.Deposit(2, "a", 100)
+		b.SchedulePayment(3, "a", 30, 17) // due at 20
+		b.SchedulePayment(4, "a", 50, 11) // due at 15
+		for _, want := range []struct{ at, balance int }{{14, 100}, {15, 50}, {19, 50}, {20, 20}} {
+			assert.Equal(t, want.balance, *b.GetBalance(30, "a", want.at), "at %d", want.at)
+		}
+	})
+	t.Run("the_earlier_due_payment_gets_the_money", func(t *testing.T) {
+		b := NewBankingSystem()
+		b.CreateAccount(1, "a")
+		b.Deposit(2, "a", 100)
+		b.SchedulePayment(3, "a", 100, 17) // due at 20
+		b.SchedulePayment(4, "a", 60, 11)  // due at 15
+		assert.Equal(t, []string{"a(60)"}, b.TopSpenders(30, 1))
+	})
+	t.Run("ties_run_in_creation_order", func(t *testing.T) {
+		b := NewBankingSystem()
+		b.CreateAccount(1, "a")
+		b.Deposit(2, "a", 100)
+		b.SchedulePayment(3, "a", 70, 7) // both due at 10
+		b.SchedulePayment(4, "a", 60, 6)
+		assert.Equal(t, []string{"a(70)"}, b.TopSpenders(30, 1))
+	})
+}
+
+func Test_BankingSystem_MergeAccounts_History(t *testing.T) {
+	b := NewBankingSystem()
+	b.CreateAccount(1, "a")
+	b.CreateAccount(3, "b")
+	b.Deposit(4, "a", 100)
+	b.Deposit(5, "b", 7)
+	b.Deposit(8, "a", 10)
+	b.Deposit(8, "b", 20)
+	b.MergeAccounts(10, "a", "b")
+	b.Deposit(12, "a", 1)
+
+	assert.Nil(t, b.GetBalance(20, "a", 0))
+	assert.Nil(t, b.GetBalance(20, "b", 9))
+	for _, want := range []struct{ at, balance int }{
+		{1, 0}, {3, 0}, {4, 100}, {5, 107}, {7, 107}, {8, 137}, {10, 137}, {12, 138},
+	} {
+		assert.Equal(t, want.balance, *b.GetBalance(20, "a", want.at), "at %d", want.at)
+	}
+}
+
+func Test_BankingSystem_ReturnedBalancesDoNotChange(t *testing.T) {
+	b := NewBankingSystem()
+	b.CreateAccount(1, "a")
+	b.CreateAccount(1, "b")
+	deposited := b.Deposit(2, "a", 100)
+	left := b.Transfer(3, "a", "b", 40)
+	b.Deposit(4, "a", 1000)
+	assert.Equal(t, 100, *deposited)
+	assert.Equal(t, 60, *left)
+}

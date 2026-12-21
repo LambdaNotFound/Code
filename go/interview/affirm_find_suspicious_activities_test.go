@@ -1,6 +1,8 @@
 package interview
 
 import (
+	"math/rand"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -70,4 +72,40 @@ func Test_findSuspiciousActivities(t *testing.T) {
 			})
 		}
 	}
+}
+
+// The three approaches must agree. The separators in the values would make two
+// different activities share a key if comboKey didn't record lengths.
+func Test_findSuspiciousActivities_implementationsAgree(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+	values := []string{"a", "b", "c", "a|1:b", "b|1:c", "1:a", ""}
+	activities := func(n int) [][]string {
+		out := make([][]string, n)
+		for i := range out {
+			out[i] = []string{values[rng.Intn(len(values))], values[rng.Intn(len(values))], values[rng.Intn(len(values))]}
+		}
+		return out
+	}
+	for round := 0; round < 500; round++ {
+		seeds, fresh, k := activities(1+rng.Intn(2)), activities(1+rng.Intn(12)), 1+rng.Intn(3)
+		want := findSuspiciousActivities(seeds, fresh, k)
+		assert.ElementsMatch(t, want, findSuspiciousActivitiesOpt(seeds, fresh, k), "%q %q k=%d", seeds, fresh, k)
+		assert.ElementsMatch(t, want, findSuspiciousActivitiesUF(seeds, fresh, k), "%q %q k=%d", seeds, fresh, k)
+	}
+}
+
+func Test_comboKey_separatorsInValues(t *testing.T) {
+	assert.NotEqual(t,
+		comboKey([]string{"a|1:b", "c"}, []int{0, 1}),
+		comboKey([]string{"a", "b|1:c"}, []int{0, 1}))
+}
+
+// 20,000 activities under one key: rescanning the index entry for each of them
+// would take 400 million steps.
+func Test_findSuspiciousActivitiesOpt_oneSharedKey(t *testing.T) {
+	fresh := make([][]string, 20000)
+	for i := range fresh {
+		fresh[i] = []string{"x", "y", strconv.Itoa(i)}
+	}
+	assert.Len(t, findSuspiciousActivitiesOpt([][]string{{"x", "y", "z"}}, fresh, 2), len(fresh))
 }

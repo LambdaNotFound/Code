@@ -34,8 +34,7 @@ type RecipeVersion struct {
 	steps       []string
 }
 
-// Helper — call this at the end of any mutation
-// r.snapshot() // only addition needed
+// Helper — every mutation (add, update, edit, rollback) ends with r.snapshot()
 func (r *Recipe) snapshot() {
 	r.history = append(r.history, RecipeVersion{
 		version:     len(r.history) + 1,
@@ -66,6 +65,7 @@ func (d *DigitalRecipeManager) AddRecipe(name string, ingredients []string, step
 	r := &Recipe{id: id, name: name, ingredients: ingredients, steps: steps}
 	d.recipes[id] = r
 	d.nameIndex[lower] = id
+	r.snapshot() // level 4
 	return &id
 }
 
@@ -99,6 +99,7 @@ func (d *DigitalRecipeManager) UpdateRecipe(recipeId string, name string, ingred
 	r.name = name
 	r.ingredients = ingredients
 	r.steps = steps
+	r.snapshot() // level 4
 	return true
 }
 
@@ -203,6 +204,7 @@ func (d *DigitalRecipeManager) EditRecipe(userId string, recipeId string, newNam
 	r.ingredients = newIngredients
 	r.steps = newSteps
 	d.nameIndex[lower] = recipeId
+	r.snapshot() // level 4
 	return true
 }
 

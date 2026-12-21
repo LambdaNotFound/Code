@@ -238,3 +238,12 @@ func Test_ShouldSendNotification2(t *testing.T) {
 		})
 	}
 }
+
+func Test_ShouldSendNotification2_fromConstructor(t *testing.T) {
+	r := NewRateLimiter(1)
+	r.cooldown["email"] = 2
+	assert.True(t, r.ShouldSendNotification2("email", 1))
+	assert.False(t, r.ShouldSendNotification2("email", 2)) // blocked, cooling down to day 4
+	assert.False(t, r.ShouldSendNotification2("email", 4))
+	assert.True(t, r.ShouldSendNotification2("email", 5))
+}

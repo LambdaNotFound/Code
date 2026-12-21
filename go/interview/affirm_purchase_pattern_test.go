@@ -82,3 +82,33 @@ func Test_scaledCorrelation(t *testing.T) {
 	assert.Contains(t, result["B"], "A")
 	assert.Contains(t, result["B"], "C")
 }
+
+func Test_correlation_countsASessionOnce(t *testing.T) {
+	// The customer went back to A, but A and B still share only one session.
+	records := [][]string{{"A", "B", "A"}}
+	assert.Equal(t, map[string][]string{"A": {}, "B": {}}, highCorrelationSellers(records, 2))
+	assert.Equal(t, map[string][]string{"A": {"B"}, "B": {"A"}}, highCorrelationSellers(records, 1))
+}
+
+func Test_topKCorrelatedSellers_order(t *testing.T) {
+	// D shares one session with B and C; A shares two with each.
+	assert.Equal(t, map[string][]string{
+		"A": {"B"}, "B": {"A"}, "C": {"A"}, "D": {"B"},
+	}, topKCorrelatedSellers(purchaseRecords, 1))
+}
+
+func Test_scaledCorrelation_matchesSingleThreaded(t *testing.T) {
+	for _, workers := range []int{1, 3, 8} {
+		for threshold := 1; threshold <= 3; threshold++ {
+			ch := make(chan []string)
+			go func() {
+				defer close(ch)
+				for _, session := range purchaseRecords {
+					ch <- session
+				}
+			}()
+			assert.Equal(t, highCorrelationSellers(purchaseRecords, threshold),
+				scaledCorrelation(ch, threshold, workers))
+		}
+	}
+}

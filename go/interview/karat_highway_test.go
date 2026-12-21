@@ -1,6 +1,8 @@
 package interview
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -165,4 +167,24 @@ func Test_CatchSpeeders(t *testing.T) {
 		}).CatchSpeeders()
 		assert.Equal(t, []string{"PLT003"}, result)
 	})
+}
+
+func Test_NewLogFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "log.txt")
+	assert.NoError(t, os.WriteFile(path, []byte("93005.405 TST002 270W ENTRY\n93280.609 TST002 260W EXIT\n"), 0o600))
+
+	logFile := NewLogFile(path)
+	assert.Equal(t, 2, logFile.Size())
+	assert.Equal(t, 1, logFile.CountJourneys())
+	assert.Equal(t, []string{"TST002"}, logFile.CatchSpeeders())
+	assert.Equal(t,
+		"<HighwayLogEntry timestamp: 93005.405000  license: TST002  location: 270  direction: WEST  booth type: ENTRY>",
+		logFile.LogEntries[0].String())
+
+	assert.Equal(t, 0, NewLogFile(path+".missing").Size())
+}
+
+func Test_NewLogEntry_malformedLocation(t *testing.T) {
+	assert.Panics(t, func() { NewLogEntry("1.0 TST002 270X ENTRY") })
+	assert.Panics(t, func() { NewLogEntry("1.0 TST002 abcE ENTRY") })
 }

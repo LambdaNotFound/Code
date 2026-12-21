@@ -68,13 +68,15 @@ func newTrieNode() *TrieNode {
 	}
 }
 
-// pre-processing
+// pre-processing; skips the "USER TIME ACTION" header and any blank line
 func parseLog(raw string) []LogEntry {
 	var entries []LogEntry
 	for _, line := range strings.Split(strings.TrimSpace(raw), "\n") {
 		var user, time int
 		var action string
-		fmt.Sscanf(strings.TrimSpace(line), "%d %d %s", &user, &time, &action)
+		if _, err := fmt.Sscanf(line, "%d %d %s", &user, &time, &action); err != nil {
+			continue
+		}
 		entries = append(entries, LogEntry{user, time, action})
 	}
 	return entries
@@ -87,7 +89,8 @@ func buildUserSequences(entries []LogEntry) map[int][]ActionEntry {
 	}
 	sequences := map[int][]ActionEntry{}
 	for user, logs := range userEntries {
-		sort.Slice(logs, func(i, j int) bool {
+		// Stable, so actions logged at the same time keep their log order.
+		sort.SliceStable(logs, func(i, j int) bool {
 			return logs[i].time < logs[j].time
 		})
 		for _, log := range logs {

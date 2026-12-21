@@ -48,7 +48,7 @@ type LoanManager struct {
  * "2025-08-07,Mobile,uuid2,50"
  * "2025-09-02,Store,uuid4,200"
  *
- * Time: O(N) — one pass to parse all lines, O(1) per line (hash map ops); O(U) for the established-user scan, dominated by O(N).
+ * Time: O(N) — one pass to parse all lines, O(1) per line (hash map ops).
  * Space: O(N) — every LoanLogEntry is stored twice (once in ByLoanType, once in ByLoanDate), plus O(U·(T+D)) for the map keys — all bounded by O(N).
  */
 func NewLoanManager(logSources ...[]string) *LoanManager {
@@ -58,24 +58,18 @@ func NewLoanManager(logSources ...[]string) *LoanManager {
 		userStats: make(map[string]*UserStats),
 	}
 
-	// Phase 1: aggregate stats from all log sources
 	for _, logs := range logSources {
 		for _, line := range logs {
 			lm.Ingest(line)
 		}
 	}
 
-	// Phase 2: calculate established users
-	for userID, s := range lm.userStats {
-		if len(s.ByLoanDate) >= 2 && len(s.ByLoanType) >= 2 {
-			lm.EstablishedUsers[userID] = true
-		}
-	}
-
 	return lm
 }
 
-// parses a single log line and updates the user's stats.
+// Ingest parses a single log line and updates the user's stats, including
+// whether they are established. It is safe to call while others call Score, so
+// lines can also be streamed in one at a time.
 func (lm *LoanManager) Ingest(line string) {
 	// Format: YYYY-MM-DD,loanType,userId,amount
 	parts := strings.Split(line, ",")
@@ -88,6 +82,9 @@ func (lm *LoanManager) Ingest(line string) {
 	if err != nil {
 		return
 	}
+
+	lm.mu.Lock()
+	defer lm.mu.Unlock()
 
 	entry := &LoanLogEntry{
 		LoanDate: date,
@@ -111,6 +108,10 @@ func (lm *LoanManager) Ingest(line string) {
 	stats.ByLoanDate[date] = append(stats.ByLoanDate[date], entry)
 	stats.MinAmount = min(stats.MinAmount, amount)
 	stats.MaxAmount = max(stats.MaxAmount, amount)
+
+	if len(stats.ByLoanDate) >= 2 && len(stats.ByLoanType) >= 2 {
+		lm.EstablishedUsers[userID] = true
+	}
 }
 
 /**
@@ -135,6 +136,9 @@ func (lm *LoanManager) Ingest(line string) {
 // Time: O(1) — two hash map lookups and a constant number of comparisons.
 // Space: O(1) — no allocations.
 func (lm *LoanManager) Score(userID, loanType string, amount float64) int {
+	lm.mu.RLock()
+	defer lm.mu.RUnlock()
+
 	if !lm.EstablishedUsers[userID] {
 		return 0
 	}

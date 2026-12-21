@@ -1,6 +1,9 @@
 package interview
 
 import (
+	"fmt"
+	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -93,4 +96,42 @@ func Test_ByLoanDate_multiple_types_same_date(t *testing.T) {
 	}
 	assert.True(t, types["Web"], "Web entry missing from BtLoanDate")
 	assert.True(t, types["Mobile"], "Mobile entry missing from BtLoanDate")
+}
+
+func Test_LoanManager_streamedLines(t *testing.T) {
+	lm := NewLoanManager()
+	lm.Ingest("2025-09-03,Web,u,100")
+	assert.Equal(t, 0, lm.Score("u", "Web", 100))
+	lm.Ingest("2025-09-04,Web,u,100")
+	assert.False(t, lm.EstablishedUsers["u"], "two dates, but one loan type")
+	lm.Ingest("2025-09-04,Store,u,200")
+	assert.Equal(t, 100, lm.Score("u", "Web", 100))
+
+	lm.Ingest("not a log line")
+	lm.Ingest("2025-09-05,Web,u,lots")
+	assert.Equal(t, 100.0, lm.userStats["u"].MinAmount)
+}
+
+func Test_LoanManager_concurrentIngestAndScore(t *testing.T) {
+	lm := NewLoanManager()
+	var wg sync.WaitGroup
+	for i := 0; i < 50; i++ {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			lm.Ingest(fmt.Sprintf("2025-09-%02d,type%d,u,%d", 1+i%28, i%3, 100+i))
+		}()
+		go func() {
+			defer wg.Done()
+			lm.Score("u", "type1", 120)
+		}()
+	}
+	wg.Wait()
+	assert.Equal(t, 100, lm.Score("u", "type1", 149))
+}
+
+func Test_Parse(t *testing.T) {
+	lm := Parse(strings.NewReader("2025-09-03,Web,u,100\n2025-09-04,Store,u,200\n"))
+	assert.True(t, lm.EstablishedUsers["u"])
+	assert.Equal(t, -20+50, lm.Score("u", "Web", 60))
 }

@@ -26,6 +26,9 @@ func NewRateLimiter(k int) *RateLimiter {
 		k:       k,
 		lastDay: make(map[string]int),
 		streak:  make(map[string]int),
+
+		cooldown:       make(map[string]int),
+		lastBlockedDay: make(map[string]int),
 	}
 }
 

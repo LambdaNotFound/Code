@@ -3,6 +3,8 @@ package interview
 import (
 	"os"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func createTempFile(t *testing.T, content string) string {
@@ -141,4 +143,23 @@ func rowsEqual(a, b []Row) bool {
 		}
 	}
 	return true
+}
+
+func Test_NumericPredicate_operators(t *testing.T) {
+	testCases := []struct {
+		op   string
+		want [3]bool // for 4, 5 and 6 against 5
+	}{
+		{"<", [3]bool{true, false, false}},
+		{"<=", [3]bool{true, true, false}},
+		{">", [3]bool{false, false, true}},
+		{">=", [3]bool{false, true, true}},
+	}
+	for _, tc := range testCases {
+		for i, cell := range []string{"4", "5", "6"} {
+			assert.Equal(t, tc.want[i], NewPredicate("n", tc.op, "5").Match(Row{"n": cell}), "%s %s 5", cell, tc.op)
+		}
+		assert.False(t, NewPredicate("n", tc.op, "abc").Match(Row{"n": "0"}), "0 %s abc", tc.op)
+		assert.False(t, NewPredicate("n", tc.op, "5").Match(Row{"n": "abc"}), "abc %s 5", tc.op)
+	}
 }

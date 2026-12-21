@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -113,7 +114,10 @@ func NewPredicate(col, op, val string) Predicate {
 	case "!=":
 		return NotEqualPredicate{col, val}
 	case "<", "<=", ">", ">=":
-		v, _ := strconv.ParseFloat(val, 64)
+		v, err := strconv.ParseFloat(val, 64)
+		if err != nil {
+			v = math.NaN() // not a number: every comparison is false, so no row matches
+		}
 		return NumericPredicate{col, op, v}
 	}
 	return nil

@@ -15,14 +15,15 @@ import (
 func filterUnsafeWords(text string, bannedWords []string) string {
 	trie := NewWordTrie()
 	for _, word := range bannedWords {
-		trie.Insert(strings.ToLower(word))
+		if clean := cleanWord(word); clean != "" {
+			trie.Insert(clean)
+		}
 	}
 
 	words := strings.Fields(text) // split on whitespace
 	for i, word := range words {
 		// strip punctuation for clean lookup
-		clean := strings.ToLower(strings.Trim(word, ".,!?;:\"'"))
-		if trie.Search(clean) {
+		if trie.Search(cleanWord(word)) {
 			words[i] = "****"
 		}
 	}
@@ -39,7 +40,7 @@ func filterUnsafePhrases(text string, bannedPhrases []string) string {
 	rawWords := strings.Fields(text)
 	cleanWords := make([]string, len(rawWords))
 	for i, w := range rawWords {
-		cleanWords[i] = strings.ToLower(strings.Trim(w, ".,!?;:\"'"))
+		cleanWords[i] = cleanWord(w)
 	}
 
 	masked := make([]bool, len(cleanWords))
@@ -68,6 +69,12 @@ func filterUnsafePhrases(text string, bannedPhrases []string) string {
 		}
 	}
 	return strings.Join(rawWords, " ")
+}
+
+// cleanWord lowercases a word and strips the punctuation around it. The text and
+// the banned words both go through it, so a banned "stop!" matches "Stop,".
+func cleanWord(word string) string {
+	return strings.ToLower(strings.Trim(word, ".,!?;:\"'"))
 }
 
 // WordTrie is a copy of go/dsa/trie/trie.go's Trie, Insert and Search
@@ -120,7 +127,7 @@ func NewPhraseTrie() *PhraseTrie {
 func (t *PhraseTrie) Insert(phrase string) {
 	node := t.root
 	for _, word := range strings.Fields(phrase) {
-		word = strings.ToLower(word)
+		word = cleanWord(word)
 		if node.children[word] == nil {
 			node.children[word] = &PhraseTrieNode{
 				children: make(map[string]*PhraseTrieNode),
@@ -135,7 +142,7 @@ func (t *PhraseTrie) Insert(phrase string) {
 func (t *PhraseTrie) Contains(phrase string) bool {
 	node := t.root
 	for _, word := range strings.Fields(phrase) {
-		word = strings.ToLower(word)
+		word = cleanWord(word)
 		next, found := node.children[word]
 		if !found {
 			return false
@@ -150,7 +157,7 @@ func (t *PhraseTrie) Contains(phrase string) bool {
 func (t *PhraseTrie) ContainsPrefix(words []string) bool {
 	node := t.root
 	for _, word := range words {
-		word = strings.ToLower(word)
+		word = cleanWord(word)
 		next, found := node.children[word]
 		if !found {
 			return false

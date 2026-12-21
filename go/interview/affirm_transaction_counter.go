@@ -12,8 +12,8 @@ Both APIs will be called frequently and should have O(1) time complexity
 */
 
 type Counter struct {
-	queue  []int           // just timestamps, no need for a pair type
-	counts map[int]float64 // count each timestamp bucket
+	queue  []int           // distinct timestamps, oldest first
+	counts map[int]float64 // total amount per timestamp
 
 	total float64
 }
@@ -28,10 +28,11 @@ func NewCounter() Counter {
 // Time: O(1)
 // Space: O(W) W = number of distinct timestamps
 func (c *Counter) putTransaction(amount float64, timestamp int) {
+	if _, seen := c.counts[timestamp]; !seen {
+		c.queue = append(c.queue, timestamp)
+	}
 	c.counts[timestamp] += amount
 	c.total += amount
-
-	c.queue = append(c.queue, timestamp)
 }
 
 // Time: amortized O(1)

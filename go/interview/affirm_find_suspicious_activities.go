@@ -57,7 +57,8 @@ func findSuspiciousActivities(suspiciousActivities, newActivities [][]string, k 
 //
 // Pre-index newActivities by every C(F,k) field-value combination.
 // A frontier item now looks up C(F,k) map keys instead of scanning N activities.
-// Each newActivity is visited at most once, so total work is O(N · C(F,k)).
+// Each index entry is scanned once and then dropped, so total work is
+// O(N · C(F,k)), even when many activities share one key.
 //
 // C(F,k) is a small constant for typical field counts (C(3,2) = 3).
 
@@ -72,7 +73,8 @@ func findSuspiciousActivitiesOpt(suspiciousActivities, newActivities [][]string,
 	index := make(map[string][]int)
 	for i, act := range newActivities {
 		for _, combo := range combos {
-			index[comboKey(act, combo)] = append(index[comboKey(act, combo)], i)
+			key := comboKey(act, combo)
+			index[key] = append(index[key], i)
 		}
 	}
 
@@ -88,13 +90,15 @@ func findSuspiciousActivitiesOpt(suspiciousActivities, newActivities [][]string,
 		queue = queue[1:]
 
 		for _, combo := range combos {
-			for _, idx := range index[comboKey(cur, combo)] {
+			key := comboKey(cur, combo)
+			for _, idx := range index[key] {
 				if !visited[idx] {
 					visited[idx] = true
 					res = append(res, newActivities[idx])
 					queue = append(queue, newActivities[idx])
 				}
 			}
+			delete(index, key) // everything under this key is visited now
 		}
 	}
 	return res
@@ -128,7 +132,8 @@ func findSuspiciousActivitiesUF(suspiciousActivities, newActivities [][]string, 
 	index := make(map[string][]int)
 	for i, act := range all {
 		for _, combo := range combos {
-			index[comboKey(act, combo)] = append(index[comboKey(act, combo)], i)
+			key := comboKey(act, combo)
+			index[key] = append(index[key], i)
 		}
 	}
 
@@ -197,8 +202,9 @@ func fieldCombinations(f, k int) [][]int {
 }
 
 // comboKey builds a collision-safe map key for a subset of an activity's fields.
-// Each value is prefixed with its field index so "city:London" and
-// "name:London" never produce the same key.
+// Each value is prefixed with its field index, so "city:London" and
+// "name:London" never produce the same key, and with its length, so a value
+// that itself contains "|1:" can't pass for two fields.
 func comboKey(activity []string, indices []int) string {
 	var sb strings.Builder
 	for i, fi := range indices {
@@ -206,6 +212,8 @@ func comboKey(activity []string, indices []int) string {
 			sb.WriteByte('|')
 		}
 		sb.WriteString(strconv.Itoa(fi))
+		sb.WriteByte(':')
+		sb.WriteString(strconv.Itoa(len(activity[fi])))
 		sb.WriteByte(':')
 		sb.WriteString(activity[fi])
 	}

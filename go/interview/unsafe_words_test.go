@@ -335,3 +335,14 @@ func Test_PhraseTrie(t *testing.T) {
 		})
 	}
 }
+
+func Test_bannedWordsArePunctuationInsensitive(t *testing.T) {
+	assert.Equal(t, "say **** now", filterUnsafeWords("say Stop, now", []string{"stop!"}))
+	assert.Equal(t, "**** **** way", filterUnsafePhrases("Well no, way", []string{"well, no"}))
+	assert.Equal(t, "a !! b", filterUnsafeWords("a !! b", []string{"...", ""}))
+
+	trie := NewPhraseTrie()
+	trie.Insert("Well, no")
+	assert.True(t, trie.Contains("well no!"))
+	assert.True(t, trie.ContainsPrefix([]string{"well,"}))
+}

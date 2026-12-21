@@ -1,6 +1,7 @@
 package interview
 
 import (
+	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -67,4 +68,43 @@ func Test_maxData(t *testing.T) {
 	t.Run("driver_example", func(t *testing.T) {
 		maxDataTest() // covers the demo driver
 	})
+}
+
+func Test_maxData_matchesBruteForce(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+	for round := 0; round < 2000; round++ {
+		windows := make([]Window, rng.Intn(9))
+		for i := range windows {
+			start := rng.Intn(15)
+			windows[i] = Window{start: start, end: start + 1 + rng.Intn(6), data: 1 + rng.Intn(20), satID: i}
+		}
+		total := func(set []Window) (sum int, ok bool) {
+			for i, a := range set {
+				sum += a.data
+				for _, b := range set[:i] {
+					if a.start < b.end && b.start < a.end {
+						return 0, false
+					}
+				}
+			}
+			return sum, true
+		}
+		want := 0
+		for mask := 0; mask < 1<<len(windows); mask++ {
+			var set []Window
+			for i, w := range windows {
+				if mask>>i&1 == 1 {
+					set = append(set, w)
+				}
+			}
+			if sum, ok := total(set); ok {
+				want = max(want, sum)
+			}
+		}
+		got, chosen := maxData(append([]Window{}, windows...))
+		assert.Equal(t, want, got, "%v", windows)
+		sum, ok := total(chosen)
+		assert.True(t, ok, "the chosen windows overlap: %v", chosen)
+		assert.Equal(t, got, sum)
+	}
 }

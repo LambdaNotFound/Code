@@ -95,7 +95,8 @@ func (s *TaskScheduler) Notify(completed ITask) {
 	delete(s.dependents, completed)
 }
 
-// PrintOrder returns all tasks in topological order
+// PrintOrder returns all tasks in topological order. A dependency outside the
+// list must already be completed.
 func (s *TaskScheduler) PrintOrder(tasks []ITask) ([]ITask, error) {
 	// build indegree map
 	indegree := map[ITask]int{}
@@ -105,6 +106,12 @@ func (s *TaskScheduler) PrintOrder(tasks []ITask) ([]ITask, error) {
 	}
 	for _, t := range tasks {
 		for _, d := range t.Dependencies() { // d -> t
+			if _, listed := indegree[d]; !listed {
+				if d.IsCompleted() {
+					continue
+				}
+				return nil, fmt.Errorf("%s depends on %s, which is not in the list", t.ID(), d.ID())
+			}
 			indegree[t]++
 			dependents[d] = append(dependents[d], t)
 		}

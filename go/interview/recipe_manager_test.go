@@ -397,23 +397,29 @@ func Test_RecipeManager_GetRecipeHistory(t *testing.T) {
 		assert.Nil(t, d.GetRecipeHistory("recipe99"))
 	})
 
-	t.Run("history_empty_until_snapshot_called", func(t *testing.T) {
+	t.Run("every_mutation_records_a_version", func(t *testing.T) {
 		d := NewDigitalRecipeManager()
+		d.AddUser("u1")
 		d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-		// No snapshot recorded by AddRecipe — history is empty
-		h := d.GetRecipeHistory("recipe1")
-		assert.Empty(t, h)
+		d.UpdateRecipe("recipe1", "Espresso", []string{"water", "beans"}, []string{"press"})
+		d.EditRecipe("u1", "recipe1", "Latte", []string{"milk"}, []string{"steam"})
+		d.RollbackRecipe("u1", "recipe1", 1)
+
+		var got []string
+		for i, v := range d.GetRecipeHistory("recipe1") {
+			assert.Equal(t, i+1, v["version"])
+			got = append(got, v["name"].(string))
+		}
+		assert.Equal(t, []string{"Coffee", "Espresso", "Latte", "Coffee"}, got)
 	})
 
-	t.Run("snapshot_records_version", func(t *testing.T) {
+	t.Run("a_refused_mutation_records_nothing", func(t *testing.T) {
 		d := NewDigitalRecipeManager()
 		d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-		d.recipes["recipe1"].snapshot()
-
-		h := d.GetRecipeHistory("recipe1")
-		assert.Len(t, h, 1)
-		assert.Equal(t, 1, h[0]["version"])
-		assert.Equal(t, "Coffee", h[0]["name"])
+		d.AddRecipe("Tea", []string{"water"}, []string{"steep"})
+		assert.False(t, d.UpdateRecipe("recipe1", "tea", nil, nil))
+		assert.False(t, d.EditRecipe("nobody", "recipe1", "Latte", nil, nil))
+		assert.Len(t, d.GetRecipeHistory("recipe1"), 1)
 	})
 }
 
@@ -431,7 +437,6 @@ func Test_RecipeManager_RollbackRecipe(t *testing.T) {
 			setup: func(d *DigitalRecipeManager) {
 				d.AddUser("u1")
 				d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-				d.recipes["recipe1"].snapshot() // version 1
 				d.EditRecipe("u1", "recipe1", "Espresso", []string{"water", "beans"}, []string{"press"})
 			},
 			userId: "u1", recipeId: "recipe1", version: 1,
@@ -442,7 +447,6 @@ func Test_RecipeManager_RollbackRecipe(t *testing.T) {
 			setup: func(d *DigitalRecipeManager) {
 				d.AddUser("u1")
 				d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-				d.recipes["recipe1"].snapshot() // only version 1 exists
 			},
 			userId: "u1", recipeId: "recipe1", version: 5,
 			wantOk: false,
@@ -452,7 +456,6 @@ func Test_RecipeManager_RollbackRecipe(t *testing.T) {
 			setup: func(d *DigitalRecipeManager) {
 				d.AddUser("u1")
 				d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-				d.recipes["recipe1"].snapshot()
 			},
 			userId: "u1", recipeId: "recipe1", version: 0,
 			wantOk: false,
@@ -461,7 +464,6 @@ func Test_RecipeManager_RollbackRecipe(t *testing.T) {
 			name: "rollback_unknown_user_fails",
 			setup: func(d *DigitalRecipeManager) {
 				d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-				d.recipes["recipe1"].snapshot()
 			},
 			userId: "nobody", recipeId: "recipe1", version: 1,
 			wantOk: false,
@@ -480,7 +482,6 @@ func Test_RecipeManager_RollbackRecipe(t *testing.T) {
 				d.AddUser("u1")
 				// recipe1 has v1="Alpha", then renamed to "Beta"
 				d.AddRecipe("Alpha", []string{"x"}, []string{"step"})
-				d.recipes["recipe1"].snapshot() // v1: Alpha
 				d.EditRecipe("u1", "recipe1", "Beta", []string{"x"}, []string{"step"})
 				// recipe2 now owns "Alpha"
 				d.AddRecipe("Alpha", []string{"y"}, []string{"step"})
@@ -504,16 +505,14 @@ func Test_RecipeManager_RollbackRecipe(t *testing.T) {
 		d := NewDigitalRecipeManager()
 		d.AddUser("u1")
 		d.AddRecipe("Coffee", []string{"water"}, []string{"brew"})
-		d.recipes["recipe1"].snapshot() // version 1: Coffee
 
 		d.EditRecipe("u1", "recipe1", "Espresso", []string{"water", "beans"}, []string{"press"})
-		d.recipes["recipe1"].snapshot() // version 2: Espresso
 
 		ok := d.RollbackRecipe("u1", "recipe1", 1) // roll back to Coffee
 		assert.True(t, ok)
 
 		info := d.GetRecipe("recipe1")
-		assert.Equal(t, "Coffee", info[0])
+		assert.Equal(t, []string{"Coffee", "water", "brew"}, info)
 
 		// A new snapshot should have been added
 		h := d.GetRecipeHistory("recipe1")

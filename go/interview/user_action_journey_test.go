@@ -227,3 +227,23 @@ func Test_testUserActions(t *testing.T) {
 	// testUserActions() prints to stdout; calling it exercises its branches.
 	testUserActions()
 }
+
+func Test_parseLog_skipsHeaderAndBlankLines(t *testing.T) {
+	raw := "USER TIME ACTION\n100  1000 A\n\n200  1100 B\n"
+	assert.Equal(t, []LogEntry{
+		{user: 100, time: 1000, action: "A"},
+		{user: 200, time: 1100, action: "B"},
+	}, parseLog(raw))
+	assert.Empty(t, parseLog(""))
+}
+
+func Test_buildUserSequences_keepsLogOrderOnTies(t *testing.T) {
+	var entries []LogEntry
+	var want []ActionEntry
+	for i := 0; i < 50; i++ { // sort.Slice reorders ties only past a dozen items
+		action := string(rune('A' + i))
+		entries = append(entries, LogEntry{user: 1, time: 100 + i/25, action: action})
+		want = append(want, ActionEntry{action, 100 + i/25})
+	}
+	assert.Equal(t, want, buildUserSequences(entries)[1])
+}

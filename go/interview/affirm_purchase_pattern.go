@@ -1,6 +1,7 @@
 package interview
 
 import (
+	"slices"
 	"sort"
 	"sync"
 )
@@ -33,68 +34,65 @@ follow-up:
 3. Scale — what if there are millions of sessions? (partitioned pair counting, like MapReduce word count but for pairs)
 */
 
-// Time: O(S × K²) where S = sessions, K = avg session size
-// Space: O(P) where P = unique pairs
-func highCorrelationSellers(records [][]string, threshold int) map[string][]string {
-	// count co-occurrences for each pair
-	pairCount := map[[2]string]int{}
-	storeSet := map[string]bool{}
+// pairCounts holds how many sessions each pair of stores shares, and every store
+// seen, so that a store with no correlated stores still gets a row.
+type pairCounts struct {
+	pairs  map[[2]string]int // {a, b} with a < b
+	stores map[string]bool
+}
 
-	for _, session := range records {
-		for _, store := range session {
-			storeSet[store] = true
-		}
-		// count every pair in this session
-		for i := 0; i < len(session); i++ {
-			for j := i + 1; j < len(session); j++ {
-				a, b := session[i], session[j]
-				if a > b {
-					a, b = b, a // normalize order
-				}
-				pairCount[[2]string{a, b}]++
-			}
+func newPairCounts() pairCounts {
+	return pairCounts{pairs: map[[2]string]int{}, stores: map[string]bool{}}
+}
+
+// add counts each pair of stores in the session once, however often the
+// customer went back to one of them.
+func (c pairCounts) add(session []string) {
+	stores := slices.Clone(session)
+	slices.Sort(stores)
+	stores = slices.Compact(stores)
+	for i, a := range stores {
+		c.stores[a] = true
+		for _, b := range stores[i+1:] {
+			c.pairs[[2]string{a, b}]++
 		}
 	}
+}
 
-	// build result: for each store, collect correlated stores
+// correlated lists, for each store, the stores it shares at least threshold
+// sessions with, sorted by name.
+func (c pairCounts) correlated(threshold int) map[string][]string {
 	result := map[string][]string{}
-	for store := range storeSet {
+	for store := range c.stores {
 		result[store] = []string{}
 	}
-
-	for pair, count := range pairCount {
+	for pair, count := range c.pairs {
 		if count >= threshold {
 			a, b := pair[0], pair[1]
 			result[a] = append(result[a], b)
 			result[b] = append(result[b], a)
 		}
 	}
-
-	// sort each store's correlated list
 	for store := range result {
 		sort.Strings(result[store])
 	}
-
 	return result
 }
 
-func topKCorrelatedSellers(records [][]string, k int) map[string][]string {
-	pairCount := map[[2]string]int{}
-	storeSet := map[string]bool{}
-
+// Time: O(S × K²) where S = sessions, K = avg session size
+// Space: O(P) where P = unique pairs
+func highCorrelationSellers(records [][]string, threshold int) map[string][]string {
+	counts := newPairCounts()
 	for _, session := range records {
-		for _, store := range session {
-			storeSet[store] = true
-		}
-		for i := 0; i < len(session); i++ {
-			for j := i + 1; j < len(session); j++ {
-				a, b := session[i], session[j]
-				if a > b {
-					a, b = b, a
-				}
-				pairCount[[2]string{a, b}]++
-			}
-		}
+		counts.add(session)
+	}
+	return counts.correlated(threshold)
+}
+
+func topKCorrelatedSellers(records [][]string, k int) map[string][]string {
+	counts := newPairCounts()
+	for _, session := range records {
+		counts.add(session)
 	}
 
 	// build adjacency: store → list of (neighbor, count)
@@ -103,10 +101,10 @@ func topKCorrelatedSellers(records [][]string, k int) map[string][]string {
 		count int
 	}
 	adj := map[string][]neighbor{}
-	for store := range storeSet {
+	for store := range counts.stores {
 		adj[store] = []neighbor{}
 	}
-	for pair, count := range pairCount {
+	for pair, count := range counts.pairs {
 		a, b := pair[0], pair[1]
 		adj[a] = append(adj[a], neighbor{b, count})
 		adj[b] = append(adj[b], neighbor{a, count})
@@ -138,24 +136,16 @@ func topKCorrelatedSellers(records [][]string, k int) map[string][]string {
 // Historical + recent blend: Lambda architecture: batch job for historical, stream for recent, merge at read time
 func scaledCorrelation(sessionsCh <-chan []string, threshold int, numWorkers int) map[string][]string {
 	// each worker processes a chunk of sessions
-	partialCounts := make([]map[[2]string]int, numWorkers)
+	partialCounts := make([]pairCounts, numWorkers)
 	var wg sync.WaitGroup
 
 	for i := 0; i < numWorkers; i++ {
 		wg.Add(1)
 		go func(workerID int) {
 			defer wg.Done()
-			local := map[[2]string]int{}
+			local := newPairCounts()
 			for session := range sessionsCh {
-				for i := 0; i < len(session); i++ {
-					for j := i + 1; j < len(session); j++ {
-						a, b := session[i], session[j]
-						if a > b {
-							a, b = b, a
-						}
-						local[[2]string{a, b}]++
-					}
-				}
+				local.add(session)
 			}
 			partialCounts[workerID] = local
 		}(i)
@@ -164,21 +154,15 @@ func scaledCorrelation(sessionsCh <-chan []string, threshold int, numWorkers int
 	wg.Wait()
 
 	// merge partial counts
-	merged := map[[2]string]int{}
+	merged := newPairCounts()
 	for _, partial := range partialCounts {
-		for pair, count := range partial {
-			merged[pair] += count
+		for store := range partial.stores {
+			merged.stores[store] = true
+		}
+		for pair, count := range partial.pairs {
+			merged.pairs[pair] += count
 		}
 	}
 
-	// apply threshold
-	result := map[string][]string{}
-	for pair, count := range merged {
-		if count >= threshold {
-			a, b := pair[0], pair[1]
-			result[a] = append(result[a], b)
-			result[b] = append(result[b], a)
-		}
-	}
-	return result
+	return merged.correlated(threshold)
 }

@@ -281,3 +281,17 @@ func Test_PrintOrder(t *testing.T) {
 		})
 	}
 }
+
+func Test_PrintOrder_dependencyOutsideTheList(t *testing.T) {
+	done, open := NewTask("done"), NewTask("open")
+	done.Complete()
+
+	a := NewTask("a", done)
+	b := NewTask("b", a)
+	order, err := NewTaskScheduler().PrintOrder([]ITask{b, a})
+	assert.NoError(t, err)
+	assert.Equal(t, []ITask{a, b}, order)
+
+	_, err = NewTaskScheduler().PrintOrder([]ITask{NewTask("c", open)})
+	assert.EqualError(t, err, "c depends on open, which is not in the list")
+}

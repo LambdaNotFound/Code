@@ -47,3 +47,17 @@ func Test_Counter(t *testing.T) {
 		assert.Equal(t, 30.0, c.getTotalTransactionInLastOneHour(500))
 	})
 }
+
+func Test_Counter_storesOneEntryPerTimestamp(t *testing.T) {
+	c := NewCounter()
+	for i := 0; i < 1000; i++ {
+		c.putTransaction(1, 5)
+	}
+	c.putTransaction(2, 6)
+	assert.Len(t, c.queue, 2)
+	assert.Equal(t, 1002.0, c.getTotalTransactionInLastOneHour(3605))
+	assert.Equal(t, 2.0, c.getTotalTransactionInLastOneHour(3606))
+	assert.Equal(t, 0.0, c.getTotalTransactionInLastOneHour(3607))
+	assert.Empty(t, c.queue)
+	assert.Empty(t, c.counts)
+}
