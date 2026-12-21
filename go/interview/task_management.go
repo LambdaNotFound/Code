@@ -1,6 +1,5 @@
 package interview
 
-/*
 import (
 	"encoding/json"
 	"sort"
@@ -8,7 +7,18 @@ import (
 	"strings"
 )
 
-type Task struct {
+/**
+ * TaskManager — progressive mock interview, levels 1-3:
+ *   level 1: AddTask, UpdateTask, GetTask (as JSON)
+ *   level 2: SearchTask by name (priority desc, then oldest first) and TaskList
+ *   level 3: AddUser with a quota of active tasks, AssignTask until a finish
+ *            time, GetTaskUser for the tasks a user has at a given time
+ *
+ * Complexity: AddTask/UpdateTask/GetTask/AddUser are O(1). SearchTask and
+ * TaskList are O(n log n), n = number of tasks. AssignTask is O(u) to count the
+ * user's active tasks and GetTaskUser is O(u log u), u = tasks assigned to them.
+ */
+type ManagedTask struct {
 	id         string
 	name       string
 	priority   int
@@ -20,22 +30,22 @@ type Task struct {
 	completed  bool
 }
 
-type User struct {
+type TaskUser struct {
 	id    string
 	quota int
-	tasks map[string]*Task // taskId -> task (active assignments)
+	tasks map[string]*ManagedTask // taskId -> task (active assignments)
 }
 
 type TaskManager struct {
-	tasks   map[string]*Task
-	users   map[string]*User
+	tasks   map[string]*ManagedTask
+	users   map[string]*TaskUser
 	counter int
 }
 
 func NewTaskManager() *TaskManager {
 	return &TaskManager{
-		tasks: make(map[string]*Task),
-		users: make(map[string]*User),
+		tasks: make(map[string]*ManagedTask),
+		users: make(map[string]*TaskUser),
 	}
 }
 
@@ -44,7 +54,7 @@ func NewTaskManager() *TaskManager {
 func (tm *TaskManager) AddTask(timestamp int, name string, priority int) string {
 	tm.counter++
 	id := "task_id_" + strconv.Itoa(tm.counter)
-	tm.tasks[id] = &Task{
+	tm.tasks[id] = &ManagedTask{
 		id:        id,
 		name:      name,
 		priority:  priority,
@@ -80,7 +90,7 @@ func (tm *TaskManager) GetTask(taskId string) string {
 // ==================== LEVEL 2 ====================
 
 func (tm *TaskManager) SearchTask(timestamp int, nameFilter string, limit int) []string {
-	var matched []*Task
+	var matched []*ManagedTask
 	for _, t := range tm.tasks {
 		if strings.Contains(t.name, nameFilter) {
 			matched = append(matched, t)
@@ -105,7 +115,7 @@ func (tm *TaskManager) SearchTask(timestamp int, nameFilter string, limit int) [
 }
 
 func (tm *TaskManager) TaskList(limit int) []string {
-	all := make([]*Task, 0, len(tm.tasks))
+	all := make([]*ManagedTask, 0, len(tm.tasks))
 	for _, t := range tm.tasks {
 		all = append(all, t)
 	}
@@ -133,10 +143,10 @@ func (tm *TaskManager) AddUser(timestamp int, userId string, quota int) bool {
 	if _, exists := tm.users[userId]; exists {
 		return false
 	}
-	tm.users[userId] = &User{
+	tm.users[userId] = &TaskUser{
 		id:    userId,
 		quota: quota,
-		tasks: make(map[string]*Task),
+		tasks: make(map[string]*ManagedTask),
 	}
 	return true
 }
@@ -154,7 +164,7 @@ func (tm *TaskManager) AssignTask(timestamp int, taskId, userId string, finishTi
 	// Count active (unfinished) tasks — free quota for completed ones
 	active := 0
 	for _, assigned := range u.tasks {
-		if !assigned.completed && timestamp < assigned.finishTime {
+		if assigned != t && !assigned.completed && timestamp < assigned.finishTime {
 			active++
 		}
 	}
@@ -162,6 +172,10 @@ func (tm *TaskManager) AssignTask(timestamp int, taskId, userId string, finishTi
 		return false
 	}
 
+	// A task has one user, so reassigning takes it from the previous one.
+	if previous, ok := tm.users[t.userId]; ok {
+		delete(previous.tasks, taskId)
+	}
 	t.userId = userId
 	t.startTime = timestamp
 	t.finishTime = finishTime
@@ -175,13 +189,18 @@ func (tm *TaskManager) GetTaskUser(timestamp int, userId string) []string {
 		return []string{}
 	}
 
-	var result []string
+	var active []*ManagedTask
 	for _, t := range u.tasks {
 		// startTime <= timestamp <= finishTime
 		if t.startTime <= timestamp && timestamp <= t.finishTime {
-			result = append(result, t.name)
+			active = append(active, t)
 		}
+	}
+	sort.Slice(active, func(i, j int) bool { return active[i].counter < active[j].counter })
+
+	result := make([]string, len(active))
+	for i, t := range active {
+		result[i] = t.name
 	}
 	return result
 }
-*/

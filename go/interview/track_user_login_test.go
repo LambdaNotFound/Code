@@ -1,6 +1,5 @@
 package interview
 
-/*
 import (
 	"testing"
 	"time"
@@ -17,12 +16,13 @@ func Test_testUserLogin(t *testing.T) {
 
 // ── calculateStats ────────────────────────────────────────────────────────────
 //
-// calculateStats counts logins within the past 15 days from time.Now(),
-// so all "recent" test records use time.Now().AddDate(0,0,-N) to stay live.
-// Records placed at -20 days are outside the 15-day window.
+// "Now" is late in the evening west of UTC, when the UTC date is already
+// tomorrow's: the 15-day window must follow the local calendar.
+
+var loginNow = time.Date(2025, 9, 20, 23, 30, 0, 0, time.FixedZone("PDT", -7*60*60))
 
 func daysAgo(n int) time.Time {
-	return time.Now().AddDate(0, 0, -n)
+	return loginNow.AddDate(0, 0, -n)
 }
 
 func Test_calculateStats(t *testing.T) {
@@ -30,7 +30,7 @@ func Test_calculateStats(t *testing.T) {
 		name    string
 		records []LoginRecord
 		userID  string
-		want    UserStats
+		want    LoginStats
 	}{
 		{
 			name:    "empty_records_returns_empty_map",
@@ -43,7 +43,7 @@ func Test_calculateStats(t *testing.T) {
 				{"alice", daysAgo(1)},
 			},
 			userID: "alice",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   1,
 				LongestStreak: 1,
 				StreakPeriods: 0, // single day, no streak >= 2
@@ -55,7 +55,7 @@ func Test_calculateStats(t *testing.T) {
 				{"alice", daysAgo(20)}, // outside window
 			},
 			userID: "alice",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   0,
 				LongestStreak: 1,
 				StreakPeriods: 0,
@@ -69,7 +69,7 @@ func Test_calculateStats(t *testing.T) {
 				{"alice", daysAgo(1)},
 			},
 			userID: "alice",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   3,
 				LongestStreak: 3,
 				StreakPeriods: 1,
@@ -88,7 +88,7 @@ func Test_calculateStats(t *testing.T) {
 				{"bob", daysAgo(2)},
 			},
 			userID: "bob",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   5,
 				LongestStreak: 3,
 				StreakPeriods: 2,
@@ -102,7 +102,7 @@ func Test_calculateStats(t *testing.T) {
 				{"carol", daysAgo(1)},
 			},
 			userID: "carol",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   2,
 				LongestStreak: 2,
 				StreakPeriods: 1,
@@ -116,7 +116,7 @@ func Test_calculateStats(t *testing.T) {
 				{"dave", daysAgo(4)},
 			},
 			userID: "dave",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   3,
 				LongestStreak: 1,
 				StreakPeriods: 0,
@@ -129,7 +129,7 @@ func Test_calculateStats(t *testing.T) {
 				{"eve", daysAgo(17)}, // outside 15-day window
 			},
 			userID: "eve",
-			want: UserStats{
+			want: LoginStats{
 				TotalLogins:   0,
 				LongestStreak: 2,
 				StreakPeriods: 1,
@@ -139,7 +139,7 @@ func Test_calculateStats(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			result := calculateStats(tc.records)
+			result := calculateStats(tc.records, loginNow)
 
 			if tc.userID == "" {
 				assert.Empty(t, result)
@@ -162,7 +162,7 @@ func Test_calculateStats_MultipleUsers(t *testing.T) {
 		{"bob", daysAgo(5)},
 	}
 
-	result := calculateStats(records)
+	result := calculateStats(records, loginNow)
 
 	assert.Len(t, result, 2)
 
@@ -176,4 +176,10 @@ func Test_calculateStats_MultipleUsers(t *testing.T) {
 	assert.Equal(t, 1, bob.LongestStreak)
 	assert.Equal(t, 0, bob.StreakPeriods)
 }
-*/
+
+func Test_calculateStats_WindowEdge(t *testing.T) {
+	for n, want := range map[int]int{0: 1, 13: 1, 14: 1, 15: 0} {
+		stats := calculateStats([]LoginRecord{{"a", daysAgo(n)}}, loginNow)
+		assert.Equal(t, want, stats["a"].TotalLogins, "%d days ago", n)
+	}
+}

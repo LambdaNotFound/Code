@@ -1,17 +1,25 @@
 package interview
 
-/* type LoginRecord struct {
+import (
+	"fmt"
+	"sort"
+	"time"
+)
+
+type LoginRecord struct {
 	UserID    string
 	LoginDate time.Time
 }
 
-type UserStats struct {
+type LoginStats struct {
 	TotalLogins   int
 	LongestStreak int
 	StreakPeriods int // periods with >= 2 consecutive days
 }
 
-func calculateStats(records []LoginRecord) map[string]UserStats {
+// calculateStats summarizes each user's logins, counting several on one day once.
+// "The past 15 days" are the 15 calendar days ending today, now's date.
+func calculateStats(records []LoginRecord, now time.Time) map[string]LoginStats {
 	// Group login dates by user, deduplicate by date
 	userDates := make(map[string]map[string]bool)
 	for _, r := range records {
@@ -22,9 +30,10 @@ func calculateStats(records []LoginRecord) map[string]UserStats {
 		userDates[r.UserID][dateKey] = true
 	}
 
-	now := time.Now()
-	cutoff := now.AddDate(0, 0, -15)
-	result := make(map[string]UserStats)
+	// "2006-01-02" strings sort by date, so comparing them needs no time zone.
+	// Dates parsed as UTC midnights would shift the window for a local now.
+	firstDay := now.AddDate(0, 0, -14).Format("2006-01-02")
+	result := make(map[string]LoginStats)
 
 	for userID, dateSet := range userDates {
 		// Collect all dates as time.Time, sorted
@@ -39,8 +48,8 @@ func calculateStats(records []LoginRecord) map[string]UserStats {
 
 		// 1. Total logins in past 15 days
 		totalLogins := 0
-		for _, d := range dates {
-			if d.After(cutoff) {
+		for dateStr := range dateSet {
+			if dateStr >= firstDay {
 				totalLogins++
 			}
 		}
@@ -72,7 +81,7 @@ func calculateStats(records []LoginRecord) map[string]UserStats {
 			streakPeriods++
 		}
 
-		result[userID] = UserStats{
+		result[userID] = LoginStats{
 			TotalLogins:   totalLogins,
 			LongestStreak: longestStreak,
 			StreakPeriods: streakPeriods,
@@ -96,10 +105,9 @@ func testUserLogin() {
 		{"bob", now.AddDate(0, 0, -7)},
 	}
 
-	stats := calculateStats(records)
+	stats := calculateStats(records, now)
 	for userID, s := range stats {
 		fmt.Printf("User: %s | Last15Days: %d | LongestStreak: %d | StreakPeriods(>=2): %d\n",
 			userID, s.TotalLogins, s.LongestStreak, s.StreakPeriods)
 	}
 }
-*/
