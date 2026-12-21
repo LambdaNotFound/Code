@@ -74,7 +74,7 @@ func multiplex(a, b <-chan int) <-chan int {
 	return out
 }
 
-func ExampleMultiplex() {
+func Example_multiplex() {
 	a := func() <-chan int {
 		ch := make(chan int)
 		go func() { ch <- 1; ch <- 3; close(ch) }()
@@ -92,6 +92,8 @@ func ExampleMultiplex() {
 		sum += v
 	}
 	fmt.Println("sum:", sum) // always 10 (1+2+3+4), order non-deterministic
+	// Output:
+	// sum: 10
 }
 
 // -----------------------------------------------------------------------------
@@ -101,9 +103,9 @@ func ExampleMultiplex() {
 // Placing it as a select case creates a bounded wait: if the primary channel
 // does not deliver within d, the timeout arm runs instead.
 //
-// Note: time.After leaks the underlying timer if the primary case fires first
-// and the timer has not expired. For long-lived, high-frequency code, prefer
-// time.NewTimer + t.Stop() to allow GC to reclaim the timer immediately.
+// Note: before Go 1.23, the timer behind time.After stayed in memory until it
+// fired, even when the primary case won. The garbage collector now reclaims it.
+// time.NewTimer + t.Stop() still releases it at once, and works on any version.
 // -----------------------------------------------------------------------------
 
 // tryReceiveWithTimeout waits up to timeout for a value from ch.
@@ -117,7 +119,7 @@ func tryReceiveWithTimeout(ch <-chan int, timeout time.Duration) (int, bool) {
 	}
 }
 
-func ExampleTimeout() {
+func Example_timeout() {
 	// Fast channel — value arrives before the deadline.
 	fast := make(chan int, 1)
 	fast <- 42
@@ -130,10 +132,13 @@ func ExampleTimeout() {
 	if _, ok := tryReceiveWithTimeout(slow, 10*time.Millisecond); !ok {
 		fmt.Println("slow: timed out")
 	}
+	// Output:
+	// fast: 42
+	// slow: timed out
 }
 
-// ExampleTimerStop shows the leak-free variant using time.NewTimer.
-func ExampleTimerStop() {
+// Example_timerStop shows the variant that stops its timer, using time.NewTimer.
+func Example_timerStop() {
 	ch := make(chan int, 1)
 	ch <- 99
 
@@ -146,6 +151,8 @@ func ExampleTimerStop() {
 	case <-timer.C:
 		fmt.Println("timed out")
 	}
+	// Output:
+	// received: 99
 }
 
 // -----------------------------------------------------------------------------
@@ -180,7 +187,7 @@ func trySend(ch chan<- int, v int) bool {
 	}
 }
 
-func ExampleNonBlocking() {
+func Example_nonBlocking() {
 	ch := make(chan int, 1)
 
 	// Channel is empty — tryReceive returns immediately with false.
@@ -195,6 +202,9 @@ func ExampleNonBlocking() {
 	if v, ok := tryReceive(ch); ok {
 		fmt.Println("got:", v) // got: 7
 	}
+	// Output:
+	// nothing ready
+	// got: 7
 }
 
 // -----------------------------------------------------------------------------
@@ -232,7 +242,7 @@ func infiniteCounter(done <-chan struct{}) <-chan int {
 	return out
 }
 
-func ExampleDoneChannel() {
+func Example_doneChannel() {
 	done := make(chan struct{})
 	counter := infiniteCounter(done)
 
@@ -246,6 +256,13 @@ func ExampleDoneChannel() {
 	for range counter {
 	}
 	fmt.Println("counter stopped")
+	// Output:
+	// 0
+	// 1
+	// 2
+	// 3
+	// 4
+	// counter stopped
 }
 
 // -----------------------------------------------------------------------------
@@ -269,15 +286,16 @@ func ExampleDoneChannel() {
 //   - Never store ctx in a struct; pass it explicitly per-call.
 // -----------------------------------------------------------------------------
 
-// fetchWithContext simulates an HTTP request that honours cancellation.
+// fetchWithContext simulates an HTTP request that takes latency and honours
+// cancellation. done is buffered so that the goroutine can finish, and be
+// collected, after a cancelled fetch stopped listening.
 // In real code this would call http.NewRequestWithContext or a DB driver's
 // context-aware method; here we use time.Sleep to model latency.
-func fetchWithContext(ctx context.Context, url string) (string, error) {
+func fetchWithContext(ctx context.Context, url string, latency time.Duration) (string, error) {
 	done := make(chan string, 1)
 
 	go func() {
-		// Simulate variable network latency.
-		time.Sleep(50 * time.Millisecond)
+		time.Sleep(latency)
 		done <- fmt.Sprintf("response from %s", url)
 	}()
 
@@ -289,31 +307,35 @@ func fetchWithContext(ctx context.Context, url string) (string, error) {
 	}
 }
 
-func ExampleContextWithTimeout() {
-	// Give the fetch 200 ms — more than enough for the 50 ms simulated latency.
-	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+func Example_contextWithTimeout() {
+	// Give the fetch 10 s — more than enough for the 10 ms simulated latency.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, err := fetchWithContext(ctx, "https://example.com")
+	result, err := fetchWithContext(ctx, "https://example.com", 10*time.Millisecond)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
 	fmt.Println(result) // response from https://example.com
+	// Output:
+	// response from https://example.com
 }
 
-func ExampleContextCanceled() {
-	// Give only 10 ms — less than the 50 ms simulated latency.
+func Example_contextDeadlineExceeded() {
+	// Give only 10 ms — far less than the simulated latency.
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
 	defer cancel()
 
-	_, err := fetchWithContext(ctx, "https://slow.example.com")
+	_, err := fetchWithContext(ctx, "https://slow.example.com", 10*time.Second)
 	fmt.Println(err) // context deadline exceeded
+	// Output:
+	// context deadline exceeded
 }
 
-// ExampleContextManualCancel shows context.WithCancel — useful when the
+// Example_contextManualCancel shows context.WithCancel — useful when the
 // cancellation trigger is an event (e.g. first result found) rather than time.
-func ExampleContextManualCancel() {
+func Example_contextManualCancel() {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	results := make(chan int, 10)
@@ -331,12 +353,15 @@ func ExampleContextManualCancel() {
 		}(i)
 	}
 
-	// Collect the first result, then cancel all remaining workers.
-	first := <-results
+	// Collect the first result, then cancel all remaining workers. Whose result
+	// comes first changes from run to run.
+	_, ok := <-results
 	cancel() // signal all remaining goroutines to stop
 
 	wg.Wait()
 	close(results)
 
-	fmt.Println("first result:", first)
+	fmt.Println("got a first result:", ok)
+	// Output:
+	// got a first result: true
 }

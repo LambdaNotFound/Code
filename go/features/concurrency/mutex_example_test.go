@@ -56,6 +56,8 @@ func ExampleSafeCounter() {
 
 	wg.Wait()
 	fmt.Println(counter.Value()) // always 1000
+	// Output:
+	// 1000
 }
 
 // -----------------------------------------------------------------------------
@@ -113,6 +115,8 @@ func ExampleRegistry() {
 	wg.Wait()
 	v, _ := reg.Get("lang")
 	fmt.Println(v) // Go
+	// Output:
+	// Go
 }
 
 // -----------------------------------------------------------------------------
@@ -137,7 +141,7 @@ func (s *Singleton) Value() string {
 	return s.value
 }
 
-func ExampleSyncOnce() {
+func Example_syncOnce() {
 	s := &Singleton{}
 	var wg sync.WaitGroup
 
@@ -152,6 +156,8 @@ func ExampleSyncOnce() {
 
 	wg.Wait()
 	fmt.Println("initialized:", s.Value() != "") // true
+	// Output:
+	// initialized: true
 }
 
 // -----------------------------------------------------------------------------
@@ -195,4 +201,6 @@ func ExampleSafeLog() {
 
 	wg.Wait()
 	fmt.Println("entries:", len(log.Snapshot())) // always 10
+	// Output:
+	// entries: 10
 }

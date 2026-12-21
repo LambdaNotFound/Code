@@ -68,7 +68,7 @@ func fanOut(jobs <-chan int, numWorkers int) []<-chan int {
 	return results
 }
 
-func ExampleFanOut() {
+func Example_fanOut() {
 	jobs := make(chan int, 6)
 	for i := 1; i <= 6; i++ {
 		jobs <- i
@@ -78,11 +78,19 @@ func ExampleFanOut() {
 	resultChans := fanOut(jobs, 3)
 
 	// Drain each worker's channel sequentially (order within each is preserved).
-	for i, ch := range resultChans {
+	// Which worker squares which job changes from run to run.
+	for _, ch := range resultChans {
 		for v := range ch {
-			fmt.Printf("worker %d: %d\n", i, v)
+			fmt.Println(v)
 		}
 	}
+	// Unordered output:
+	// 1
+	// 4
+	// 9
+	// 16
+	// 25
+	// 36
 }
 
 // -----------------------------------------------------------------------------
@@ -133,7 +141,7 @@ func merge(inputs ...<-chan int) <-chan int {
 	return merged
 }
 
-func ExampleFanIn() {
+func Example_fanIn() {
 	// Two independent producers.
 	evens := func() <-chan int {
 		ch := make(chan int)
@@ -164,6 +172,8 @@ func ExampleFanIn() {
 		sum += v
 	}
 	fmt.Println("sum:", sum) // always 21
+	// Output:
+	// sum: 21
 }
 
 // -----------------------------------------------------------------------------
@@ -218,7 +228,7 @@ func workerPool(numWorkers int, jobs <-chan int) <-chan int {
 	return results
 }
 
-func ExampleWorkerPool() {
+func Example_workerPool() {
 	const numJobs = 9
 	const numWorkers = 3
 
@@ -234,6 +244,8 @@ func ExampleWorkerPool() {
 	}
 	// 1²+2²+…+9² = 285
 	fmt.Println("sum of squares:", sum) // 285
+	// Output:
+	// sum of squares: 285
 }
 
 // -----------------------------------------------------------------------------
@@ -279,11 +291,16 @@ func concurrentFetch(urls []string, maxConcurrent int) []string {
 	return results
 }
 
-func ExampleSemaphore() {
+func Example_semaphore() {
 	urls := []string{"https://a.com", "https://b.com", "https://c.com", "https://d.com"}
 	results := concurrentFetch(urls, 2) // at most 2 concurrent fetches
 
 	for _, r := range results {
 		fmt.Println(r)
 	}
+	// Output:
+	// fetched: https://a.com
+	// fetched: https://b.com
+	// fetched: https://c.com
+	// fetched: https://d.com
 }

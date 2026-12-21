@@ -6,9 +6,10 @@ import (
 )
 
 /**
- * Waiter — a reusable "done channel" (see channels.go's ExampleDoneSignal and
- * select_patterns.go Pattern 12) packaged as a type, adding two things a raw
- * chan struct{} doesn't give you for free:
+ * Waiter — a reusable "done channel" (see Example_doneSignal in
+ * channels_example_test.go and Pattern 12 in select_patterns_example_test.go)
+ * packaged as a type, adding two things a raw chan struct{} doesn't give you
+ * for free:
  *
  *   - Idempotent close: closing an already-closed channel panics; sync.Once
  *     makes Close safe to call more than once, from one or many goroutines.

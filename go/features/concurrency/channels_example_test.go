@@ -45,7 +45,7 @@ import (
 // (e.g. handing off ownership of a resource, signalling completion).
 // -----------------------------------------------------------------------------
 
-func ExampleUnbufferedChannel() {
+func Example_unbufferedChannel() {
 	ch := make(chan string) // unbuffered
 
 	go func() {
@@ -54,12 +54,13 @@ func ExampleUnbufferedChannel() {
 
 	msg := <-ch // blocks until the goroutine sends
 	fmt.Println(msg)
-	// Output: hello from goroutine
+	// Output:
+	// hello from goroutine
 }
 
-// ExampleDoneSignal shows the common pattern of using a channel of struct{}
+// Example_doneSignal shows the common pattern of using a channel of struct{}
 // (zero size) purely as a completion signal rather than a value carrier.
-func ExampleDoneSignal() {
+func Example_doneSignal() {
 	done := make(chan struct{})
 
 	go func() {
@@ -69,6 +70,9 @@ func ExampleDoneSignal() {
 
 	<-done // wait for the goroutine to finish
 	fmt.Println("goroutine finished")
+	// Output:
+	// working...
+	// goroutine finished
 }
 
 // -----------------------------------------------------------------------------
@@ -85,7 +89,7 @@ func ExampleDoneSignal() {
 // or when a known, fixed number of sends will happen before any receive.
 // -----------------------------------------------------------------------------
 
-func ExampleBufferedChannel() {
+func Example_bufferedChannel() {
 	ch := make(chan int, 3) // buffer holds up to 3 values
 
 	// All three sends complete without a receiver — buffer absorbs them.
@@ -96,11 +100,15 @@ func ExampleBufferedChannel() {
 	fmt.Println(<-ch) // 1
 	fmt.Println(<-ch) // 2
 	fmt.Println(<-ch) // 3
+	// Output:
+	// 1
+	// 2
+	// 3
 }
 
-// ExampleBufferedBackpressure demonstrates that a full buffer stalls the sender,
+// Example_bufferedBackpressure demonstrates that a full buffer stalls the sender,
 // providing natural flow-control (backpressure) between producer and consumer.
-func ExampleBufferedBackpressure() {
+func Example_bufferedBackpressure() {
 	jobs := make(chan int, 2) // small buffer to keep the example short
 	var wg sync.WaitGroup
 
@@ -126,6 +134,12 @@ func ExampleBufferedBackpressure() {
 	close(jobs) // no more sends coming — lets the consumer's range loop exit once drained
 
 	wg.Wait() // blocks until the consumer has processed everything and returned
+	// Output:
+	// processing job 1
+	// processing job 2
+	// processing job 3
+	// processing job 4
+	// processing job 5
 }
 
 // -----------------------------------------------------------------------------
@@ -153,17 +167,22 @@ func integers(vals ...int) <-chan int {
 	return ch
 }
 
-func ExampleRangeOverClose() {
+func Example_rangeOverClose() {
 	for v := range integers(10, 20, 30) {
 		fmt.Println(v)
 	}
-	// prints 10, 20, 30 then the loop exits cleanly
+	// the loop exits cleanly once the channel is closed
+
+	// Output:
+	// 10
+	// 20
+	// 30
 }
 
-// ExampleReceiveOkIdiom shows how to detect a closed channel without range.
+// Example_receiveOkIdiom shows how to detect a closed channel without range.
 // The two-value receive `v, ok := <-ch` returns ok=false when the channel
 // is closed and drained — a safe way to break out of a select loop.
-func ExampleReceiveOkIdiom() {
+func Example_receiveOkIdiom() {
 	ch := make(chan int, 2)
 	ch <- 7
 	close(ch)
@@ -176,6 +195,9 @@ func ExampleReceiveOkIdiom() {
 		}
 		fmt.Println("received:", v)
 	}
+	// Output:
+	// received: 7
+	// channel closed
 }
 
 // -----------------------------------------------------------------------------
@@ -233,7 +255,7 @@ func pipelineFilter(in <-chan int, pred func(int) bool) <-chan int {
 	return out
 }
 
-// ExamplePipeline wires three stages together.
+// Example_pipeline wires three stages together.
 // Data flows: generate(1..5) → double → filter(>5) → print
 //
 // Concurrently:
@@ -241,7 +263,7 @@ func pipelineFilter(in <-chan int, pred func(int) bool) <-chan int {
 //	stage 1 generates 1,2,3,4,5
 //	stage 2 doubles to  2,4,6,8,10
 //	stage 3 keeps only  6,8,10
-func ExamplePipeline() {
+func Example_pipeline() {
 	isGreaterThanFive := func(n int) bool { return n > 5 }
 
 	src := pipelineGenerate(1, 2, 3, 4, 5)
@@ -251,4 +273,8 @@ func ExamplePipeline() {
 	for v := range filtered {
 		fmt.Println(v) // 6, 8, 10
 	}
+	// Output:
+	// 6
+	// 8
+	// 10
 }
