@@ -96,6 +96,36 @@ class CheckReadmeLinks(unittest.TestCase):
         self.write("go/dsa/array/two_sum.go", "package array\n\n/**\n *\n *\n * 1. Two Sum\n")
         self.assertOneError(row("Array", "1. Two Sum", LC, GO, "", ""), "did the anchor move?")
 
+    def test_section_must_match_folder(self):
+        self.assertOneError(row("Math", "1. Two Sum", LC, GO, PY, ""), "use 'Array'")
+
+    def test_section_may_name_a_subgroup(self):
+        self.assertEqual(self.errors(row("Array (Intervals)", "1. Two Sum", LC, GO, PY, "")), [])
+        self.assertOneError(row("Array Intervals", "1. Two Sum", LC, GO, PY, ""), "use 'Array'")
+
+    def test_links_must_share_a_folder(self):
+        self.write("python/dsa/string/two_sum.py", "\n# 1. Two Sum\n")
+        py = "[string/two_sum.py](python/dsa/string/two_sum.py#L2)"
+        self.assertOneError(row("Array", "1. Two Sum", LC, GO, py, ""), "different dsa/ folders: array, string")
+
+    def test_folder_needs_a_section(self):
+        self.write("go/dsa/new_tag/two_sum.go", "package newtag\n\n// 1. Two Sum\n")
+        go = "[new_tag/two_sum.go](go/dsa/new_tag/two_sum.go#L3)"
+        self.assertOneError(row("New Tag", "1. Two Sum", LC, go, "", ""), "add it to SECTIONS")
+
+    def test_rows_outside_dsa_keep_any_section(self):
+        self.write("go/design/lld/excel.go", "package lld\n\n// 631. Design Excel Sum Formula\n")
+        go = "[lld/excel.go](go/design/lld/excel.go#L3)"
+        self.assertEqual(self.errors(row("Design", "631. Design Excel Sum Formula", LC, go, "", "")), [])
+
+    def test_split_section(self):
+        array = row("Array", "1. Two Sum", LC, GO, PY, "")
+        self.write("go/dsa/string/two_sum.go", "package str\n\n// 1. Two Sum\n")
+        string = row("String", "1. Two Sum", LC, "[string/two_sum.go](go/dsa/string/two_sum.go#L3)", "", "")
+        errors = self.errors(array, string, array)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("section 'Array' is split", errors[0])
+
     def test_no_table(self):
         self.assertEqual(
             [m for _, m in check("# LeetCode Solutions\n\n| Tag | Name |\n", self.repo)],

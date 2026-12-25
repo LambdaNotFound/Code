@@ -10,6 +10,12 @@ the line must be in it, and the problem's number must appear on that line
 or the next two, which holds when the link points at the problem's header
 comment. #L1 links the whole file and needs no number.
 
+A row whose links are under <lang>/dsa/ sits in the section, its Problem Tag,
+named for their folder in SECTIONS, optionally with a subgroup in brackets:
+"Shortest Path (Dijkstra)" for shortest_path/. Its links share that folder,
+and a section's rows stay together. Rows outside dsa/ (631 in go/design/,
+407 in go/interview/) keep whichever section fits.
+
 Anchors move whenever lines above a solution change; this catches the ones
 that moved. Run from anywhere: python3 scripts/check_readme_links.py
 Stdlib only; runs on Python 3.9.
@@ -25,6 +31,65 @@ LANGS = (("Go", "go/", ".go"), ("Python", "python/", ".py"), ("Rust", "rust/", "
 LINK = re.compile(r"\[([^\]]+)\]\(([^)#\s]+)(?:#L(\d+))?\)")
 LEETCODE = re.compile(r"\[LeetCode\]\(https://leetcode\.com/problems/[a-z0-9-]+/\)")
 WINDOW = 3  # the anchored line and the two after it
+
+# Each go/dsa/ folder's section: the leetcode.com tag the folder is named for.
+SECTIONS = {
+    "array": "Array",
+    "backtracking": "Backtracking",
+    "bfs": "Breadth-First Search",
+    "binary_search": "Binary Search",
+    "binary_tree": "Binary Tree",
+    "bit_manipulation": "Bit Manipulation",
+    "bitmask": "Bitmask",
+    "bst": "Binary Search Tree",
+    "counting": "Counting",
+    "design": "Design",
+    "dfs": "Depth-First Search",
+    "divide_and_conquer": "Divide and Conquer",
+    "dp": "Dynamic Programming",
+    "graph": "Graph",
+    "greedy": "Greedy",
+    "hash_table": "Hash Table",
+    "heap": "Heap / Priority Queue",
+    "linked_list": "Linked List",
+    "math": "Math",
+    "matrix": "Matrix",
+    "memoization": "Memoization",
+    "mono_queue": "Monotonic Queue",
+    "mono_stack": "Monotonic Stack",
+    "ordered_set": "Ordered Set",
+    "prefix_sum": "Prefix Sum",
+    "shortest_path": "Shortest Path",
+    "simulation": "Simulation",
+    "sliding_window": "Sliding Window",
+    "stack": "Stack",
+    "string": "String",
+    "topological_sort": "Topological Sort",
+    "trie": "Trie",
+    "two_pointers": "Two Pointers",
+    "union_find": "Union Find",
+}
+
+
+def check_section(tag, cells):
+    """Errors for a row's Problem Tag against its links' dsa/ folder."""
+    folders = set()
+    for cell in cells:
+        m = LINK.fullmatch(cell)
+        parts = m.group(2).split("/") if m else []
+        if len(parts) > 3 and parts[1] == "dsa":
+            folders.add(parts[2])
+    folders = sorted(folders)
+    if not folders:
+        return []
+    if len(folders) > 1:
+        return [f"links are in different dsa/ folders: {', '.join(folders)}"]
+    name = SECTIONS.get(folders[0])
+    if name is None:
+        return [f"dsa/{folders[0]}/ has no section; add it to SECTIONS in scripts/check_readme_links.py"]
+    if tag != name and not re.fullmatch(re.escape(name) + r" \([^()]+\)", tag):
+        return [f"section {tag!r} doesn't match dsa/{folders[0]}/: use {name!r}, or {name + ' (subgroup)'!r}"]
+    return []
 
 
 def check_source(cell, lang, number, repo, lines_of):
@@ -67,7 +132,7 @@ def check(text, repo):
             cache[path] = path.read_text(encoding="utf-8").split("\n") if path.is_file() else None
         return cache[path]
 
-    errors, rows, in_table = [], 0, False
+    errors, rows, in_table, sections = [], 0, False, []
     for i, row in enumerate(text.split("\n"), 1):
         if row.strip() == HEADER:
             in_table = True
@@ -87,6 +152,11 @@ def check(text, repo):
             errors.append((i, f"LeetCode cell is not [LeetCode](https://leetcode.com/problems/<slug>/): {cells[2]}"))
         if not any(cells[3:]):
             errors.append((i, "no source cell"))
+        errors += [(i, e) for e in check_section(cells[0], cells[3:])]
+        if not sections or sections[-1] != cells[0]:
+            if cells[0] in sections:
+                errors.append((i, f"section {cells[0]!r} is split; move this row up to the rest of it"))
+            sections.append(cells[0])
         for lang, cell in zip(LANGS, cells[3:]):
             errors += [(i, e) for e in check_source(cell, lang, m.group(1), repo, lines_of)]
     if not rows:
