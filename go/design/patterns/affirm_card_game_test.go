@@ -25,10 +25,22 @@ func Test_deal(t *testing.T) {
 	t.Run("uneven split 5 cards 3 players", func(t *testing.T) {
 		g := NewGame([]string{"Alice", "Bob", "Charlie"}, 5)
 		g.deal()
-		// round-robin: players 0 and 1 get an extra card
-		assert.Equal(t, 2, len(g.players[0].Hand))
-		assert.Equal(t, 2, len(g.players[1].Hand))
-		assert.Equal(t, 1, len(g.players[2].Hand))
+		sizes := []int{len(g.players[0].Hand), len(g.players[1].Hand), len(g.players[2].Hand)}
+		assert.ElementsMatch(t, []int{2, 2, 1}, sizes)
+	})
+
+	t.Run("leftover cards go to random players", func(t *testing.T) {
+		gotExtra := map[string]bool{}
+		for range 200 { // a player misses out every time with odds (2/3)^200
+			g := NewGame([]string{"Alice", "Bob", "Charlie"}, 4)
+			g.deal()
+			for _, p := range g.players {
+				if len(p.Hand) == 2 {
+					gotExtra[p.Name] = true
+				}
+			}
+		}
+		assert.Len(t, gotExtra, 3)
 	})
 
 	t.Run("cards are unique integers in valid range", func(t *testing.T) {
@@ -46,24 +58,24 @@ func Test_deal(t *testing.T) {
 	})
 }
 
-func Test_allHaveCards(t *testing.T) {
+func Test_anyHasCards(t *testing.T) {
 	t.Run("all players have cards", func(t *testing.T) {
 		g := NewGame([]string{"Alice", "Bob"}, 4)
 		g.players[0].Hand = []int{1, 2}
 		g.players[1].Hand = []int{3, 4}
-		assert.True(t, g.allHaveCards())
+		assert.True(t, g.anyHasCards())
 	})
 
 	t.Run("one player has no cards", func(t *testing.T) {
 		g := NewGame([]string{"Alice", "Bob"}, 2)
 		g.players[0].Hand = []int{1}
 		g.players[1].Hand = []int{}
-		assert.False(t, g.allHaveCards())
+		assert.True(t, g.anyHasCards())
 	})
 
 	t.Run("all players have no cards", func(t *testing.T) {
 		g := NewGame([]string{"Alice", "Bob"}, 0)
-		assert.False(t, g.allHaveCards())
+		assert.False(t, g.anyHasCards())
 	})
 }
 
@@ -119,6 +131,15 @@ func Test_playRoundNPlayerMode(t *testing.T) {
 		assert.Nil(t, g.players[1].WinPile)
 		assert.Equal(t, []int{2, 5, 9}, g.players[2].WinPile)
 	})
+
+	t.Run("player without a card sits the round out", func(t *testing.T) {
+		g := NewGame([]string{"Alice", "Bob", "Charlie"}, 5)
+		g.players[1].Hand = []int{5}
+		g.players[2].Hand = []int{3}
+		g.playRoundNPlayerMode()
+		assert.Nil(t, g.players[0].WinPile)
+		assert.Equal(t, []int{5, 3}, g.players[1].WinPile)
+	})
 }
 
 func Test_winner(t *testing.T) {
@@ -163,5 +184,16 @@ func Test_Play(t *testing.T) {
 		names := []string{"Joe", "Jill", "Bob"}
 		g := NewGame(names, 5)
 		assert.Contains(t, names, g.Play())
+	})
+
+	t.Run("every card is played when the deal is uneven", func(t *testing.T) {
+		g := NewGame([]string{"Joe", "Jill", "Bob"}, 5)
+		g.Play()
+		scored := 0
+		for _, p := range g.players {
+			assert.Empty(t, p.Hand)
+			scored += len(p.WinPile)
+		}
+		assert.Equal(t, 5, scored)
 	})
 }

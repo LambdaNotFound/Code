@@ -63,6 +63,7 @@ func NewLockFreeQueue[T any]() *LockFreeQueue[T] {
 //     we still return successfully.
 func (q *LockFreeQueue[T]) Enqueue(val T) {
 	newNode := &node[T]{val: val}
+	q.size.Add(1) // before the node is visible, so a Dequeue can't count it out first
 
 	for {
 		tail := q.tail.Load()
@@ -75,7 +76,6 @@ func (q *LockFreeQueue[T]) Enqueue(val T) {
 				// It is fine if this CAS fails: the next Enqueue (or Dequeue)
 				// will observe the lag and advance tail itself.
 				q.tail.CompareAndSwap(tail, newNode)
-				q.size.Add(1)
 				return
 			}
 			// Another goroutine linked a node first — retry.
@@ -113,8 +113,9 @@ func (q *LockFreeQueue[T]) Dequeue() (T, bool) {
 			continue
 		}
 
-		// Read the value before the CAS: once we swing head, another goroutine
-		// may enqueue onto the node we just claimed, overwriting next.val.
+		// Read the value before the CAS, as the original algorithm does: there,
+		// once head moves, another goroutine can free the node and reuse it.
+		// Go's GC rules that out while we hold next, so here the order is habit.
 		val := next.val
 		if q.head.CompareAndSwap(head, next) {
 			// next is now the new sentinel; its val field is no longer meaningful.
@@ -125,10 +126,9 @@ func (q *LockFreeQueue[T]) Dequeue() (T, bool) {
 	}
 }
 
-// Size returns the number of elements currently in the queue.
-// Because enqueuers increment the counter after a successful CAS and
-// dequeuers decrement it after theirs, the count is always consistent
-// with the actual list length.
+// Size returns the number of elements in the queue. While other goroutines
+// enqueue or dequeue it can briefly count one that is on its way in or out,
+// but it is never negative, and it is exact once they are done.
 func (q *LockFreeQueue[T]) Size() int {
 	return int(q.size.Load())
 }

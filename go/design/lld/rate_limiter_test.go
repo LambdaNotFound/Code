@@ -68,6 +68,27 @@ func Test_TokenBucket(t *testing.T) {
 		assert.True(t, tb.Allow())
 		assert.False(t, tb.Allow()) // capped at capacity
 	})
+
+	t.Run("fractions_of_a_token_are_not_lost", func(t *testing.T) {
+		tb := NewTokenBucket(100, 10) // 10 tokens/sec
+		tb.tokens = 0
+		allowed := 0
+		for range 20 { // one call per 190 ms: 1.9 tokens each, 38 in all
+			tb.lastRefilledAt = tb.lastRefilledAt.Add(-190 * time.Millisecond)
+			if tb.Allow() {
+				allowed++
+			}
+		}
+		assert.Equal(t, 20, allowed)
+		assert.GreaterOrEqual(t, tb.tokens, 17.99) // the other 18 are still there
+	})
+
+	t.Run("part_of_a_token_is_not_enough", func(t *testing.T) {
+		tb := NewTokenBucket(1, 1)
+		tb.tokens = 0
+		tb.lastRefilledAt = time.Now().Add(-500 * time.Millisecond)
+		assert.False(t, tb.Allow())
+	})
 }
 
 func Test_min(t *testing.T) {

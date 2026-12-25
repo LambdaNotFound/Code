@@ -26,14 +26,14 @@ you should print the name of the player that won the game.
 
 Game
  ├── players []*Player      ← was hardcoded to 2, now N
- ├── deal()                 ← already N-player, no change
+ ├── deal()                 ← N-player, leftovers to random players
  ├── playRound()            ← extract one round into its own method
  ├── play()                 ← loop until done
  └── winner() string        ← generalized across N players
 
-func (g *CardGame) deal()              // unchanged
+func (g *CardGame) deal()              // leftover cards go to random players
 func (g *CardGame) playRound()         // NEW — extract the inner loop body
-func (g *CardGame) allHaveCards() bool // NEW — termination condition
+func (g *CardGame) anyHasCards() bool  // NEW — termination condition
 func (g *CardGame) winner() string     // generalize from 2 → N
 
 Player
@@ -72,20 +72,23 @@ func (g *CardGame) deal() {
 		deck[i], deck[j] = deck[j], deck[i]
 	})
 
-	// Deal cards round-robin
+	// Deal cards round-robin, in a random player order: when the deck doesn't
+	// divide evenly, the leftover cards then go to random players.
+	order := rand.Perm(len(g.players))
 	for i, card := range deck {
-		g.players[i%len(g.players)].Hand = append(g.players[i%len(g.players)].Hand, card)
+		p := g.players[order[i%len(order)]]
+		p.Hand = append(p.Hand, card)
 	}
 }
 
 // Works for N=2 and N=any — just loops over g.players
-func (g *CardGame) allHaveCards() bool {
+func (g *CardGame) anyHasCards() bool {
 	for _, p := range g.players {
-		if len(p.Hand) == 0 {
-			return false
+		if len(p.Hand) > 0 {
+			return true
 		}
 	}
-	return true
+	return false
 }
 
 // 2-player playRound (question 1)
@@ -107,7 +110,10 @@ func (g *CardGame) playRoundNPlayerMode() {
 	highCard, winner := 0, g.players[0]
 	var roundCards []int
 
-	for _, p := range g.players { // ← only change: loop instead of hardcode
+	for _, p := range g.players { // ← loop instead of hardcode
+		if len(p.Hand) == 0 {
+			continue // uneven deal: this player got no leftover card
+		}
 		card := p.Hand[0]
 		p.Hand = p.Hand[1:]
 		roundCards = append(roundCards, card)
@@ -170,7 +176,7 @@ func (g *CardGame) winner() string {
 // Encapsulation Game owns all state; caller just does NewGame(...).Play()
 func (g *CardGame) Play() string {
 	g.deal()
-	for g.allHaveCards() {
+	for g.anyHasCards() {
 		g.playRoundNPlayerMode()
 	}
 	return g.winner()

@@ -25,10 +25,11 @@ type Show struct {
 	ScreenID  string
 }
 
+// Seat is a place in a screen. It holds no booked flag: the same seat is sold
+// again for every show, so BookingService tracks what is booked per show.
 type Seat struct {
-	Row      int
-	Col      int
-	IsBooked bool
+	Row int
+	Col int
 }
 
 type Screen struct {
@@ -51,13 +52,33 @@ type Booking struct {
 	CreatedAt time.Time
 }
 
+// showSeat is one seat at one show, the unit that can be booked once.
+type showSeat struct {
+	showID   string
+	row, col int
+}
+
 type BookingService struct {
 	mu       sync.Mutex
 	bookings map[string]*Booking
+	booked   map[showSeat]string // booking ID
+	lastID   int
 }
 
-func generateID() string {
-	return ""
+func NewBookingService() *BookingService {
+	return &BookingService{
+		bookings: map[string]*Booking{},
+		booked:   map[showSeat]string{},
+	}
+}
+
+// IsBooked reports whether seat is taken at show.
+func (bs *BookingService) IsBooked(show *Show, seat *Seat) bool {
+	bs.mu.Lock()
+	defer bs.mu.Unlock()
+
+	_, taken := bs.booked[showSeat{show.ID, seat.Row, seat.Col}]
+	return taken
 }
 
 func (bs *BookingService) BookSeats(show *Show, seats []*Seat, userID string) (*Booking, error) {
@@ -66,18 +87,21 @@ func (bs *BookingService) BookSeats(show *Show, seats []*Seat, userID string) (*
 
 	// check availability
 	for _, seat := range seats {
-		if seat.IsBooked {
+		if _, taken := bs.booked[showSeat{show.ID, seat.Row, seat.Col}]; taken {
 			return nil, fmt.Errorf("seat already booked")
 		}
 	}
 
+	bs.lastID++
+	id := fmt.Sprintf("booking-%d", bs.lastID)
+
 	// mark seats
 	for _, seat := range seats {
-		seat.IsBooked = true
+		bs.booked[showSeat{show.ID, seat.Row, seat.Col}] = id
 	}
 
 	booking := &Booking{
-		ID:        generateID(),
+		ID:        id,
 		ShowID:    show.ID,
 		Seats:     seats,
 		UserID:    userID,

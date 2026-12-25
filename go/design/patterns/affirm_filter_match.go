@@ -133,13 +133,21 @@ func buildPredicate(rule Rule) Predicate {
 	return &AndPredicate{preds}
 }
 
+// adToRecord upper-cases locations, as SetPredicate does with the value it
+// looks up, so the case either side was written in doesn't matter.
 func adToRecord(ad Ad) Record {
+	locations := make(map[string]bool, len(ad.TargetLocations))
+	for loc, targeted := range ad.TargetLocations {
+		if targeted {
+			locations[strings.ToUpper(loc)] = true
+		}
+	}
 	return Record{
 		Scalars: map[string]string{
 			"age": strconv.Itoa(ad.Age),
 		},
 		Sets: map[string]map[string]bool{
-			"targetLocations": ad.TargetLocations,
+			"targetLocations": locations,
 		},
 	}
 }

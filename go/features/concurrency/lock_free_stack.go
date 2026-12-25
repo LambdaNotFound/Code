@@ -58,6 +58,7 @@ func NewLockFreeStack[T any]() *LockFreeStack[T] {
 // Push adds val to the top of the stack.
 func (s *LockFreeStack[T]) Push(val T) {
 	newNode := &stackNode[T]{val: val}
+	s.size.Add(1) // before the node is visible, so a Pop can't count it out first
 
 	for {
 		top := s.top.Load()
@@ -65,7 +66,6 @@ func (s *LockFreeStack[T]) Push(val T) {
 		newNode.next.Store(top)
 
 		if s.top.CompareAndSwap(top, newNode) {
-			s.size.Add(1)
 			return
 		}
 		// Another goroutine pushed first — reload and retry.
@@ -103,7 +103,9 @@ func (s *LockFreeStack[T]) Peek() (T, bool) {
 	return top.val, true
 }
 
-// Size returns the number of elements currently in the stack.
+// Size returns the number of elements in the stack. While other goroutines
+// push or pop it can briefly count one that is on its way in or out, but it is
+// never negative, and it is exact once they are done.
 func (s *LockFreeStack[T]) Size() int {
 	return int(s.size.Load())
 }

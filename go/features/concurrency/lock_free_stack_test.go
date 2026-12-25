@@ -168,3 +168,44 @@ func TestLockFreeStack_RaceDetector(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// An add must be counted before another goroutine can take the value out, or
+// Size drops below zero in between.
+func TestLockFreeStack_SizeIsNeverNegative(t *testing.T) {
+	c := NewLockFreeStack[int]()
+	done := make(chan struct{})
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			for range 50_000 {
+				c.Push(1)
+			}
+		}()
+		go func() {
+			defer wg.Done()
+			for taken := 0; taken < 50_000; {
+				if _, ok := c.Pop(); ok {
+					taken++
+				}
+			}
+		}()
+	}
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+
+	lowest := 0
+	for running := true; running; {
+		select {
+		case <-done:
+			running = false
+		default:
+			lowest = min(lowest, c.Size())
+		}
+	}
+	assert.Equal(t, 0, lowest)
+	assert.Equal(t, 0, c.Size())
+}

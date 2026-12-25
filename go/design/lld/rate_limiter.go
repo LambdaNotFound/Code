@@ -53,8 +53,8 @@ func (l *FixedWindowLimiter) Allow() bool {
  */
 type TokenBucket struct {
 	capacity       int
-	tokens         int
-	refillRate     int // tokens per second
+	tokens         float64 // keeps the part of a token earned since the last whole one
+	refillRate     int     // tokens per second
 	lastRefilledAt time.Time
 	mu             sync.Mutex
 }
@@ -62,7 +62,7 @@ type TokenBucket struct {
 func NewTokenBucket(capacity, refillRate int) *TokenBucket {
 	return &TokenBucket{
 		capacity:       capacity,
-		tokens:         capacity,
+		tokens:         float64(capacity),
 		refillRate:     refillRate,
 		lastRefilledAt: time.Now(),
 	}
@@ -73,15 +73,11 @@ func (tb *TokenBucket) Allow() bool {
 	defer tb.mu.Unlock()
 
 	now := time.Now()
-	elapsed := now.Sub(tb.lastRefilledAt).Seconds()
-	refill := int(elapsed * float64(tb.refillRate))
+	refill := now.Sub(tb.lastRefilledAt).Seconds() * float64(tb.refillRate)
+	tb.tokens = min(float64(tb.capacity), tb.tokens+refill)
+	tb.lastRefilledAt = now
 
-	if refill > 0 {
-		tb.tokens = min(tb.capacity, tb.tokens+refill)
-		tb.lastRefilledAt = now
-	}
-
-	if tb.tokens > 0 {
+	if tb.tokens >= 1 {
 		tb.tokens--
 		return true
 	}

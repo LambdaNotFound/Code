@@ -124,4 +124,14 @@ func TestFilterAds(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("ad location in lowercase matches a rule in either case", func(t *testing.T) {
+		lower := []Ad{{ID: "F", TargetLocations: map[string]bool{"tx": true, "wa": false}, Age: 30}}
+		for loc, want := range map[string][]string{"tx": {"F"}, "TX": {"F"}, "WA": nil} {
+			got := FilterAds(lower, Rule{TargetLocations: map[string]bool{loc: true}})
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("rule location %q: got %v, want %v", loc, got, want)
+			}
+		}
+	})
 }
