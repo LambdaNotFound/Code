@@ -224,3 +224,9 @@ jobs:
 
       - name: Check README.md's links
         run: python3 scripts/check_readme_links.py
+
+      - name: Test the mind map checker
+        run: python3 scripts/test_check_mind_map.py
+
+      - name: Check dsa-mind-map.md against README.md
+        run: python3 scripts/check_mind_map.py

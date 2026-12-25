@@ -13,7 +13,7 @@ go test ./dsa/backtracking/ -run Test_solveSudoku  # one package, one test
 go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
 ```
 
-CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) runs on every push to `main`: Go vet and tests with `-race`, Rust, Python 3.10 and 3.12 (the full run, then each test file alone), the DSA templates, `sr.py`'s tests and the README link check. It runs no formatter on `go/`, `python/` or `rust/`, and no clippy on `rust/`, so check that `gofmt -l .` in `go/` lists nothing and run the Rust section's two commands. The bot workflows' pushes don't trigger it. Lint workflow edits with `actionlint`.
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) runs on every push to `main`: Go vet and tests with `-race`, Rust, Python 3.10 and 3.12 (the full run, then each test file alone), the DSA templates, `sr.py`'s tests and the README and mind map checks. It runs no formatter on `go/`, `python/` or `rust/`, and no clippy on `rust/`, so check that `gofmt -l .` in `go/` lists nothing and run the Rust section's two commands. The bot workflows' pushes don't trigger it. Lint workflow edits with `actionlint`.
 
 ## Architecture
 
@@ -25,7 +25,7 @@ Code is grouped by language (`go/`, `python/`, `rust/`), then by kind of work: `
 - `go/design/`: the designs in `lld/` are the user's own answers to interview questions, and some are partial; don't finish or rewrite them unasked. In `patterns/`, the `affirm_*` and `brex_*` files are company OO problems, not patterns.
 - `go/features/concurrency/`: patterns are `Example*` functions in `*_example_test.go` files. `go test` runs only those with an `// Output:` comment, so give each one, with output that can't vary.
 
-**Other root folders:** `system_design/` (older design notes), `agent-team-workspace/` (the PR loop's files, the definition validators and `research/`), `notes/project_rules/` (interview-practice session prompts), `notes/interview_prep/` (prep plans), `scripts/` and `diagrams/`. `to-do.md` lists open work, kept by hand. `dsa-mind-map.md` maps the root README's problems by technique: add each new problem to it. `.cursorrules` is Cursor's copy of the LeetCode conventions below.
+**Other root folders:** `system_design/` (older design notes), `agent-team-workspace/` (the PR loop's files, the definition validators and `research/`), `notes/project_rules/` (interview-practice session prompts), `notes/interview_prep/` (prep plans), `scripts/` and `diagrams/`. `to-do.md` lists open work, kept by hand. `dsa-mind-map.md` maps the root README's problems by technique: add each new problem to it. `scripts/check_mind_map.py` checks it against the README. `.cursorrules` is Cursor's copy of the LeetCode conventions below.
 
 ### Which tag folder a solution goes in
 

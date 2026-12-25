@@ -6,7 +6,7 @@ All 274 LeetCode problems in [README.md](README.md), by family, then tag, then t
 - **Boxes** name what this repo's Go solution does, which isn't always what the folder name suggests: 1216 is in `string/` but is an interval DP.
 - **⇄** marks a problem that is in more than one box, because the repo solves it more than one way.
 - Names are shortened to fit. For the full name and links to the code, search README.md for the number.
-- To add a problem, put its number and a short name on a new line in the box of its technique, and raise its tag's count in the overview.
+- To add a problem, put its number and a short name on a new line in the box of its technique, and raise its tag's count in the overview. `python3 scripts/check_mind_map.py` checks both, and CI runs it.
 
 ## Overview
 
