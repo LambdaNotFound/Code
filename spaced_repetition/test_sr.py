@@ -553,11 +553,16 @@ class Notes(StateTest):
         out = self.run_cmd(sr.cmd_today, date="2026-01-02", md=False, json=False, resume=False)
         self.assertIn("note from 2026-01-01: mixed up the bounds", out)
 
-    def test_shows_the_latest_one_even_after_a_log_without(self):
+    def test_shows_only_at_the_review_after_it(self):
         self.log("54", "again", "2026-01-01", "first")
         self.log("54", "again", "2026-01-02", "second")
+        plan = self.today("2026-01-03")
+        self.assertIn("note from 2026-01-02: `second`", plan)
+        self.assertNotIn("`first`", plan)
         self.log("54", "again", "2026-01-03")
-        self.assertIn("note from 2026-01-02: `second`", self.today("2026-01-04"))
+        plan = self.today("2026-01-04")
+        self.assertIn("#54", plan)
+        self.assertNotIn("note from", plan)
 
     def test_a_plan_without_notes_reads_as_before(self):
         self.log("54", "again", "2026-01-01")

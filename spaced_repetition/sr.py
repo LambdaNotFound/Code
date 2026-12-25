@@ -546,10 +546,14 @@ def top_up(state, problems, date):
 
 
 def last_note(state, pid):
-    """(date, note) of the latest log of pid that has a note, or None."""
-    for entry in reversed(state["log"]):
-        if entry["id"] == pid and entry.get("note"):
-            return entry["date"], entry["note"]
+    """(date, note) of pid's latest log, if it came with a note, or None.
+
+    A note shows at the review after it, not at every later one: a log
+    without a note, on a later day, clears it.
+    """
+    entry = latest_log(state, pid)
+    if entry and entry.get("note"):
+        return entry["date"], entry["note"]
     return None
 
 
