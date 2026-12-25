@@ -58,6 +58,41 @@ class ParseComment(unittest.TestCase):
     def test_a_note_with_another_grade_is_reported(self):
         self.check("#33 slow but ok", [], ["33"])
         self.check("54 easy - quick one", [], ["54"])
+        for text in ("54 good (hard)", "54 good (actually hard, sorry)", "54 good (20 slow)"):
+            self.check(text, [], ["54"])
+
+    def notes(self, text):
+        return sr.parse_comment(text, DECK)["notes"]
+
+    def test_notes_are_returned_without_their_punctuation(self):
+        for text in ("54 hard (off by one)", "54 hard - off by one", "54 hard: off by one",
+                     "54 hard — off by one", "- [x] **54** hard! ( off  by one ).",
+                     "54 (hard) (off by one)"):
+            self.assertEqual(self.notes(text), {"54": "off by one"}, text)
+        self.assertEqual(self.notes("54 hard but got there"), {"54": "but got there"})
+        self.assertEqual(self.notes("20 good\n54 hard"), {})
+
+    def test_a_note_in_parentheses_is_kept_whole(self):
+        for note in ("no idea how to start", "got stuck, then too slow", "took 40 min, 3 tries",
+                     "forgot the base case and the memo", "why n-1; not n?"):
+            text = f"20 good, 54 hard ({note}), 217 easy"
+            self.check(text, [("20", "good"), ("54", "hard"), ("217", "easy")])
+            self.assertEqual(self.notes(text), {"54": note})
+
+    def test_parentheses_never_hide_a_problem(self):
+        self.check("1 (good), 20 (hard)", [("1", "good"), ("20", "hard")])
+        self.check("(54 hard, 20 good)", [("20", "good")], ["54"])
+        self.check("54 hard (1 good, 3 easy)", [("3", "easy")], ["54"])
+        self.check("54 hard (1 slow, 3 ok)", [("3", "good")], ["54"])
+        self.check("54 hard (off by one, 20 good", [("54", "hard"), ("20", "good")])
+        self.check("54 hard (see #20, #21)", [("54", "hard")], ["21"])
+
+    def test_notes_are_one_short_line(self):
+        self.assertEqual(sr.clean_note("use\n `heapq`,\tnot  sort"), "use 'heapq', not sort")
+        self.assertEqual(len(sr.clean_note("x" * 500)), sr.NOTE_MAX)
+        self.assertEqual(sr.clean_note("(cut at a comma"), "cut at a comma")
+        self.assertEqual(sr.clean_note("f(n) is off"), "f(n) is off")
+        self.assertEqual(sr.clean_note("  "), "")
 
     def test_lines_it_cannot_read_are_reported(self):
         for text, pid in (("53 was pretty good", "53"), ("#53 Maximum Subarray good", "53"),
@@ -108,9 +143,11 @@ class ParseComment(unittest.TestCase):
         self.check("undo 54\n54 good", [("54", "good")], undo=["54"])
 
     def test_a_pasted_plan_logs_nothing(self):
-        state = {"cards": {}, "deferred": {}}
+        log = [{"date": "2026-11-20", "id": "208", "grade": "again", "note": "off by one, 20 ok"}]
+        state = {"cards": {}, "deferred": {}, "log": log}
         plan = {"review": ["208"], "new": ["53"]}
         text = sr.today_md(state, sr.load_problems(), "2026-11-26", plan)
+        self.assertIn("20 ok", text)
         self.assertEqual(sr.parse_comment(text, DECK)["solves"], [])
 
 
@@ -156,8 +193,8 @@ class StateTest(unittest.TestCase):
         self.addCleanup(lambda: (sr.DEFAULT_CONFIG.clear(), sr.DEFAULT_CONFIG.update(old)))
         sr.DEFAULT_CONFIG.update(kw)
 
-    def log(self, pid, grade, date):
-        return self.run_cmd(sr.cmd_log, id=pid, grade=grade, date=date)
+    def log(self, pid, grade, date, note=None):
+        return self.run_cmd(sr.cmd_log, id=pid, grade=grade, date=date, note=note)
 
     def defer_one(self):
         """Serve plans without logging until something is deferred."""
@@ -495,6 +532,50 @@ class Comments(StateTest):
         self.assertEqual([(e["id"], e["grade"]) for e in state["log"]],
                          [("20", "good"), ("54", "easy")])
         self.assertNotIn("NOT LOGGED", reply)
+
+
+class Notes(StateTest):
+    def entries(self):
+        return [(e["grade"], e.get("note")) for e in sr.load_state()["log"]]
+
+    def test_a_comment_saves_its_note_and_the_reply_shows_it(self):
+        state = sr.load_state()
+        lines, _ = sr.handle_comment(state, sr.load_problems(),
+                                     "54 again (no idea, @someone)\n20 good", "2026-01-01")
+        self.assertIn("Note: `no idea, @someone`", lines[0])
+        self.assertNotIn("Note", lines[1])
+        self.assertEqual(state["log"][0]["note"], "no idea, @someone")
+        self.assertNotIn("note", state["log"][1])
+
+    def test_the_next_review_shows_it(self):
+        self.log("54", "again", "2026-01-01", "mixed up the bounds")
+        self.assertIn("note from 2026-01-01: `mixed up the bounds`", self.today("2026-01-02"))
+        out = self.run_cmd(sr.cmd_today, date="2026-01-02", md=False, json=False, resume=False)
+        self.assertIn("note from 2026-01-01: mixed up the bounds", out)
+
+    def test_shows_the_latest_one_even_after_a_log_without(self):
+        self.log("54", "again", "2026-01-01", "first")
+        self.log("54", "again", "2026-01-02", "second")
+        self.log("54", "again", "2026-01-03")
+        self.assertIn("note from 2026-01-02: `second`", self.today("2026-01-04"))
+
+    def test_a_plan_without_notes_reads_as_before(self):
+        self.log("54", "again", "2026-01-01")
+        self.assertIn("reps 1, last 2026-01-01\n", self.today("2026-01-02"))
+
+    def test_correcting_a_grade_keeps_the_note_unless_it_has_one(self):
+        self.log("54", "again", "2026-01-01", "first")
+        self.log("54", "hard", "2026-01-01")
+        self.assertEqual(self.entries(), [("hard", "first")])
+        self.log("54", "good", "2026-01-01", "second")
+        self.assertEqual(self.entries(), [("good", "second")])
+        self.log("54", "good", "2026-01-05")  # another day's log starts clean
+        self.assertEqual(self.entries(), [("good", "second"), ("good", None)])
+
+    def test_undo_takes_the_note_back(self):
+        self.log("54", "again", "2026-01-01", "first")
+        self.run_cmd(sr.cmd_undo, id="54")
+        self.assertIsNone(sr.last_note(sr.load_state(), "54"))
 
 
 class Undo(StateTest):

@@ -6,6 +6,7 @@ State lives in state.json next to this file. Problem set in problems.json.
 Commands:
     python3 sr.py today [--date YYYY-MM-DD]   print today's plan (idempotent per day)
     python3 sr.py log ID GRADE [--date D]     record a solve; GRADE in {again,hard,good,easy}
+                  [--note WHY]                and what went wrong, shown at the next review
     python3 sr.py stats                       progress overview
     python3 sr.py due                         list all cards with due dates
     python3 sr.py status [--date D]           "active" or "paused YYYY-MM-DD"
@@ -59,7 +60,10 @@ def normalize_grade(word):
 #
 # A comment is a list of items, separated by new lines, commas, semicolons,
 # "\u00b7" or "and". An item is one problem and one grade, "53 good", optionally
-# written "#53" and optionally followed by a note ("54 hard (needed a hint)").
+# written "#53" and optionally followed by a note ("54 hard (needed a hint)"),
+# which is saved with the log. A note in parentheses is kept whole: it can hold
+# commas, "and" and everyday words that are also grades ("no", "slow"). One
+# that could be grading something, "(hard)" or "(1 slow)", is not kept whole.
 # Two commands share the format: "undo 53" and "resume". Anything else that
 # names a problem is reported back, never guessed: a wrong grade silently
 # moves a review date.
@@ -76,6 +80,11 @@ _ITEM = re.compile(rf"""
     [^\w\s?]*(?:\s+[^\w\s?]+)*            # "!", ".", a trailing emoji
     (?P<note>\s*(?:[(\-\u2013\u2014:]|(?:but|though|after|with|because)\b).*)?
     """, re.I | re.X)
+_SEPARATOR = re.compile(r"[\n,;\u00b7]|\band\b", re.I)
+_NOTE = (rf"\((?:(?!\b(?:{'|'.join(GRADES)})\b|\b[1-9]\d*\W+(?:{_WORDS})\b)"
+         r"[^()\n#])*\)")
+_GRADE_THEN_NOTE = re.compile(rf"\b(?:{_WORDS})\b[^\w\n,;\u00b7()]*(?P<note>{_NOTE})", re.I)
+_WHOLE_NOTE = re.compile(rf"\s*{_NOTE}\W*", re.I)
 _UNDO = re.compile(rf"undo\s+{_ID}\W*", re.I)
 _RESUME = re.compile(r"resume\W*", re.I)
 _GRADE_WORD = re.compile(rf"\b(?:{_WORDS})\b", re.I)
@@ -85,19 +94,50 @@ _NUMBER = re.compile(r"(?<![\w./=])(#)?([1-9]\d*)(?![\w.])")
 _ATTEMPT = re.compile(r"\b(?:again|hard|good|easy|solved|logged|undo)\b|#\d", re.I)
 
 
+NOTE_MAX = 200
+
+
+def clean_note(raw):
+    """A note as one short line, without the punctuation that introduced it.
+
+    Notes are printed inside a Markdown code span, so that "@name" or "#12" in
+    one pings nobody and links nowhere; a backtick would end the span.
+    """
+    note = " ".join(raw.replace("`", "'").split()).lstrip("-\u2013\u2014: ")
+    whole = re.fullmatch(r"\(([^()]*)\)\W*", note)
+    if whole:
+        note = whole[1].strip()
+    elif note.count("(") > note.count(")"):  # cut at a comma inside the note
+        note = note.replace("(", "", 1).strip()
+    return note if len(note) <= NOTE_MAX else note[:NOTE_MAX - 1] + "\u2026"
+
+
+def split_items(text):
+    """Split a comment at its separators, but not inside a note kept whole."""
+    notes = [m.span("note") for m in _GRADE_THEN_NOTE.finditer(text)]
+    items, start = [], 0
+    for sep in _SEPARATOR.finditer(text):
+        if not any(a < sep.start() < b for a, b in notes):
+            items.append(text[start:sep.start()])
+            start = sep.end()
+    return items + [text[start:]]
+
+
 def parse_comment(text, deck=None):
     """Read a log comment.
 
-    Returns a dict: "solves" [(id, grade)] to log, "undo" [id] whose latest
-    log to take back, "resume" (bool), and "skipped" [(id, why)] for problems
-    the comment names but that are not logged. With deck, a set of problem
-    ids, a number outside the set is reported instead of logged.
+    Returns a dict: "solves" [(id, grade)] to log, "notes" {id: note} for the
+    solves that came with one, "undo" [id] whose latest log to take back,
+    "resume" (bool), and "skipped" [(id, why)] for problems the comment names
+    but that are not logged. With deck, a set of problem ids, a number outside
+    the set is reported instead of logged.
     """
     text = re.sub(r"^\s*>.*$", "", text, flags=re.M)   # a quoted reply
+    text = re.sub(r"note from \S+: `[^`\n]*`", " ", text)  # an old note in a pasted plan
     text = re.sub(r"https?://\S+|[*`]", " ", text)      # links, bold, code marks
     graded = bool(_GRADE_WORD.search(text))
-    found, undo, skipped, resume = [], [], [], False
-    for item in re.split(r"[\n,;\u00b7]|\band\b", text, flags=re.I):
+    found, undo, skipped, notes, resume = [], [], [], {}, False
+    for item in split_items(text):
         item = item.strip()
         m = _ITEM.fullmatch(item)
         if not item:
@@ -106,12 +146,15 @@ def parse_comment(text, deck=None):
             resume = True
         elif _UNDO.fullmatch(item):
             undo.append(_UNDO.fullmatch(item)["id"])
-        elif m and _GRADE_WORD.search(m["note"] or ""):
+        elif m and _GRADE_WORD.search(m["note"] or "") and not _WHOLE_NOTE.fullmatch(m["note"]):
             skipped.append((m["id"], "more than one grade"))
         elif m and deck is not None and m["id"] not in deck:
             skipped.append((m["id"], "no such problem in the set"))
         elif m:
             found.append((m["id"], normalize_grade(m["grade"])))
+            note = clean_note(m["note"] or "")
+            if note:
+                notes.setdefault(m["id"], note)
         else:
             # Only report numbers that could be problems, in a comment that
             # grades something or marks a number with "#".
@@ -132,7 +175,9 @@ def parse_comment(text, deck=None):
     for pid, why in skipped:
         if pid not in logged and pid not in {p for p, _ in reported}:
             reported.append((pid, why))
-    return {"solves": solves, "undo": undo, "resume": resume, "skipped": reported}
+    notes = {pid: notes[pid] for pid, _ in solves if pid in notes}
+    return {"solves": solves, "notes": notes, "undo": undo, "resume": resume,
+            "skipped": reported}
 
 
 def today_str(args):
@@ -196,7 +241,7 @@ def load_state():
         "config": dict(DEFAULT_CONFIG),
         "cards": {},          # id -> {interval, ease, due, reps, lapses, last}
         "served": {},         # date -> {"review": [...], "new": [...]}
-        "log": [],            # {date, id, grade}
+        "log": [],            # {date, id, grade, prev} and note, if there was one
     }
 
 
@@ -500,7 +545,15 @@ def top_up(state, problems, date):
     return added
 
 
-def fmt_problem(p, card=None):
+def last_note(state, pid):
+    """(date, note) of the latest log of pid that has a note, or None."""
+    for entry in reversed(state["log"]):
+        if entry["id"] == pid and entry.get("note"):
+            return entry["date"], entry["note"]
+    return None
+
+
+def fmt_problem(p, card=None, note=None):
     diff = {"E": "Easy", "M": "Medium", "H": "Hard"}[p["difficulty"]]
     url = p["alt_url"] if p.get("paid") else p["url"]
     tags = p.get("category", "") + " · " + ", ".join(p["tags"][:2])
@@ -508,10 +561,12 @@ def fmt_problem(p, card=None):
     if card:
         extra = f"  [reps {card['reps']}, last {card['last']}]"
     paid_note = " (premium — free mirror linked)" if p.get("paid") else ""
+    if note:
+        extra += f"\n    note from {note[0]}: {note[1]}"
     return f"#{p['id']} {p['title']} ({diff}) — {tags}{paid_note}\n    {url}{extra}"
 
 
-def md_problem(p, card=None):
+def md_problem(p, card=None, note=None):
     diff = {"E": "Easy", "M": "Medium", "H": "Hard"}[p["difficulty"]]
     url = p["alt_url"] if p.get("paid") else p["url"]
     line = (f"- [ ] **#{p['id']} [{p['title']}]({url})** ({diff}) — "
@@ -520,6 +575,8 @@ def md_problem(p, card=None):
         line += " · premium, free mirror linked"
     if card:
         line += f" · reps {card['reps']}, last {card['last']}"
+    if note:
+        line += f" · note from {note[0]}: `{note[1]}`"
     return line
 
 
@@ -531,7 +588,8 @@ def today_md(state, problems, date, plan):
         out.append("\nNothing due and no new problems left. Done!")
     if plan["review"]:
         out.append(f"\n**Reviews due ({len(plan['review'])}):**\n")
-        out += [md_problem(by_id[pid], state["cards"].get(pid)) for pid in plan["review"]]
+        out += [md_problem(by_id[pid], state["cards"].get(pid), last_note(state, pid))
+                for pid in plan["review"]]
     if plan["new"]:
         out.append(f"\n**New ({len(plan['new'])}):**\n")
         out += [md_problem(by_id[pid]) for pid in plan["new"]]
@@ -596,7 +654,7 @@ def cmd_today(args):
     if plan["review"]:
         print(f"\nReviews due ({len(plan['review'])}):")
         for pid in plan["review"]:
-            print("  " + fmt_problem(by_id[pid], state["cards"].get(pid)))
+            print("  " + fmt_problem(by_id[pid], state["cards"].get(pid), last_note(state, pid)))
     if plan["new"]:
         print(f"\nNew ({len(plan['new'])}):")
         for pid in plan["new"]:
@@ -635,14 +693,15 @@ def restore(state, entry):
     state["log"] = [e for e in state["log"] if e is not entry]
 
 
-def log_solve(state, by_id, pid, grade, date):
+def log_solve(state, by_id, pid, grade, date, note=""):
     """Record one solve and reschedule its card. Returns the lines to print.
 
     Each entry keeps the card and deferral as they were before it ("prev"),
     which is what makes undo exact: a log can't be worked backwards, since
     "again" sets any interval to 1 and ease stops at EASE_MIN. A second log
     of the same problem on the same day replaces the first, so a redo or a
-    corrected grade doesn't grow the interval twice.
+    corrected grade doesn't grow the interval twice. It keeps the first one's
+    note unless it brings its own: the page corrects a grade without one.
     """
     out = []
     if paused_since(state, date):
@@ -652,6 +711,7 @@ def log_solve(state, by_id, pid, grade, date):
     last = latest_log(state, pid)
     if last and last["date"] == date and "prev" in last:
         replaced = last["grade"]
+        note = note or last.get("note", "")
         restore(state, last)
     old_card = state["cards"].get(pid)
     old_deferral = state.get("deferred", {}).get(pid)
@@ -690,10 +750,14 @@ def log_solve(state, by_id, pid, grade, date):
     # A logged problem is no longer being ignored: drop the deferral, which
     # would otherwise hide the review just scheduled, and its escalation count.
     state.get("deferred", {}).pop(pid, None)
-    state["log"].append({"date": date, "id": pid, "grade": grade, "prev": prev})
-    note = f" (replaces {replaced} from earlier today)" if replaced else ""
-    out.append(f"Logged #{pid} {by_id[pid]['title']}: {grade}{note}. "
-               f"Next review {card['due']} (interval {iv}d, ease {card['ease']}).")
+    entry = {"date": date, "id": pid, "grade": grade, "prev": prev}
+    if note:
+        entry["note"] = note
+    state["log"].append(entry)
+    correction = f" (replaces {replaced} from earlier today)" if replaced else ""
+    out.append(f"Logged #{pid} {by_id[pid]['title']}: {grade}{correction}. "
+               f"Next review {card['due']} (interval {iv}d, ease {card['ease']})."
+               + (f" Note: `{note}`" if note else ""))
     return out
 
 
@@ -721,7 +785,7 @@ def cmd_log(args):
     if grade is None:
         sys.exit(f"Unknown grade {args.grade!r}; use one of "
                  f"{sorted(set(GRADE_ALIASES))}")
-    lines = log_solve(state, by_id, pid, grade, today_str(args))
+    lines = log_solve(state, by_id, pid, grade, today_str(args), clean_note(args.note or ""))
     save_state(state)
     print("\n".join(lines))
 
@@ -781,7 +845,8 @@ def handle_comment(state, problems, text, date, event=None, late=False):
     for pid, grade in parsed["solves"]:
         if late and any(e["id"] == pid and e["date"] >= date for e in state["log"]):
             continue  # logged again since this comment; the newer log stands
-        lines += ["- " + line for line in log_solve(state, by_id, pid, grade, date)]
+        note = parsed["notes"].get(pid, "")
+        lines += ["- " + line for line in log_solve(state, by_id, pid, grade, date, note)]
         done = True
     added = top_up(state, problems, date) if done and not late else []
     if added:
@@ -985,6 +1050,7 @@ def main():
     p.add_argument("grade", choices=sorted(set(GRADE_ALIASES)),
                    metavar="again|hard|good|easy")
     p.add_argument("--date")
+    p.add_argument("--note", help="what went wrong; shown at the next review")
     p.set_defaults(fn=cmd_log)
 
     p = sub.add_parser("undo", help="take back the latest log of a problem")
