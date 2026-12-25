@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Regenerates lib.rs from the tag folders, then runs every check the
 # templates must pass: gofmt, go vet, go test, pytest (doctests), the README
-# "Repo problems" check, cargo test, clippy with warnings denied and rustfmt.
+# "Repo problems" and sources.lock check, cargo test, clippy with warnings
+# denied and rustfmt.
 # Exits non-zero if any fails.
 set -u
 cd "$(dirname "$0")" || exit 1
