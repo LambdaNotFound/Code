@@ -21,6 +21,7 @@ Code is grouped by language (`go/`, `python/`, `rust/`), then by kind of work: `
 
 **`go/`** is one Go 1.23 module named `gocode`, so imports read `gocode/dsa/types`.
 - `go/dsa/<tag>/`: folders are leetcode.com tags in snake_case, shortened to `bfs`, `dfs`, `bst`, `dp`, `heap`, `mono_stack` and `mono_queue`; a package is its folder name without underscores (`package binarytree`). Beside them sit `types/` (shared node types), `utils/` (test-only helpers) and `containers/` (reference data structures; no solution imports them).
+- `go/interview/`: `affirm_spreadsheet.go` reads `testdata/file.txt` by a relative path, which works because `go test` runs in the package folder.
 - `go/design/`: the designs in `lld/` are the user's own answers to interview questions, and some are partial; don't finish or rewrite them unasked. In `patterns/`, the `affirm_*` and `brex_*` files are company OO problems, not patterns.
 - `go/features/concurrency/`: patterns are `Example*` functions in `*_example_test.go` files. `go test` runs only those with an `// Output:` comment, so give each one, with output that can't vary.
 
@@ -60,8 +61,8 @@ Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`)
 ## Root README (`README.md`)
 
 A hand-kept table of every solved problem: tag, name, LeetCode link, then Go, Python and Rust sources, each linked to a line. Add a row with each new solution, in the section named for its folder. Sections run alphabetically and rows by problem number. `python3 scripts/check_readme_links.py` checks the cells, links, anchors and sections; a new folder needs an entry in its `SECTIONS`.
-- The Daily Practice page reads this table from `main` and keeps only a problem's first row: put the main solution's row first, and an `_alt` file's row right after it.
-- The page's "Show code" panel starts at the comment holding the `#L` line. Once code has started, it ends at the next block comment or docstring at that comment's indentation, a `// N. Title` line, or a less-indented line. So anchor on the problem's header comment, and write notes before alternatives as `//` or `#` comments. A helper after `impl Solution` (Rust) or after the class (Python) never shows.
+- The Daily Practice page reads this table from `main` (`parseSolutions` in the Pages repo's `practice/src/lib/practice.ts`) and keeps only a problem's first row: put the main solution's row first, and an `_alt` file's row right after it.
+- The page's "Show code" panel (`practice/src/lib/snippet.ts`) starts at the comment holding the `#L` line. Once code has started, it ends at the next block comment or docstring at that comment's indentation, a `// N. Title` line, or a less-indented line. So anchor on the problem's header comment, and write notes before alternatives as `//` or `#` comments. A helper after `impl Solution` (Rust) or after the class (Python) never shows.
 - Anchors move when lines above a solution change; fix them in the same change. To find a line again, take its text from `git show HEAD:<old path>` and search the new file.
 
 ## Python sub-project
