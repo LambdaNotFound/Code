@@ -56,6 +56,7 @@ Do not import `interview/` package-style (`from interview.foo import X`): nothin
 
 ## Testing conventions
 
+- Python stops recursing near 1000 calls. Where LeetCode's input can recurse deeper, the main solution is iterative, and a recursive alternative says so and is tested at 300 deep
 - Table-driven tests using `@pytest.mark.parametrize`
 - When a function has multiple valid outputs (e.g. set of top-k elements, any optimal decomposition), validate properties — length, sum, containment — rather than exact equality
 - When two implementations of the same function exist, parametrize over both method names via a `METHODS` list and `getattr(Solution(), method)`

@@ -682,7 +682,7 @@ and bits`"))
       ["`**Trie inside**
 588 In-Memory File System
 745 Prefix and Suffix Search`"]
-      ["`**Not solved yet**
+      ["`**Interview sketch**
 631 Excel Sum Formula`"]
       ["`**Numbers over time or range**
 295 Median from Data Stream ⇄
@@ -695,4 +695,4 @@ and bits`"))
 
 Templates: [Design](notes/dsa_templates/design/) · [Simulation](notes/dsa_templates/simulation/) · [Math](notes/dsa_templates/math/) · [Bit manipulation](notes/dsa_templates/bit_manipulation/)
 
-631 is only a sketch in `go/design/lld/excel.go`: the types are there, the formulas are not.
+631 is an interview answer in `go/design/lld/excel.go`: it has the types but no formulas.
