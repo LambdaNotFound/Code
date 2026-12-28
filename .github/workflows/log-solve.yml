@@ -51,7 +51,7 @@ jobs:
       ISSUE: ${{ github.event.issue.number }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The parser and the reply live in sr.py (`handle`), where test_sr.py
       # covers them. Each attempt starts from the newest main, so a push

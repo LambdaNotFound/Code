@@ -72,7 +72,7 @@ jobs:
 
       - name: Checkout
         if: steps.guard.outputs.run == 'yes'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Raw material for the missed-log check below. The check is extra, so
       # if GitHub's API fails here the plan still goes out without it.
