@@ -2,6 +2,7 @@ package basics
 
 import (
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -68,27 +69,38 @@ func (m Money) Multiply(factor int64) Money {
  *     a.k.a. "banker's rounding" — avoids a systematic upward bias when
  *     rounding many values, e.g. aggregating tax across many line items.
  *
- * Both take an amount in hundredths-of-a-cent and return whole cents.
+ * Both take an amount in hundredths-of-a-cent and return whole cents. Go's /
+ * and % truncate toward zero, so a negative amount (a refund) leaves a
+ * negative remainder and needs its own case.
  */
 
 func RoundHalfUp(hundredthsOfCent int64) int64 {
-	return (hundredthsOfCent + 50) / 100
+	cents := hundredthsOfCent / 100
+	remainder := hundredthsOfCent % 100
+
+	switch {
+	case remainder >= 50:
+		return cents + 1
+	case remainder <= -50:
+		return cents - 1
+	default:
+		return cents
+	}
 }
 
 func RoundHalfToEven(hundredthsOfCent int64) int64 {
 	cents := hundredthsOfCent / 100
 	remainder := hundredthsOfCent % 100
 
+	odd := cents%2 != 0 // an exact .5 tie moves off an odd cent only
+
 	switch {
-	case remainder > 50:
+	case remainder > 50 || remainder == 50 && odd:
 		return cents + 1
-	case remainder < 50:
+	case remainder < -50 || remainder == -50 && odd:
+		return cents - 1
+	default:
 		return cents
-	default: // exact .5 tie
-		if cents%2 == 0 {
-			return cents
-		}
-		return cents + 1
 	}
 }
 
@@ -142,4 +154,26 @@ func Test_RoundHalfToEven_exactTie(t *testing.T) {
 func Test_Rounding_agreesOffTie(t *testing.T) {
 	assert.Equal(t, RoundHalfUp(260), RoundHalfToEven(260)) // 2.60 -> 3, no tie involved
 	assert.Equal(t, RoundHalfUp(240), RoundHalfToEven(240)) // 2.40 -> 2, no tie involved
+}
+
+// A refund is a negative amount, and rounds as its positive counterpart does.
+func Test_Rounding_negativeAmounts(t *testing.T) {
+	assert.Equal(t, int64(-3), RoundHalfUp(-250)) // -2.50 cents -> -3, ties away from zero
+	assert.Equal(t, int64(-3), RoundHalfUp(-260))
+	assert.Equal(t, int64(-2), RoundHalfUp(-240))
+
+	assert.Equal(t, int64(-2), RoundHalfToEven(-250)) // -2.50 cents -> -2 (-2 is even)
+	assert.Equal(t, int64(-4), RoundHalfToEven(-350)) // -3.50 cents -> -4 (-4 is even)
+	assert.Equal(t, int64(-3), RoundHalfToEven(-260))
+	assert.Equal(t, int64(-2), RoundHalfToEven(-240))
+}
+
+// The standard library has the same two policies for float64, which holds
+// amounts this small, and their .5 ties, closely enough to compare against.
+func Test_Rounding_matchesMath(t *testing.T) {
+	for h := int64(-1000); h <= 1000; h++ {
+		cents := float64(h) / 100
+		assert.Equal(t, int64(math.Round(cents)), RoundHalfUp(h), "RoundHalfUp(%d)", h)
+		assert.Equal(t, int64(math.RoundToEven(cents)), RoundHalfToEven(h), "RoundHalfToEven(%d)", h)
+	}
 }
