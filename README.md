@@ -1,5 +1,7 @@
 # LeetCode Solutions
 
+[dsa-mind-map.md](dsa-mind-map.md) groups these problems by technique.
+
 | Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source |
 |---|---|---|---|---|---|
 | Array | 41. First Missing Positive | [LeetCode](https://leetcode.com/problems/first-missing-positive/) | [array/array.go](go/dsa/array/array.go#L6) | [array/array.py](python/dsa/array/array.py#L31) | [array/array.rs](rust/dsa/array/array.rs#L7) |
