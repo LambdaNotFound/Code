@@ -64,6 +64,27 @@ def test_pay_up_to(sol):
     assert sol.total_cost_unpaid() == 0.0
 
 
+def test_delivery_recorded_after_a_later_one_was_paid(sol):
+    sol.add_driver("driver_1", 10.0)
+    sol.add_driver("driver_2", 100.0)
+
+    sol.record_delivery("driver_1", "2024-01-15T00:00:00", "2024-01-15T01:00:00")  # $10
+    sol.record_delivery("driver_1", "2024-01-15T02:00:00", "2024-01-15T03:00:00")  # $10
+    sol.pay_up_to("2024-01-15T03:00:00")
+    assert sol.total_cost_unpaid() == 0.0
+
+    # ends between the two paid deliveries, but nobody has paid it yet
+    sol.record_delivery("driver_2", "2024-01-15T01:00:00", "2024-01-15T02:00:00")  # $100
+    sol.record_delivery("driver_1", "2024-01-15T04:00:00", "2024-01-15T05:00:00")  # $10
+    assert sol.total_cost_unpaid() == 110.0
+
+    sol.pay_up_to("2024-01-15T03:00:00")
+    assert sol.total_cost_unpaid() == 10.0  # the late one is paid, once
+
+    sol.pay_up_to("2024-01-15T05:00:00")
+    assert sol.total_cost_unpaid() == 0.0
+
+
 def test_max_simultaneous_drivers(sol):
     sol.add_driver("driver_1", 20.0)
     sol.add_driver("driver_2", 25.0)

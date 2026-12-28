@@ -55,7 +55,8 @@ _DELETED = object()
 #   _snap_id  int                               current snapshot context; increments on take_snapshot
 #
 # Key decision: avoid O(N) full copy on snapshot by storing per-key deltas tagged with snap_id.
-# get(k, snap_id) binary-searches the short history list (≤ S entries).
+# get(k, snap_id) binary-searches the short history list (≤ S entries), and raises KeyError
+# for an unknown snap_id, as SnapMap does.
 # With <1% keys updated per snapshot and ~100 snapshots: space is O(N) not O(N*S).
 
 
@@ -71,10 +72,13 @@ class SnapMap2:
                 raise KeyError(k)
             return self._current[k]
 
+        if not 0 <= snap_id < self._snap_id:
+            raise KeyError(snap_id)
         hist = self._history.get(k)
         if not hist:
             raise KeyError(k)
-        idx = bisect_right(hist, (snap_id, float("inf"))) - 1
+        # Compare snap_ids only: a value can be _DELETED, which has no order.
+        idx = bisect_right(hist, snap_id, key=lambda entry: entry[0]) - 1
         if idx < 0:
             raise KeyError(k)
         _, val = hist[idx]

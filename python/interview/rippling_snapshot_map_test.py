@@ -1,13 +1,15 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 
+import random
+
 import pytest
-from rippling_snapshot_map import SnapMap
+from rippling_snapshot_map import SnapMap, SnapMap2
 
 
-@pytest.fixture
-def m():
-    return SnapMap()
+@pytest.fixture(params=[SnapMap, SnapMap2])
+def m(request):
+    return request.param()
 
 
 class TestBasicMapOps:
@@ -81,7 +83,56 @@ class TestTakeSnapshot:
         with pytest.raises(KeyError):
             m.get("a", 99)
 
+    def test_get_snap_id_not_taken_yet_raises(self, m):
+        m.put("a", 1)
+        snap = m.take_snapshot()
+        for unknown in (-1, snap + 1, 99):
+            with pytest.raises(KeyError):
+                m.get("a", unknown)
+
+    def test_key_deleted_before_a_snapshot_is_missing_from_it(self, m):
+        m.put("a", 1)
+        before = m.take_snapshot()
+        m.delete("a")
+        deleted = m.take_snapshot()
+        later = m.take_snapshot()
+        m.put("a", 2)
+        back = m.take_snapshot()
+        assert m.get("a", before) == 1
+        for snap in (deleted, later):
+            with pytest.raises(KeyError):
+                m.get("a", snap)
+        assert m.get("a", back) == 2
+
     def test_get_missing_key_in_snapshot_raises(self, m):
         snap = m.take_snapshot()
         with pytest.raises(KeyError):
             m.get("missing", snap)
+
+
+# SnapMap copies the whole map at each snapshot, so it is the oracle for
+# SnapMap2, which stores only each key's changes.
+def test_both_versions_agree():
+    def read(m, k, snap_id):
+        try:
+            return m.get(k, snap_id)
+        except KeyError:
+            return None
+
+    rng = random.Random(1)
+    for _ in range(200):
+        full, deltas = SnapMap(), SnapMap2()
+        for step in range(30):
+            k = rng.choice("abc")
+            action = rng.choice(["put", "put", "delete", "snapshot"])
+            if action == "put":
+                full.put(k, step)
+                deltas.put(k, step)
+            elif action == "snapshot":
+                assert full.take_snapshot() == deltas.take_snapshot()
+            elif read(full, k, None) is not None:
+                full.delete(k)
+                deltas.delete(k)
+        for k in "abc":
+            for snap_id in [None, *range(-1, 32)]:
+                assert read(full, k, snap_id) == read(deltas, k, snap_id)

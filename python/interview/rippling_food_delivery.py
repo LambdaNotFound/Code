@@ -28,7 +28,7 @@ class Solution:
     def __init__(self):
         self.drivers: dict[str, Driver] = {}
         self.total_cost = 0
-        self.sorted_deliveries: list[Delivery] = []  # sorted by end_time
+        self.sorted_deliveries: list[Delivery] = []  # paid ones first, then unpaid by end_time
         self.paid_index: int = 0    # first unpaid delivery in sorted_deliveries
         self.paid_total: float = 0.0
 
@@ -65,7 +65,9 @@ class Solution:
             cost = self.drivers[driver_id].hourly_rate * hours
             delivery = Delivery(driver_id, dt_start, dt_end, cost)
             self.drivers[driver_id].deliveries.append(delivery)
-            bisect.insort(self.sorted_deliveries, delivery, key=lambda d: d.end_time)
+            # lo keeps a late record out of the paid part, whatever its end_time:
+            # there it would push a paid delivery past paid_index, to be paid twice
+            bisect.insort(self.sorted_deliveries, delivery, lo=self.paid_index, key=lambda d: d.end_time)
             self.total_cost += cost
 
     # T: O(1) — total_cost maintained incrementally
