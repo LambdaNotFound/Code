@@ -7,6 +7,7 @@ All 274 LeetCode problems in [README.md](README.md), by family, then tag, then t
 - **⇄** marks a problem that is in more than one box, because the repo solves it more than one way.
 - Names are shortened to fit. For the full name and links to the code, search README.md for the number.
 - To add a problem, put its number and a short name on a new line in the box of its technique, and raise its tag's count in the overview. `python3 scripts/check_mind_map.py` checks both, and CI runs it.
+- The Daily Practice page draws this file as a tree and links each box's own solution. If a problem has two README rows from one folder, name each box after its row's section, as Dijkstra and Bellman-Ford are for 787, or keep the boxes in the order of the rows.
 
 ## Overview
 
