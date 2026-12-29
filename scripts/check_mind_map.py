@@ -8,6 +8,9 @@ that tag's branches. A problem in more than one box carries ⇄ in each, and
 only such a problem does. Three tags are split into branches named for how
 their solutions work; SPLITS says which branches count toward which tag.
 
+The Daily Practice page reads the map's shape too (practice/src/lib/mindmap.ts
+in the Pages repo), so a change to it here needs one there.
+
 Run from anywhere: python3 scripts/check_mind_map.py
 Stdlib only; runs on Python 3.9.
 """

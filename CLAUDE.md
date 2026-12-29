@@ -25,7 +25,7 @@ Code is grouped by language (`go/`, `python/`, `rust/`), then by kind of work: `
 - `go/design/`: the designs in `lld/` are the user's own answers to interview questions, and some are partial; don't finish or rewrite them unasked. In `patterns/`, the `affirm_*` and `brex_*` files are company OO problems, not patterns.
 - `go/features/concurrency/`: patterns are `Example*` functions in `*_example_test.go` files. `go test` runs only those with an `// Output:` comment, so give each one, with output that can't vary.
 
-**Other root folders:** `system_design/` (older design notes), `agent-team-workspace/` (the PR loop's files, the definition validators and `research/`), `notes/project_rules/` (interview-practice session prompts), `notes/interview_prep/` (prep plans), `scripts/` and `diagrams/`. `to-do.md` lists open work, kept by hand. `dsa-mind-map.md` maps the root README's problems by technique: add each new problem to it. `scripts/check_mind_map.py` checks it against the README. `.cursorrules` is Cursor's copy of the LeetCode conventions below.
+**Other root folders:** `system_design/` (older design notes), `agent-team-workspace/` (the PR loop's files, the definition validators and `research/`), `notes/project_rules/` (interview-practice session prompts), `notes/interview_prep/` (prep plans), `scripts/` and `diagrams/`. `to-do.md` lists open work, kept by hand. `dsa-mind-map.md` maps the root README's problems by technique: add each new problem to it. `scripts/check_mind_map.py` checks it against the README. The Daily Practice page's Mind Map tab reads it too, so keep its shape. When one tag folder holds two rows for a problem, name the technique as the README section does ("Dijkstra"), or list the boxes in the rows' order: that is how the page picks each box's solution. `.cursorrules` is Cursor's copy of the LeetCode conventions below.
 
 ### Which tag folder a solution goes in
 
@@ -86,7 +86,7 @@ The daily LeetCode scheduler (stdlib Python, SM-2). Read its [README.md](spaced_
 - When the user reports a solve ("solved 200 good"), run `python3 spaced_repetition/sr.py log <id> <again|hard|good|easy>`, adding `--note "<why>"` if they say what went wrong. The grade is how the attempt went, not LeetCode's difficulty.
 - Both workflows commit `state.json` to `main`, so `git pull` before touching state, and `git push` after logging locally.
 - Only `status`, `stats` and `due` are read-only. `today` records the plan it picks even when its output is thrown away. Experiment on a scratch copy, or run `git checkout -- spaced_repetition/state.json` before committing.
-- The Daily Practice page (its own repo, local clone `/Volumes/Untitled/Workspace/lambdanotfound.github.io`) has no backend: it reads `state.json`, `problems.json` and `README.md` from `main`, finds the day's issue by its exact title, and logs plain `<id> <grade>` lines. Changing any of those breaks it, so update `practice/src/lib/practice.ts` there in the same piece of work.
+- The Daily Practice page (its own repo, local clone `/Volumes/Untitled/Workspace/lambdanotfound.github.io`) has no backend: it reads `state.json`, `problems.json`, `README.md` and `dsa-mind-map.md` from `main`, finds the day's issue by its exact title, and logs plain `<id> <grade>` lines. Changing any of those breaks it, so update `practice/src/lib/practice.ts` or `mindmap.ts` there in the same piece of work.
 
 ## Claude Code configuration
 
