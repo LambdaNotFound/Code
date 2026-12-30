@@ -373,4 +373,19 @@ func Test_InMemoryDB_Restore(t *testing.T) {
 		// new_k was added after backup — should be gone
 		assert.Nil(t, db.Get("new_k", "f"))
 	})
+
+	t.Run("restore_without_an_early_enough_backup_changes_nothing", func(t *testing.T) {
+		db := NewInMemoryDB()
+		db.Set("k", "f", "v1")
+		db.Restore(5, 5) // no backup at all
+		assert.Equal(t, []string{"f(v1)"}, db.Scan("k"))
+
+		db.Backup(10)
+		db.Set("k", "f", "v2")
+		db.Restore(20, 9) // the only backup is later than 9
+		assert.Equal(t, []string{"f(v2)"}, db.Scan("k"))
+
+		db.Restore(20, 10) // that backup is still usable
+		assert.Equal(t, []string{"f(v1)"}, db.Scan("k"))
+	})
 }

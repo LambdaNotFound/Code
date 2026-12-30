@@ -168,6 +168,8 @@ func (db *InMemoryDB) Backup(timestamp int) int {
 
 // remainingTTL = expireAt - backupTimestamp
 // newExpireAt  = restoreTimestamp + remainingTTL
+//
+// With no backup at or before timestampToRestore, the records stay as they are.
 func (db *InMemoryDB) Restore(timestamp, timestampToRestore int) {
 	// Find latest backup at or before timestampToRestore
 	var target *Backup
@@ -176,6 +178,9 @@ func (db *InMemoryDB) Restore(timestamp, timestampToRestore int) {
 			target = &db.backups[i]
 			break
 		}
+	}
+	if target == nil {
+		return
 	}
 
 	// Rebuild records from backup, recalculating expireAt

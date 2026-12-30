@@ -1,6 +1,7 @@
 package interview
 
 import (
+	"fmt"
 	"os"
 	"testing"
 
@@ -42,7 +43,7 @@ func TestFilter(t *testing.T) {
 	}{
 		{
 			name: "color equals green",
-			pred: NewPredicate("color", "=", "green"),
+			pred: mustPredicate(NewPredicate("color", "=", "green")),
 			want: []Row{
 				{"color": "green", "date": "2001/02/23", "number": "8"},
 				{"color": "green", "date": "2002/02/23", "number": "28"},
@@ -50,7 +51,7 @@ func TestFilter(t *testing.T) {
 		},
 		{
 			name: "color not equals green",
-			pred: NewPredicate("color", "!=", "green"),
+			pred: mustPredicate(NewPredicate("color", "!=", "green")),
 			want: []Row{
 				{"color": "purple", "date": "2006/05/11", "number": "1"},
 				{"color": "white", "date": "2019/02/17", "number": "200"},
@@ -58,14 +59,14 @@ func TestFilter(t *testing.T) {
 		},
 		{
 			name: "number less than 5",
-			pred: NewPredicate("number", "<", "5"),
+			pred: mustPredicate(NewPredicate("number", "<", "5")),
 			want: []Row{
 				{"color": "purple", "date": "2006/05/11", "number": "1"},
 			},
 		},
 		{
 			name: "number greater than or equal to 8",
-			pred: NewPredicate("number", ">=", "8"),
+			pred: mustPredicate(NewPredicate("number", ">=", "8")),
 			want: []Row{
 				{"color": "green", "date": "2001/02/23", "number": "8"},
 				{"color": "white", "date": "2019/02/17", "number": "200"},
@@ -74,26 +75,26 @@ func TestFilter(t *testing.T) {
 		},
 		{
 			name: "date equals specific date",
-			pred: NewPredicate("date", "=", "2019/02/17"),
+			pred: mustPredicate(NewPredicate("date", "=", "2019/02/17")),
 			want: []Row{
 				{"color": "white", "date": "2019/02/17", "number": "200"},
 			},
 		},
 		{
 			name: "no match returns nil",
-			pred: NewPredicate("color", "=", "blue"),
+			pred: mustPredicate(NewPredicate("color", "=", "blue")),
 			want: nil,
 		},
 		{
 			name: "unknown column returns nil",
-			pred: NewPredicate("unknown", "=", "foo"),
+			pred: mustPredicate(NewPredicate("unknown", "=", "foo")),
 			want: nil,
 		},
 		{
 			name: "AND: green and number > 5",
 			pred: AndPredicate{[]Predicate{
-				NewPredicate("color", "=", "green"),
-				NewPredicate("number", ">", "5"),
+				mustPredicate(NewPredicate("color", "=", "green")),
+				mustPredicate(NewPredicate("number", ">", "5")),
 			}},
 			want: []Row{
 				{"color": "green", "date": "2001/02/23", "number": "8"},
@@ -103,8 +104,8 @@ func TestFilter(t *testing.T) {
 		{
 			name: "OR: green or white",
 			pred: OrPredicate{[]Predicate{
-				NewPredicate("color", "=", "green"),
-				NewPredicate("color", "=", "white"),
+				mustPredicate(NewPredicate("color", "=", "green")),
+				mustPredicate(NewPredicate("color", "=", "white")),
 			}},
 			want: []Row{
 				{"color": "green", "date": "2001/02/23", "number": "8"},
@@ -157,9 +158,17 @@ func Test_NumericPredicate_operators(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		for i, cell := range []string{"4", "5", "6"} {
-			assert.Equal(t, tc.want[i], NewPredicate("n", tc.op, "5").Match(Row{"n": cell}), "%s %s 5", cell, tc.op)
+			assert.Equal(t, tc.want[i], mustPredicate(NewPredicate("n", tc.op, "5")).Match(Row{"n": cell}), "%s %s 5", cell, tc.op)
 		}
-		assert.False(t, NewPredicate("n", tc.op, "abc").Match(Row{"n": "0"}), "0 %s abc", tc.op)
-		assert.False(t, NewPredicate("n", tc.op, "5").Match(Row{"n": "abc"}), "abc %s 5", tc.op)
+		assert.False(t, mustPredicate(NewPredicate("n", tc.op, "abc")).Match(Row{"n": "0"}), "0 %s abc", tc.op)
+		assert.False(t, mustPredicate(NewPredicate("n", tc.op, "5")).Match(Row{"n": "abc"}), "abc %s 5", tc.op)
+	}
+}
+
+func Test_NewPredicate_unknownOperator(t *testing.T) {
+	for _, op := range []string{"==", "<>", "", " ="} {
+		pred, err := NewPredicate("color", op, "green")
+		assert.Nil(t, pred, op)
+		assert.EqualError(t, err, fmt.Sprintf("unknown operator %q", op))
 	}
 }

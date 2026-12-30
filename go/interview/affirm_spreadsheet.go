@@ -29,8 +29,8 @@ import (
  *
  *
  * // These three lines look identical to Filter — it doesn't care which strategy is used
- * sheet.Filter(NewPredicate("color", "=", "green"))
- * sheet.Filter(NewPredicate("number", ">", "5"))
+ * sheet.Filter(EqualPredicate{"color", "green"})
+ * sheet.Filter(NumericPredicate{"number", ">", 5})
  * sheet.Filter(AndPredicate{...})
  *
  */
@@ -107,20 +107,30 @@ func (p OrPredicate) Match(row Row) bool {
 }
 
 // NewPredicate is a factory that builds a predicate from a [col, op, val] triple.
-func NewPredicate(col, op, val string) Predicate {
+// An operator it doesn't know is an error.
+func NewPredicate(col, op, val string) (Predicate, error) {
 	switch op {
 	case "=":
-		return EqualPredicate{col, val}
+		return EqualPredicate{col, val}, nil
 	case "!=":
-		return NotEqualPredicate{col, val}
+		return NotEqualPredicate{col, val}, nil
 	case "<", "<=", ">", ">=":
 		v, err := strconv.ParseFloat(val, 64)
 		if err != nil {
 			v = math.NaN() // not a number: every comparison is false, so no row matches
 		}
-		return NumericPredicate{col, op, v}
+		return NumericPredicate{col, op, v}, nil
 	}
-	return nil
+	return nil, fmt.Errorf("unknown operator %q", op)
+}
+
+// mustPredicate wraps NewPredicate for operators fixed in the code, where an
+// error is a typo: mustPredicate(NewPredicate("color", "=", "green")).
+func mustPredicate(p Predicate, err error) Predicate {
+	if err != nil {
+		panic(err)
+	}
+	return p
 }
 
 // -------- SpreadSheet --------
@@ -194,20 +204,20 @@ func testSpreadSheet() {
 	}
 
 	fmt.Println("=== color = green ===")
-	printRows(sheet.Filter(NewPredicate("color", "=", "green")), sheet.Headers)
+	printRows(sheet.Filter(mustPredicate(NewPredicate("color", "=", "green"))), sheet.Headers)
 
 	fmt.Println("\n=== number < 5 ===")
-	printRows(sheet.Filter(NewPredicate("number", "<", "5")), sheet.Headers)
+	printRows(sheet.Filter(mustPredicate(NewPredicate("number", "<", "5"))), sheet.Headers)
 
 	fmt.Println("\n=== color = green AND number > 5 ===")
 	printRows(sheet.Filter(AndPredicate{[]Predicate{
-		NewPredicate("color", "=", "green"),
-		NewPredicate("number", ">", "5"),
+		mustPredicate(NewPredicate("color", "=", "green")),
+		mustPredicate(NewPredicate("number", ">", "5")),
 	}}), sheet.Headers)
 
 	fmt.Println("\n=== color = green OR color = white ===")
 	printRows(sheet.Filter(OrPredicate{[]Predicate{
-		NewPredicate("color", "=", "green"),
-		NewPredicate("color", "=", "white"),
+		mustPredicate(NewPredicate("color", "=", "green")),
+		mustPredicate(NewPredicate("color", "=", "white")),
 	}}), sheet.Headers)
 }
