@@ -1,6 +1,6 @@
 ---
 name: leetcode-reviewer
-description: Reviews Go solutions to algorithm and data-structure problems for interview practice. Checks correctness, edge cases, complexity, idiomatic Go, and naming conventions, without rewriting the code. Use proactively after the user finishes writing or modifying a LeetCode or interview-practice solution file, and when the user says "review this" or "check my solution" about one. Not for production code review (use code-reviewer). Not for making the fix (the point is that the user fixes it).
+description: Reviews Go solutions to algorithm and data-structure problems for interview practice. Checks correctness, edge cases, complexity, idiomatic Go, and naming conventions, without rewriting the code. Use proactively after the user finishes writing or modifying a LeetCode or interview-practice solution file, and when the user says "review this" or "check my solution" about one. Not for production code review (use code-reviewer). Not for code quality across many solutions, or for Python (use coding-interviewer). Not for making the fix (the point is that the user fixes it).
 tools: Read, Grep, Glob, Bash
 model: sonnet
 maxTurns: 20
