@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Interview pad</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#1b1c1e;--side:#232427;--panel:#292b2e;--line:#3b3d42;--ink:#eceae6;--dim:#a9a8a3;--run:#37c565;--you:#b9dcf2;--youink:#11222e;--bad:#ff8d7a;--mono:Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--dim)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--you);outline-offset:1px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--run);color:#06210f;border-color:var(--run);font-weight:600}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15}p{margin:0}
+main{flex:1;min-height:0}[hidden]{display:none!important}
+#error{background:var(--bad);color:#2b0a04;padding:10px 16px}
+/* interview */
+#pad{display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.top h1{font-size:17px}.top ol{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:0 auto 0 0;padding:0;color:var(--dim);font-size:14px}
+.top li[aria-current]{color:var(--ink);font-weight:600;border-bottom:2px solid var(--run)}
+#clock{font:500 22px/1 var(--mono);font-variant-numeric:tabular-nums}#clock.low{color:var(--bad)}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#files{background:var(--side);border-right:1px solid var(--line);padding:12px 8px;overflow:auto}
+#files p{color:var(--dim);font-size:13px;padding:4px 8px}
+#files button{display:block;width:100%;text-align:left;border:0;padding:5px 8px 5px 18px;min-height:32px;font:13px var(--mono);border-radius:4px;overflow-wrap:anywhere}
+#files button[aria-pressed=true]{background:#3a3d42;color:var(--ink)}
+.new::after{content:"new";display:inline-block;color:var(--you);font:13px system-ui;margin-left:8px}
+.ed,.side{display:flex;flex-direction:column;min-height:0}.ed{border-right:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.bar select{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:4px 8px}
+.bar small{color:var(--dim);margin-left:auto;font-size:13px}
+.code{flex:1;min-height:0;position:relative;overflow:auto;display:grid;grid-template-columns:52px minmax(0,1fr);font:14px/21px var(--mono)}
+.code pre,.code textarea{margin:0;font:inherit;padding:12px 12px 60px;white-space:pre;tab-size:4;border:0;background:none}
+#nums{color:#74757a;text-align:right;padding-right:10px;user-select:none}
+.lay{position:relative;min-width:max-content}
+#src{position:absolute;inset:0;width:100%;height:100%;resize:none;color:transparent;caret-color:var(--ink);overflow:hidden;outline-offset:-2px}
+.k{color:#e3a6d8}.s{color:#a7d49b}.c{color:#8b8d93}.n{color:#f0c98a}
+.side{background:var(--panel)}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto}
+.tabs button{border:0;border-radius:0;color:var(--dim);min-height:44px;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.body{flex:1;min-height:0;overflow:auto;padding:16px}
+.body h2{font-size:22px;margin-bottom:10px}.body p{margin:0 0 12px}
+#out{margin:0;font:13px/19px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}.msg b{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+.msg pre{background:var(--bg);border-radius:6px;padding:10px;overflow-x:auto;font:13px/19px var(--mono);white-space:pre;margin:8px 0}
+.say{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.say textarea{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:16px/1.4 system-ui;min-height:68px;max-height:200px;resize:vertical}
+#person{background:var(--you);color:var(--youink);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 24px;padding:14px 16px;align-items:center}
+#line{font-size:18px;line-height:1.3;font-weight:500;min-height:1.3em}#person small{font-size:13px}
+#person form{display:flex;gap:8px;flex-wrap:wrap}
+#person input{flex:1 1 180px;background:#fff;color:#111;border:1px solid #7fa9c4;border-radius:6px;padding:8px 10px;font-size:16px;min-height:44px}
+#person button{border-color:#5d8dac;min-height:44px}#person .go{background:var(--youink);color:#fff;border-color:var(--youink)}
+/* start and debrief */
+.wide{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,52px) 20px 60px;width:100%}
+.wide h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.01em;max-width:26ch}.wide h2{font-size:22px;margin:38px 0 10px}
+.lead{color:var(--dim);margin-top:10px;max-width:68ch;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:14px 32px;margin:28px 0}.opts div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 90px 110px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row span{color:var(--dim)}.row strong{font-size:17px}
+.tl{margin:34px 0 8px}.ph{display:flex;height:34px;font-size:13px;margin-left:110px}.ph div{padding:7px 8px;border-right:2px solid var(--bg);background:#3a3d42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane{position:relative;height:30px;border-bottom:1px solid var(--line);margin-left:110px}.lane em{position:absolute;left:-110px;top:5px;font-style:normal;font-size:13px;color:var(--dim)}
+.lane i{position:absolute;top:8px;width:8px;height:14px;border-radius:2px;background:var(--you);margin-left:-4px}.lane i.f{background:var(--bad)}.lane i.p{background:var(--run)}
+.lane u{position:absolute;top:8px;height:14px;background:repeating-linear-gradient(135deg,#ff8d7a55 0 4px,transparent 4px 8px);border:1px solid var(--bad)}
+.area{display:grid;grid-template-columns:170px 100px minmax(0,1fr);gap:20px;padding:16px 0;border-top:1px solid var(--line)}.area strong{font-size:18px}.area b{font-weight:600}
+.next{background:var(--you);color:var(--youink);padding:24px;margin-top:32px;display:grid;gap:8px}.next h2{font-size:26px;margin:0}
+.wide section p{max-width:75ch}
+@media(max-width:900px){body{height:auto}main,.cols{flex:none}.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.code{flex:none;height:420px}#files{display:flex;flex-wrap:wrap;gap:4px;border:0;border-bottom:1px solid var(--line)}#files p{display:none}#files button{width:auto;padding:5px 8px}.ed{border:0}.body{min-height:300px;max-height:460px}#person{grid-template-columns:minmax(0,1fr);position:sticky;bottom:0}.row{grid-template-columns:minmax(0,1fr) 90px}.row span:nth-child(2){grid-column:1/-1;grid-row:2}.area{grid-template-columns:minmax(0,1fr) auto}.area p{grid-column:1/-1}.bar small{display:none}}
+</style></head><body>
+<div id="error" role="alert" hidden></div>
+
+<main id="home" hidden><div class="wide">
+<h1>Interview pad</h1>
+<p class="lead">Sixty minutes, one codebase you haven't seen, an interviewer and an AI chat. The clock doesn't pause, and the round ends when it runs out.</p>
+<div id="live" class="next" hidden><h2>A round is still running</h2><div><button id="resume">Go back to it</button></div></div>
+<div class="opts"><div id="ai" role="group" aria-label="AI assistant">AI assistant <button data-ai="weak">Weak, like the real round</button><button data-ai="strong">Strong</button></div>
+<div id="voice" role="group" aria-label="Interviewer's voice">Interviewer <button data-voice="off">Text only</button><button data-voice="on">Reads aloud</button></div></div>
+<div id="problems"></div><div id="past"></div></div></main>
+
+<main id="pad" hidden>
+<div class="top"><h1 id="title"></h1><ol id="parts"></ol><span id="clock" aria-label="Time left"></span><button id="end">End the round</button><button id="really" class="go" hidden>Yes, end and grade it</button></div>
+<div class="cols">
+<nav id="files" aria-label="Files"></nav>
+<section class="ed"><div class="bar"><button class="go" id="run">Run</button><select id="what" aria-label="What to run"></select><small>Cmd+S saves and runs</small></div>
+<div class="code"><pre id="nums" aria-hidden="true"></pre><div class="lay"><pre id="hl" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div></div></section>
+<section class="side"><div class="tabs" role="tablist" id="tabs"></div><div class="body" id="body"></div>
+<form class="say" id="chat"><textarea id="prompt" placeholder="Ask the AI. It sees the files but can't change them. Cmd+Enter sends."></textarea><button class="go">Send</button></form></section></div>
+<section id="person"><div aria-live="polite"><small id="who">Interviewer</small><div id="line"></div></div><form id="talk"><input id="words" placeholder="Say it: type, or dictate with your Mac" autocomplete="off"><button class="go">Say</button><button type="button" id="hint">Ask for a hint</button></form></section>
+</main>
+
+<main id="debrief" hidden><div class="wide" id="report"></div></main>
+
+<script>{
+const KEY='PAD_KEY',$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const pref=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const api=async(action,body={})=>{const r=await fetch('/api/'+action,{method:'POST',headers:{'X-Pad-Key':KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const fail=e=>{$('error').textContent=e.message==='Failed to fetch'?'The pad has stopped. Start it again in the terminal with python3 pad.py.':e.message;$('error').hidden=false};
+const clear=()=>{$('error').hidden=true};
+let ai=pref('ai','weak'),voice=pref('voice','off'),S=null,dirty={},tab='ins',out='',file='',ends=0,quiet=0,nudged=-1e9,thinking=0,waiting=false,ended=false,lastReply='',askedAbout='';
+
+const show=id=>{for(const m of['home','pad','debrief'])$(m).hidden=m!==id;scrollTo(0,0)};
+const marks=()=>{document.querySelectorAll('[data-ai]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ai===ai));document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice===voice))};
+
+/* home */
+const home=async()=>{const h=await api('home');marks();$('live').hidden=!h.live;
+ $('problems').innerHTML=h.problems.map(p=>`<div class="row"><strong>${esc(p.title)}</strong><span>${esc(p.summary)}${p.tried?'. Tried '+p.tried+(p.tried>1?' times':' time'):''}</span><span>${p.minutes} min</span><button class="go" data-start="${esc(p.id)}">Start</button></div>`).join('');
+ $('past').innerHTML=h.past.length?'<h2>Finished rounds</h2>'+h.past.map(p=>`<div class="row"><strong>${esc(p.title)}</strong><span>${esc(p.summary)}</span><span>${esc(p.date)}</span><button data-past="${esc(p.id)}">Debrief</button></div>`).join(''):'';
+ show('home')};
+
+/* editor */
+const color=(t,f)=>f.endsWith('.py')?esc(t).replace(/(&quot;&quot;&quot;[\s\S]*?&quot;&quot;&quot;|&quot;[^\n]*?&quot;|&#39;[^\n]*?&#39;)|(#(?!39;)[^\n]*)|\b(from|import|class|def|return|if|elif|else|not|and|or|in|is|for|while|break|continue|with|as|raise|try|except|finally|lambda|yield|None|True|False)\b|\b(\d+)\b(?!;)/g,(m,s,c,k)=>`<span class=${s?'s':c?'c':k?'k':'n'}>${m}</span>`):esc(t);
+const drawCode=()=>{const t=S.files[file]??'';if($('src').value!==t)$('src').value=t;$('hl').innerHTML=color(t,file)+'\n';$('nums').textContent=t.split('\n').map((_,i)=>i+1).join('\n')};
+const drawFiles=()=>{const g={};for(const f of Object.keys(S.files)){const i=f.lastIndexOf('/');(g[f.slice(0,i)]??=[]).push([f,f.slice(i+1)])}
+ $('files').innerHTML=Object.entries(g).sort(([a],[b])=>a<b?1:-1).map(([d,l])=>`<p>${esc(d)}</p>`+l.map(([f,n])=>`<button data-file="${esc(f)}" aria-pressed="${f===file}" class="${S.opened.includes(f)?'new':''}">${esc(n)}</button>`).join('')).join('');
+ const w=$('what').value||'tests';$('what').innerHTML='<option value="tests">All tests</option>'+Object.keys(S.files).filter(f=>f.endsWith('.py')&&/(main|test_\w+)\.py$/.test(f)).map(f=>`<option value="${esc(f)}">${esc(f.split('/').pop())}</option>`).join('');$('what').value=w};
+const drawParts=()=>{$('parts').innerHTML=S.parts.map((p,i)=>`<li ${i===S.part?'aria-current="step"':''}>${esc(p.name)}, ${p.minutes} min</li>`).join('')};
+const typed=()=>{S.files[file]=dirty[file]=$('src').value;quiet=Math.min(quiet,QUIET_AFTER);drawCode()};
+const insert=t=>{$('src').focus();document.execCommand('insertText',false,t)};
+const take=()=>{const d=dirty;dirty={};return d};
+
+/* right side */
+const md=t=>String(t).split(/```(?:\w*\n)?/).map((p,i)=>i%2?`<pre>${esc(p.trimEnd())}</pre><button data-copy>Copy code</button>`:esc(p.trim())).join('\n');
+const msgs=(l,names)=>l.map(e=>`<div class="msg"><b>${names(e)}</b>${md(e.text)}</div>`).join('');
+const drawSide=()=>{$('tabs').innerHTML=[['ins','Instructions'],['out','Program output'],['ai','AI assist'],['log','Conversation']].map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
+ const b=$('body');b.innerHTML=tab==='ins'?`<h2>${esc(S.title)}</h2>`+S.instructions.map(p=>`<p>${esc(p)}</p>`).join(''):tab==='out'?`<pre id="out">${esc(out||'Nothing has run yet.')}</pre>`
+ :tab==='ai'?msgs(S.log.filter(e=>e.kind==='prompt'||e.kind==='reply'),e=>e.kind==='prompt'?'You':'AI')+(waiting?'<div class="msg"><b>AI</b>Writing...</div>':'')
+ :msgs(S.log.filter(e=>e.kind==='say'),e=>esc(e.who));
+ b.scrollTop=tab==='ins'?0:b.scrollHeight;$('chat').hidden=tab!=='ai'};
+
+/* interviewer */
+const says=t=>{if(!t)return;S.log.push({kind:'say',who:'Interviewer',text:t});$('line').textContent=t;if(tab==='log')drawSide();
+ if(voice==='on'&&self.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}};
+const busy=n=>{thinking+=n;$('who').textContent=thinking?'Interviewer is thinking':'Interviewer'};
+const after=r=>{if(r.left!=null)ends=Date.now()+r.left*1000;if(r.part!==S.part){S.part=r.part;drawParts()}says(r.said);if(r.why)react(r.why)};
+const react=async why=>{if(thinking||ended)return;busy(1);try{after(await api('react',{why}))}catch(e){if(!ended)fail(e)}finally{busy(-1)}};
+const speak=async(action,body)=>{quiet=0;clear();busy(1);try{after(await api(action,{...body,files:take()}))}catch(e){if(!ended)fail(e)}finally{busy(-1)}};
+
+const run=async()=>{if($('run').disabled||ended)return;clear();$('run').disabled=true;$('run').textContent='Running';tab='out';drawSide();
+ const what=$('what').value;try{const r=await api('run',{what,files:take()});out+=`${out?'\n\n':''}$ ${what==='tests'?'all tests':what}\n${r.output}`;
+  S.opened=r.opened;S.files={...r.files,...dirty};drawFiles();drawCode();after(r)}catch(e){fail(e)}
+ $('run').disabled=false;$('run').textContent='Run';drawSide()};
+const finish=async()=>{if(ended)return;ended=true;show('debrief');$('report').innerHTML='<h1>Grading the round</h1><p class="lead">Running the hidden tests and reading the log. This takes a minute or so.</p>';
+ try{report(await api('end',{files:take()}))}catch(e){fail(e);$('report').innerHTML='<h1>The debrief didn\'t arrive</h1><p class="lead">Your code and log are saved in the sessions folder.</p><p style="margin-top:20px"><button class="go" id="retry">Try again</button></p>'}};
+
+/* debrief */
+const report=d=>{const end=Math.max(d.seconds,60),at=t=>Math.min(100,t/end*100),of=k=>d.log.filter(e=>e.kind===k),you=d.log.filter(e=>e.kind==='say'&&e.who==='You');
+ const steps=[{t:0,name:'Read'},...of('part')].map((p,i,l)=>({...p,to:(l[i+1]?.t??end)}));
+ const gaps=[0,...you.map(e=>e.t),end].map((t,i,l)=>[t,l[i+1]]).filter(([a,b])=>b-a>300);
+ const lane=(n,l,c=()=>'',g=[])=>`<div class="lane"><em>${n}</em>${g.map(([a,b])=>`<u style="left:${at(a)}%;width:${at(b)-at(a)}%" title="Silent from ${mmss(a)} to ${mmss(b)}"></u>`).join('')}${l.map(e=>`<i class="${c(e)}" style="left:${at(e.t)}%" title="${mmss(e.t)}"></i>`).join('')}</div>`;
+ $('report').innerHTML=`<h1>${esc(d.summary)}</h1><p class="lead">${esc(d.title)}, ${mmss(d.seconds)} used. The grades are the coach's opinion, from the log; no company's bar was applied.</p>
+ <div class="tl"><div class="ph">${steps.map(p=>`<div style="width:${at(p.to)-at(p.t)}%" title="${esc(p.name)}, ${mmss(p.to-p.t)}">${esc(p.name)}, ${mmss(p.to-p.t)}</div>`).join('')}</div>
+ ${lane('You spoke',you,undefined,gaps)}${lane('AI prompts',of('prompt'))}${lane('Code copied',of('copy'))}${lane('Runs',of('run'),e=>e.failed===0?'p':e.failed?'f':'')}${lane('Hints',of('hint'))}</div>
+ <p class="lead" style="font-size:14px">Striped boxes are more than five minutes without a word to the interviewer. Red runs had failing tests, green ones had none.</p>
+ <div style="margin-top:32px">${d.areas.map(a=>`<div class="area"><strong>${esc(a.name)}</strong><b>${esc(a.grade)}</b><p>${esc(a.why)}</p></div>`).join('')}</div>
+ <section><h2>One moment to replay</h2><p>${esc(d.replay)}</p>${d.keep?`<h2>Keep doing</h2><p>${esc(d.keep)}</p>`:''}<h2>What the problem was after</h2><p>${esc(d.technique)}</p><h2>Hidden tests</h2><p>${esc(d.hidden)}</p></section>
+ <div class="next"><h2>${esc(d.next.title)}</h2><p>${esc(d.next.drill)}</p></div><p style="margin-top:24px"><button id="done">Back to the start</button></p>`;show('debrief')};
+
+/* start */
+const QUIET_AFTER=75,QUIET_GAP=240;
+const open=s=>{S=s;ended=false;dirty={};out='';tab='ins';quiet=0;nudged=-1e9;file=Object.keys(s.files).find(f=>f.endsWith('main.py'))||Object.keys(s.files)[0];ends=Date.now()+s.left*1000;
+ $('title').textContent=s.title;$('what').innerHTML='';$('really').hidden=true;$('end').textContent='End the round';
+ lastReply=s.log.filter(e=>e.kind==='reply').pop()?.text||'';$('line').textContent=s.log.filter(e=>e.kind==='say'&&e.who==='Interviewer').pop()?.text||'';
+ drawParts();drawFiles();drawCode();drawSide();show('pad')};
+addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ try{if(d.ai){ai=d.ai;keep('ai',ai);marks()}else if(d.voice){voice=d.voice;keep('voice',voice);marks()}
+ else if(d.start){b.disabled=true;clear();const s=await api('start',{problem:d.start,assistant:ai});open(s);if(voice==='on')says(S.log.pop().text)}
+ else if(d.past)report(await api('past',{id:d.past}));
+ else if(b.id==='resume')open(await api('state'));else if(b.id==='done')await home();else if(b.id==='retry'){ended=false;clear();finish()}
+ else if(d.file){file=d.file;drawFiles();drawCode();document.querySelector('.code').scrollTop=0}else if(d.tab){tab=d.tab;drawSide()}
+ else if('copy'in d){const code=b.previousElementSibling;b.textContent=await put(code)?'Copied':'Copy was blocked. Select the code and press Cmd+C';copied(code.textContent)}
+ else if(b.id==='end'){const ask=$('really').hidden;$('really').hidden=!ask;b.textContent=ask?'Keep going':'End the round'}else if(b.id==='really')finish()}catch(x){b.disabled=false;fail(x)}});
+let copying=false;
+const put=async el=>{try{await navigator.clipboard.writeText(el.textContent+'\n');return true}catch{getSelection().selectAllChildren(el);copying=true;try{return document.execCommand('copy')}finally{copying=false}}};
+const copied=async t=>{if(t.length<60)return;try{const r=await api('copied',{chars:t.length,starts:t.trim().split('\n')[0]});if(askedAbout!==lastReply){askedAbout=lastReply;after(r)}}catch(e){fail(e)}};
+$('body').addEventListener('copy',()=>{if(tab==='ai'&&!copying)copied(String(getSelection()))});
+$('run').onclick=run;$('hint').onclick=()=>{if(!thinking)speak('hint')};
+$('talk').onsubmit=e=>{e.preventDefault();const t=$('words').value.trim();if(!t)return;$('words').value='';S.log.push({kind:'say',who:'You',text:t});if(tab==='log')drawSide();speak('say',{text:t})};
+$('chat').onsubmit=async e=>{e.preventDefault();const t=$('prompt').value.trim();if(!t||waiting)return;$('prompt').value='';S.log.push({kind:'prompt',text:t});waiting=true;drawSide();clear();
+ try{const r=await api('chat',{text:t,files:take()});lastReply=r.reply;S.log.push({kind:'reply',text:r.reply});waiting=false;after(r)}catch(x){waiting=false;if(!ended)fail(x)}if(tab==='ai')drawSide()};
+$('prompt').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('chat').requestSubmit()}};
+$('src').oninput=typed;
+$('src').onpaste=e=>{const n=e.clipboardData.getData('text').length;if(n>40)api('pasted',{file,chars:n}).catch(fail)};
+$('src').onkeydown=e=>{const t=$('src'),line=t.value.slice(t.value.lastIndexOf('\n',t.selectionStart-1)+1,t.selectionStart);
+ if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();insert('    ')}
+ else if(e.key==='Tab'){const s=t.selectionStart,o=s-line.length,n=Math.min(4,t.value.slice(o).match(/^ */)[0].length);if(n){e.preventDefault();t.setSelectionRange(o,o+n);document.execCommand('delete');t.setSelectionRange(Math.max(o,s-n),Math.max(o,s-n))}}
+ else if(e.key==='Enter'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();insert('\n'+line.match(/^ */)[0]+(/:\s*$/.test(line)?'    ':''))}};
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(!$('pad').hidden)run()}});
+addEventListener('beforeunload',e=>{if(!$('pad').hidden&&Object.keys(dirty).length)e.preventDefault()});
+setInterval(()=>{if($('pad').hidden||ended)return;const left=Math.max(0,(ends-Date.now())/1000);$('clock').textContent=mmss(left);$('clock').className=left<300?'low':'';
+ if(left<=0)return finish();quiet++;
+ if(quiet>=QUIET_AFTER&&!thinking&&!waiting&&Date.now()-nudged>QUIET_GAP*1000){nudged=Date.now();quiet=0;api('quiet',{files:take()}).then(after,fail)}},1000);
+home().catch(fail);
+}</script></body></html>

@@ -2,17 +2,32 @@
 
 Practice for the coding round where you work in a small codebase with an AI chat beside you.
 
-| Path | What it is |
-|---|---|
-| [.claude/agents/ai-coding-coach.md](.claude/agents/ai-coding-coach.md) | The interviewer and coach |
-| [mockup/index.html](mockup/index.html) | A clickable mock-up of the practice screen; its replies are scripted |
-| `sessions/` | Your logs and debriefs, on this machine only; git ignores them |
-
-To talk to the coach in a terminal:
-
 ```bash
 cd ai-coding-practice
-claude --agent ai-coding-coach
+python3 pad.py        # then open http://127.0.0.1:8790
 ```
 
-It has to start in this folder: Claude Code finds an agent in the folder it starts in or one above it.
+You get 60 minutes, an editor, a Run button, an AI that can answer but not edit, and an interviewer who asks about what you do. Type your side of the conversation, or dictate it. The clock doesn't pause, even if you close the tab. At the end, hidden tests run and the coach grades the session's log.
+
+It needs Python 3.9 or later and Claude Code, signed in. The AI and the interviewer both use your Claude login and count toward its usage. Stopping `pad.py` ends the round, but its log and your code stay on disk.
+
+| Path | What it is |
+|---|---|
+| `pad.py` | The local server: runs your code, asks Claude, writes the log |
+| `web/index.html` | The page |
+| [../.claude/agents/ai-coding-coach.md](../.claude/agents/ai-coding-coach.md) | The interviewer and coach; the pad uses its text, so change the coaching there |
+| `problems/<name>/` | One problem each. **`private/` holds the answers: don't open it before the debrief** |
+| `sessions/` | Your logs, code and debriefs, on this machine only; git ignores them |
+| `mockup/index.html` | The first mock-up of the page, with scripted replies |
+
+For a drill, or to talk a session over, use the coach in a terminal: `claude --agent ai-coding-coach`.
+
+## Adding a problem
+
+Copy the shape of an existing one: `problem.json` (instructions and the four parts), `starter/` (what you open), `later/` (what the last part adds) and `private/` (notes for the interviewer, `solution/`, `first_try/` with the plain answer, and `test_hidden.py`). `test_problems.py` checks that the starter fails where it should, the solution passes everything, and the plain answer is too slow for the last part.
+
+## Tests
+
+```bash
+python3 -m unittest    # about 20 seconds; needs no login
+```

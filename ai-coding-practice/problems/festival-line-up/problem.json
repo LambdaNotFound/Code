@@ -1,0 +1,20 @@
+{
+  "title": "Festival Line-up",
+  "summary": "Choose which acts play a festival when some musicians are in more than one act",
+  "minutes": 60,
+  "opener": "Hi. This project helps a festival choose which acts to book. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "A festival gets more applications than it can book. Every act has a name, a number of fans and a list of members. Some musicians play in more than one act, and nobody may be on the bill twice.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_acts.py and test_playable.py fail. Find out why and fix the code, not the tests.",
+    "3. Write best_lineup in lineup.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_best.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {"name": "Read the code", "minutes": 5, "tests": []},
+    {"name": "Fix the bugs", "minutes": 12, "tests": ["test_acts", "test_playable"]},
+    {"name": "Build", "minutes": 23, "tests": ["test_best"]},
+    {"name": "Scale", "minutes": 20, "tests": ["test_scale"], "opens": "Two bigger sheets and test_scale.py are in the project now. Each has to finish in five seconds. Look at the data before you change anything: what is different about the two sheets?"}
+  ]
+}
