@@ -11,6 +11,9 @@ tokio = { version = "1.53.1", features = ["full"] }
 [lib]
 name = "dsa"
 path = "dsa/lib.rs"
+# The solutions' /** */ comments hold indented lines, which rustdoc would
+# run as doctests. They are notes, not examples.
+doctest = false
 
 # anyhow and tokio-util are used only by the examples under features/, which
 # build with dev-dependencies.
