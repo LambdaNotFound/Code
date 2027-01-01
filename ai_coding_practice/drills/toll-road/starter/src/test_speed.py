@@ -4,7 +4,7 @@ import unittest
 
 from tolls import load_log, trip_costs
 
-LIMIT_SECONDS = 5
+LIMIT_SECONDS = 1
 
 
 def too_slow(signum, frame):

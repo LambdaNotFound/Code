@@ -24,7 +24,7 @@
       "tests": [
         "test_speed"
       ],
-      "ask": "Now write it. Press Run: test_speed.py has to pass, and each file gets five seconds."
+      "ask": "Now write it. Press Run: test_speed.py has to pass, and each file gets one second."
     },
     {
       "name": "Defend",

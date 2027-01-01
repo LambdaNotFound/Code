@@ -4,7 +4,7 @@ import unittest
 
 from leader import leaders, load_game
 
-LIMIT_SECONDS = 5
+LIMIT_SECONDS = 1
 
 
 def too_slow(signum, frame):
