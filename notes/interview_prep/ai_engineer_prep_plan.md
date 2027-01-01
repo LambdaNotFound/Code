@@ -2,7 +2,7 @@
 
 来源：1point3acres 帖子 <https://www.1point3acres.com/home/thread/1198103>（2026 年的求职复盘）。下面先总结原帖，再列出它的不足，最后是根据原帖改出的 10 周计划。
 
-标签含义沿用 `.claude/CLAUDE.md`：`[KNOWN]` 已知事实，`[INFERRED]` 推断，`[COMPUTED]` 计算得出，`[COMMON]` 业内常识。
+标签含义：`[KNOWN]` 已知事实，`[INFERRED]` 推断，`[COMPUTED]` 计算得出，`[COMMON]` 业内常识。
 
 ## 原帖总结
 
