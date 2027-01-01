@@ -90,7 +90,7 @@ The daily LeetCode scheduler (stdlib Python, SM-2). Read its [README.md](spaced_
 
 ## Claude Code configuration
 
-- `.claude/CLAUDE.md` holds the epistemic rules (claim tags, confidence bands, the `[RULES I BROKE]` footer). `spaced_repetition/` and `notes/project_rules/` each have an `AGENTS.md`; read it before changing anything there.
+- `.claude/CLAUDE.md` holds how to work with the user: answer format, plain English, claim labels, code comment rules and the `[RULES I BROKE]` footer. `spaced_repetition/` and `notes/project_rules/` each have an `AGENTS.md`; read it before changing anything there.
 - A `PostToolUse` hook, `.claude/hooks/validate-definitions.sh`, reruns the definition validator after a change to an agent, a skill, the PR loop's protocol or contract, or `CLAUDE.md`. Run `.claude/hooks/test-validate-definitions.sh` after changing the hook or the validator.
 - `scripts/sync-claude.sh` installs `.claude/` into `~/.claude/`; its header explains what it replaces and prunes. Run it with `--dry-run` first. `--with-settings` replaces the global `settings.json` whole, losing this machine's own hooks.
 - Scoping, design, design review, diagrams, concept notes, drills and decks belong to the system-design repo (`/Volumes/Untitled/Workspace/system-design`); run its skills there, since they write that repo's layout. The older notes in `system_design/` moved there on 12-31-2026 in condensed form; the full originals are in this repo's history (`git show 5fab9ad5:system_design/<file>`). The PR loop stays here and takes that repo's `requirement.md` or `rfc.md` as its brief. Stock and option analysis lives in the fi repo.
