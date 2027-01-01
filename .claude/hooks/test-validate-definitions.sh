@@ -4,7 +4,7 @@
 # set changes: add, remove, update.
 #
 # Everything runs against a throwaway copy of .claude/ and
-# agent-team-workspace/ under /tmp, so the real tree is never mutated. Each
+# agent_team_workspace/ under /tmp, so the real tree is never mutated. Each
 # case restores the sandbox from a pristine copy before the next one, so a
 # failure cannot cascade.
 #
@@ -21,8 +21,8 @@ trap cleanup EXIT
 
 # Pristine copy, plus stubs for the source trees CLAUDE.md cites but that a
 # definitions-only sandbox does not contain.
-cp -r "$REPO/.claude" "$REPO/agent-team-workspace" "$SRC"/; cp "$REPO/CLAUDE.md" "$SRC"/
-for p in $(cd "$SRC" && python3 agent-team-workspace/validate-definitions.py 2>&1 \
+cp -r "$REPO/.claude" "$REPO/agent_team_workspace" "$SRC"/; cp "$REPO/CLAUDE.md" "$SRC"/
+for p in $(cd "$SRC" && python3 agent_team_workspace/validate-definitions.py 2>&1 \
            | sed -n 's/.*FAIL dangling path: .* -> //p' | sort -u); do
   if [ -d "$REPO/$p" ]; then mkdir -p "$SRC/$p"; else mkdir -p "$SRC/$(dirname "$p")"; touch "$SRC/$p"; fi
 done
@@ -96,16 +96,16 @@ run "drop an agent from the CLAUDE.md roster"    2 "$(edit CLAUDE.md)" \
     "subst CLAUDE.md '\`multi-agent-coordinator\`' 'the coordinator'"
 run "add a stale name to the CLAUDE.md roster"   2 "$(edit CLAUDE.md)" \
     "subst CLAUDE.md '\`review-code\` (Go/Python' '\`ghost-skill\`, \`review-code\` (Go/Python'"
-run "duplicate a resume state number"            2 "$(edit agent-team-workspace/protocols/pr-loop-agent-team-prompt.md)" \
-    "subst agent-team-workspace/protocols/pr-loop-agent-team-prompt.md '4. Same verdict' '3. Same verdict'"
+run "duplicate a resume state number"            2 "$(edit agent_team_workspace/protocols/pr-loop-agent-team-prompt.md)" \
+    "subst agent_team_workspace/protocols/pr-loop-agent-team-prompt.md '4. Same verdict' '3. Same verdict'"
 run "benign body edit"                           0 "$(edit .claude/agents/rust-pro.md)" \
     "printf -- '\nA clarifying sentence.\n' >> .claude/agents/rust-pro.md"
 
 echo "=== THE VALIDATOR CANNOT RUN ==="
 PYTHONPATH="$BOX/noyaml" run "PyYAML missing: says so, does not block" 0 "$(edit .claude/agents/rust-pro.md)" \
     "mkdir noyaml; echo 'raise ImportError' > noyaml/yaml.py" '"additionalContext":"definition validator skipped: PyYAML'
-run "validator crashes: reported as a crash"     2 "$(edit agent-team-workspace/validate-definitions.py)" \
-    "subst agent-team-workspace/validate-definitions.py 'HAVE_YAML=True' 'raise RuntimeError'" "validator crashed"
+run "validator crashes: reported as a crash"     2 "$(edit agent_team_workspace/validate-definitions.py)" \
+    "subst agent_team_workspace/validate-definitions.py 'HAVE_YAML=True' 'raise RuntimeError'" "validator crashed"
 run "invalid definitions: reported as invalid"   2 "$(bash_ 'rm .claude/agents/rust-pro.md')" \
     "rm .claude/agents/rust-pro.md" "definitions are now invalid"
 

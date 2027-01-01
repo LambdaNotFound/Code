@@ -3,7 +3,7 @@
 Practice for the coding round where you work in a small codebase with an AI chat beside you.
 
 ```bash
-cd ai-coding-practice
+cd ai_coding_practice
 python3 pad.py        # then open http://127.0.0.1:8790
 ```
 

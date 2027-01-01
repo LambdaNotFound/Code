@@ -12,8 +12,8 @@ shape, not its content:
 
 - Single agent: `.claude/agents/coding-expert.md`
 - Adversarial counterpart: `.claude/agents/coding-bar-raiser.md`
-- Loop protocol: `agent-team-workspace/protocols/pr-loop-agent-team-prompt.md`
-- Shared output contract: `agent-team-workspace/agent-specs/pr-spec.md`
+- Loop protocol: `agent_team_workspace/protocols/pr-loop-agent-team-prompt.md`
+- Shared output contract: `agent_team_workspace/agent-specs/pr-spec.md`
 - Entry-point skill: `.claude/skills/run-pr-loop/SKILL.md`
 - Skill backed by a script: `.claude/skills/check-usage/SKILL.md` —
   the model maps the request to flags and reports the result,
@@ -203,7 +203,7 @@ Rules for a script:
   means every subsequent write reports the same failure until the
   skill file exists.
 - The validator treats any backticked or linked token that starts with
-  `.claude/` or `agent-team-workspace/` as a repo path that must exist.
+  `.claude/` or `agent_team_workspace/` as a repo path that must exist.
   Describe a location outside the repo (a harness folder, a user
   directory) in words rather than as a backticked path. Names,
   never counts: CLAUDE.md said the validator ran "231 checks" and
@@ -298,13 +298,13 @@ component-only review will not find the last two kinds.
     the component produces — a file, a ledger, a render — open it.
 
 All three passes are judgement. What is mechanical, run instead:
-`python3 agent-team-workspace/validate-definitions.py` checks
+`python3 agent_team_workspace/validate-definitions.py` checks
 frontmatter parses, agent names are unique (duplicates load by
 filesystem read order, not precedence), hook targets resolve and are
 executable, no repo path dangles, every "(use X)" boundary names
 something real, no skill shadows a bundled one, resume derivations
 are contiguous, no reference file is orphaned, and CLAUDE.md's
-roster matches the tree. `python3 agent-team-workspace/validate-skills.py`
+roster matches the tree. `python3 agent_team_workspace/validate-skills.py`
 is the per-skill pass. Both exit non-zero on failure. Run them
 before you ship and after every fix.
 

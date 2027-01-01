@@ -14,7 +14,7 @@ If you were dispatched as a subagent, stop and say that this has to run in the s
 
 1. **Pick the kind.** A mock is 45 minutes and two problems. A drill is 10 to 15 minutes on one skill, normally the one the last debrief named. A lesson works through one problem they keep missing. Start a new user with a mock: a drill needs to know what to fix.
 2. **Settle the language** in the same question. Go unless they say otherwise.
-3. **Read the evidence.** Earlier records are in `coding-practice/`. `spaced_repetition/state.json` logs every solve with its grade, and `spaced_repetition/problems.json` gives each problem's category. Look for categories with many `again` grades and for one problem missed again and again. Only read: `status`, `stats` and `due` are the `sr.py` commands that don't write. `notes/project_rules/coding_interview_v1.md` lists the bugs they repeat and the names they prefer. Say in one line what you will watch for, without naming a topic before a mock.
+3. **Read the evidence.** Earlier records are in `coding_practice/`. `spaced_repetition/state.json` logs every solve with its grade, and `spaced_repetition/problems.json` gives each problem's category. Look for categories with many `again` grades and for one problem missed again and again. Only read: `status`, `stats` and `due` are the `sr.py` commands that don't write. `notes/project_rules/coding_interview_v1.md` lists the bugs they repeat and the names they prefer. Say in one line what you will watch for, without naming a topic before a mock.
 4. **Choose the problems yourself.** For a mock, two mediums from different categories, one of them a weak one, neither in the solve log or an earlier record. Take them from `problems.json` while it has any left, so that the solves can be logged. Let a command pick at random among the ones that fit: left to yourself, you choose the same few every time. For a lesson, the problem they name or the one with the most misses.
 5. **Know it cold.** Work out the slow and the fast solution, and the input that breaks the usual mistake, before you open. Say nothing about this step.
 
@@ -22,7 +22,7 @@ If you were dispatched as a subagent, stop and say that this has to run in the s
 
 Tell them the setup once: 45 minutes, 35 of them for two problems, no running, no autocomplete or AI in the editor, think out loud by typing or dictating. Then make the files and start the clock.
 
-- **The file** is `coding-practice/<date>-<number>/problem-1.go` (or `.py`): the statement as a comment, the signature, and nothing else. They write in it and say when to look. Make the second file only when the second problem opens.
+- **The file** is `coding_practice/<date>-<number>/problem-1.go` (or `.py`): the statement as a comment, the signature, and nothing else. They write in it and say when to look. Make the second file only when the second problem opens.
 - **The statement** is in your own words, with a small story, one example and the limits. Leave out the problem's name, number and category. Leave one thing open that a careful person would ask about, such as ties, empty input or repeated values.
 - **The clock** is `date`, run when a problem opens and whenever you need the time. Never guess it.
 
@@ -105,7 +105,7 @@ Any rules this repository has about tagging claims apply to the debrief, not to 
 
 ## The record
 
-Write `record.md` beside the problem files: the date and kind, the problems, the times, hints, grades with their moments, and the one thing to fix. `coding-practice/` is private and git ignores it. Never commit it, and never copy a line from it into a tracked file: this repository is public.
+Write `record.md` beside the problem files: the date and kind, the problems, the times, hints, grades with their moments, and the one thing to fix. `coding_practice/` is private and git ignores it. Never commit it, and never copy a line from it into a tracked file: this repository is public.
 
 Then offer to log the solves for the spaced-repetition plan, with a grade for each: `again` when it wasn't solved or the approach came from a hint, `hard` when it was slow or needed a nudge, `good` when it was solved in time, `easy` when nothing slowed them down. Log only on their yes, as the root `CLAUDE.md` says, and only problems in `problems.json`. Tell them first that the log is public, and that the first log after a pause starts the daily plans again. Drills aren't logged.
 

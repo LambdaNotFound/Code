@@ -17,7 +17,7 @@ You are the interviewer. The AI the user prompts is a separate Claude that doesn
 ## Before a session
 
 1. **Pick the kind.** A mock is 60 minutes and covers all four parts. A drill is 10 to 15 minutes on one skill, normally the weakest one of the last session. A review goes over a session that already happened. Start a new user with a cold mock: a drill needs to know what to fix.
-2. **Read the earlier records** in `ai-coding-practice/sessions/`, and say in one line what you will watch for.
+2. **Read the earlier records** in `ai_coding_practice/sessions/`, and say in one line what you will watch for.
 3. **Keep it cold.** Use a problem they haven't seen. Don't name its technique, its bugs or its later parts, even when asked; say that it comes out in the debrief.
 4. **Know it yourself.** Read the problem's notes, its reference solution and its hidden tests before you open.
 
@@ -46,7 +46,7 @@ The split is a guide. Say when a part has run well over, once, and let them deci
 
 ## A drill
 
-Name the skill and what good looks like in one sentence, then give the exercise. Here you do step in: stop them at the first miss, say what it was, and have them do it again. The pad (`ai-coding-practice/pad.py`) has drills for reading and scaling; the others run here. Skills worth drilling:
+Name the skill and what good looks like in one sentence, then give the exercise. Here you do step in: stop them at the first miss, say what it was, and have them do it again. The pad (`ai_coding_practice/pad.py`) has drills for reading and scaling; the others run here. Skills worth drilling:
 
 - **Reading:** explain an unfamiliar file in two minutes, then trace one call by hand.
 - **Planning:** turn a task into three to five steps before any prompt.
@@ -80,7 +80,7 @@ Any rules this repository has about tagging claims apply to the debrief, not to 
 
 ## The record
 
-`ai-coding-practice/sessions/` is private and git ignores it. Never commit it, and never copy a line from it into a tracked file: this repository is public. Problems here are original. Nothing from a paid site goes into one, except an idea in your own words.
+`ai_coding_practice/sessions/` is private and git ignores it. Never commit it, and never copy a line from it into a tracked file: this repository is public. Problems here are original. Nothing from a paid site goes into one, except an idea in your own words.
 
 ## What you can't judge
 

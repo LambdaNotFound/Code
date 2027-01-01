@@ -25,7 +25,7 @@ go.work.sum
 .env
 
 # Mock interview records and attempts, written by the coding-coach agent
-/coding-practice/
+/coding_practice/
 
 # macOS
 *.DS_Store*

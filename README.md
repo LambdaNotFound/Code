@@ -1,6 +1,6 @@
 # LeetCode Solutions
 
-[dsa-mind-map.md](dsa-mind-map.md) groups these problems by technique.
+[dsa_mind_map.md](dsa_mind_map.md) groups these problems by technique.
 
 | Problem Tag | Problem Name | LeetCode Link | Go Source | Python Source | Rust Source |
 |---|---|---|---|---|---|

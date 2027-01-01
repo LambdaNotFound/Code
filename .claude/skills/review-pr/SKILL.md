@@ -78,7 +78,7 @@ re-running it, not by trusting it; one that does not reproduce is
 itself a blocking finding.
 
 If the branch is `pr/<slug>` and
-`agent-team-workspace/pull-requests/<slug>/` exists, an active
+`agent_team_workspace/pull-requests/<slug>/` exists, an active
 `/run-pr-loop` owns both the branch and the tree.
 Say so and stop; do not review alongside it, and do not commit.
 
@@ -110,7 +110,7 @@ Depth on what is broken beats coverage of what is not.
    not what. Commits atomic and digestible.
 
 If this PR came out of this repo's `/run-pr-loop`,
-`agent-team-workspace/agent-specs/pr-spec.md` is the binding
+`agent_team_workspace/agent-specs/pr-spec.md` is the binding
 contract for size, commit shape, and vendor isolation — review
 against it rather than against the general rules here. On any other
 PR, that file does not apply.

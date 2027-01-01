@@ -144,7 +144,7 @@ method, the three references, and the repository conventions below.
 
 ## This repository's Rust conventions
 
-`rust/` is edition 2024, a binary crate (`tokio_hello_world`) with a
+`rust/` is edition 2024, a binary crate (`gocode`) with a
 committed `Cargo.lock`, using `anyhow`, `tokio` with `full`, and
 `tokio-util`.
 

@@ -10,7 +10,7 @@ Two suites, no arguments, exits non-zero on any hard failure:
               name collisions, resume derivations contiguous, protocols name
               real agents, no orphaned reference files, SKILL.md size
 
-Run from anywhere:  python3 agent-team-workspace/validate-definitions.py
+Run from anywhere:  python3 agent_team_workspace/validate-definitions.py
 """
 import os, re, glob, yaml, io, sys, collections
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -101,14 +101,14 @@ for d in skdirs:
 print(f"   {len(skdirs)} skills checked")
 
 print("5. ALL FILES — every referenced repo path resolves")
-ROOTS=('agent-team-workspace/','.claude/','go/','python/','rust/','spaced_repetition/','notes/','.github/')
+ROOTS=('agent_team_workspace/','.claude/','go/','python/','rust/','spaced_repetition/','notes/','.github/')
 TOK=re.compile(r'[A-Za-z0-9_.<>*-]+(?:/[A-Za-z0-9_.<>*-]+)+')
 # a skill dir without SKILL.md already failed check 4; opening it here would raise
 # and take every later check with it
 scan=agents+[s for s in (os.path.join(d,'SKILL.md') for d in skdirs) if os.path.isfile(s)] \
      +sorted(glob.glob('.claude/skills/*/references/*.md')) \
-     +sorted(glob.glob('agent-team-workspace/protocols/*.md')) \
-     +sorted(glob.glob('agent-team-workspace/agent-specs/*.md'))+['CLAUDE.md']
+     +sorted(glob.glob('agent_team_workspace/protocols/*.md')) \
+     +sorted(glob.glob('agent_team_workspace/agent-specs/*.md'))+['CLAUDE.md']
 missing=set()
 for f in scan:
     for line in open(f,encoding='utf-8'):
@@ -207,7 +207,7 @@ for n in sorted(skills):
 print(f"   {len(skills)} skill names checked against {len(BUNDLED)} bundled")
 
 print("10. RESUME DERIVATIONS — numbering contiguous, no duplicates")
-for p in ['agent-team-workspace/protocols/pr-loop-agent-team-prompt.md']:
+for p in ['agent_team_workspace/protocols/pr-loop-agent-team-prompt.md']:
     # a renamed or deleted file must fail this check, not raise out of the suite
     # and take every later check with it
     if not ck(os.path.isfile(p), "resume-derivation file missing", p):
@@ -226,21 +226,21 @@ print("11. PROTOCOLS — every agent they name exists")
 # backticked kebab-case token must resolve to an agent, a skill, or a known
 # verdict value. An unknown one fails and a human decides which it is.
 VERDICTS={'approve-with-risks','reject-approach','split-proposed','approve-with-risk'}
-for p in glob.glob('agent-team-workspace/protocols/*.md'):
+for p in glob.glob('agent_team_workspace/protocols/*.md'):
     t=io.open(p,encoding='utf-8').read()
     for tok in sorted(set(re.findall(r'`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`', t))):
         if tok in VERDICTS: continue
         ck(tok in agents or tok in skills or tok in BUNDLED,
            "protocol names an unknown agent/skill", f"{os.path.basename(p)} -> {tok}")
-print(f"   {len(glob.glob('agent-team-workspace/protocols/*.md'))} protocols checked")
+print(f"   {len(glob.glob('agent_team_workspace/protocols/*.md'))} protocols checked")
 
 print("11b. CLAUDE.md — its skill/agent roster matches what exists")
 # CLAUDE.md names skills and agents in prose, not as paths, so the path check
 # above never reads them. A skill deleted or renamed leaves a stale name here
 # that nothing else catches.
 CM=io.open('CLAUDE.md',encoding='utf-8').read()
-NOT_NAMES={'agent-team-workspace','pr-spec','pr-loop-agent-team-prompt',
-           'validate-definitions','daily-leetcode','log-solve','tokio-hello-world',
+NOT_NAMES={'pr-spec','pr-loop-agent-team-prompt',
+           'validate-definitions','daily-leetcode','log-solve',
            'go-to-rust','borrow-checker','async-shapes','kubectl-guard'}
 for line in CM.splitlines():
     if '.claude/skills/' not in line and '.claude/agents/' not in line: continue

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks dsa-mind-map.md against the root README.md's problem table.
+"""Checks dsa_mind_map.md against the root README.md's problem table.
 
 The map is kept by hand, so this catches what drifts. Every problem in the
 README's table must be in a family map, and every number in one must be in
@@ -107,9 +107,9 @@ def check(readme, mind_map):
 
 def main():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
-    errors = check(readme, (REPO / "dsa-mind-map.md").read_text(encoding="utf-8"))
+    errors = check(readme, (REPO / "dsa_mind_map.md").read_text(encoding="utf-8"))
     for e in errors:
-        print(f"dsa-mind-map.md: {e}")
+        print(f"dsa_mind_map.md: {e}")
     return 1 if errors else 0
 
 

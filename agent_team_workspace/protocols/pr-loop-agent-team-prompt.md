@@ -4,7 +4,7 @@ Goal: turn an engineering design or requirements brief into a
 high-quality Pull Request for human review, with three agents —
 `coding-expert` implements, `coding-bar-raiser` challenges for up to
 **4 rounds**, and `ai-writing-auditor` audits the PR description.
-The output contract is `agent-team-workspace/agent-specs/pr-spec.md`; the human review the PR
+The output contract is `agent_team_workspace/agent-specs/pr-spec.md`; the human review the PR
 receives afterward is the backstop, not the excuse.
 
 Both engineering agents think from first principles and are defined
@@ -28,10 +28,10 @@ are equivalent.
 
 | Path | Sole writer | Role |
 |---|---|---|
-| `agent-team-workspace/pull-requests/<slug>/brief.md` | lead (round 0 + appended amendments) | requirements |
-| `agent-team-workspace/pull-requests/<slug>/pr.md` | coding-expert | PR title/description, keyed revision log, objection responses |
-| `agent-team-workspace/pull-requests/<slug>/review.md` | coding-bar-raiser | append-only round ledger with verdicts |
-| `agent-team-workspace/pull-requests/<slug>/pr.rewritten.md` | ai-writing-auditor | editorial intermediate |
+| `agent_team_workspace/pull-requests/<slug>/brief.md` | lead (round 0 + appended amendments) | requirements |
+| `agent_team_workspace/pull-requests/<slug>/pr.md` | coding-expert | PR title/description, keyed revision log, objection responses |
+| `agent_team_workspace/pull-requests/<slug>/review.md` | coding-bar-raiser | append-only round ledger with verdicts |
+| `agent_team_workspace/pull-requests/<slug>/pr.rewritten.md` | ai-writing-auditor | editorial intermediate |
 | branch `pr/<slug>` | coding-expert | the code, in digestible commits |
 
 The files plus the branch are the entire loop state; both
@@ -45,11 +45,11 @@ as brief plus amendments, latest winning). The lead never writes
 creating it, committing loop state, and pushing.
 
 The lead owns every loop-state commit: after each round it stages
-`agent-team-workspace/pull-requests/<slug>/`, commits it with a `[loop]` prefix so
+`agent_team_workspace/pull-requests/<slug>/`, commits it with a `[loop]` prefix so
 reviewers can skip those commits, and pushes. Agents never commit
 loop state — `coding-expert` commits code only, `coding-bar-raiser`
 commits nothing at all. The branch's final commit removes
-`agent-team-workspace/pull-requests/<slug>/` so the PR's net diff carries only the change
+`agent_team_workspace/pull-requests/<slug>/` so the PR's net diff carries only the change
 itself.
 
 Every agent in this loop shares the lead's working tree. The lead
@@ -83,14 +83,14 @@ confirm the branch and stop rather than switching it.
    history, and logs `R<N>:` in `pr.md`. Back to step 2 as round
    N+1.
 4. **Editorial pass — after approval only.** Invoke
-   `ai-writing-auditor` on `agent-team-workspace/pull-requests/<slug>/pr.md`; it writes
+   `ai-writing-auditor` on `agent_team_workspace/pull-requests/<slug>/pr.md`; it writes
    `pr.rewritten.md` and returns a claim-inventory report. Clean →
    `coding-expert` adoption pass (meaning-diff, adopt, `editorial:`
    entry; corrections reported route the drifted sections back to
    the bar-raiser). Failed rewrite → keep `pr.md` as approved and
    tell the user. The auditor never touches code or comments —
    comment quality was the bar-raiser's job.
-5. **Close.** Final commit removes `agent-team-workspace/pull-requests/<slug>/` from the
+5. **Close.** Final commit removes `agent_team_workspace/pull-requests/<slug>/` from the
    branch; push. If the invocation said `Open PR: yes`, open the PR
    (draft where supported) with `pr.md`'s title and body — never
    open one otherwise. Use whatever GitHub access this session
@@ -99,7 +99,7 @@ confirm the branch and stop rather than switching it.
    stop with the branch pushed and hand the user the compare URL to
    open it themselves. Report to the user: verdict, branch, PR link
    or ready-to-open state, residual risks, deferred follow-ups, and
-   the human-side etiquette steps from `agent-team-workspace/agent-specs/pr-spec.md` (post to
+   the human-side etiquette steps from `agent_team_workspace/agent-specs/pr-spec.md` (post to
    the team channel, cc reviewers).
 6. **Round 4 is the floor for a decision, not a target.**
 
@@ -112,7 +112,7 @@ confirm the branch and stop rather than switching it.
   `brief.md`; the auditor touches `pr.md` prose only. Disagreement
   between author and reviewer is signal — surface it, never smooth
   it.
-- After every round, stage and commit `agent-team-workspace/pull-requests/<slug>/` as a
+- After every round, stage and commit `agent_team_workspace/pull-requests/<slug>/` as a
   `[loop]` commit and push the branch — the pushed branch carrying
   both the code and the state directory is the only durable
   checkpoint, so a round whose ledger was never committed is a
@@ -126,7 +126,7 @@ confirm the branch and stop rather than switching it.
 The slug directory and the branch are the checkpoint; files outrank
 any resume prompt. Read them and take the first matching state:
 
-0. Branch `pr/<slug>` exists but `agent-team-workspace/pull-requests/<slug>/` does not →
+0. Branch `pr/<slug>` exists but `agent_team_workspace/pull-requests/<slug>/` does not →
    the loop already closed, because step 5 removes that directory.
    Never restart it: check whether the PR is open, finish step 5 if
    it is not, and report. A branch that already carries the work

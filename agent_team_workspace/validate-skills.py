@@ -7,7 +7,7 @@ skills = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob('.claude
 # The bundled skills and built-in agents a description may route to are listed
 # once, in validate-definitions.py; read its two set literals without running it,
 # so the two validators cannot disagree.
-_defs = ast.parse(io.open('agent-team-workspace/validate-definitions.py', encoding='utf-8').read())
+_defs = ast.parse(io.open('agent_team_workspace/validate-definitions.py', encoding='utf-8').read())
 _sets = {t.id: ast.literal_eval(n.value) for n in ast.walk(_defs) if isinstance(n, ast.Assign)
          for t in n.targets if isinstance(t, ast.Name) and t.id in ('BUNDLED', 'BUILTIN_AGENTS')}
 known = set(skills) | {os.path.basename(a)[:-3] for a in glob.glob('.claude/agents/**/*.md', recursive=True)} \
@@ -52,7 +52,7 @@ for sk in skills:
         s2=chunk[0] or chunk[1]
         if s2.startswith('http'): continue
         for t in re.findall(r'[A-Za-z0-9_.<>*-]+(?:/[A-Za-z0-9_.<>*-]+)+', s2):
-            if t.startswith(('agent-team-workspace/','.claude/')) and '<' not in t and '*' not in t:
+            if t.startswith(('agent_team_workspace/','.claude/')) and '<' not in t and '*' not in t:
                 paths.add(t)
     badp=[t for t in paths if not os.path.exists(t)]
     ck(not badp, sk, f"dangling path: {badp}")
