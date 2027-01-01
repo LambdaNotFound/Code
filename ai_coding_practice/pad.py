@@ -178,9 +178,15 @@ def run_command(command, folder):
 
 
 RUNNER = """
-import json, sys, unittest
+import json, re, sys, unittest
 sys.path.insert(0, "src")
 report, *modules = sys.argv[1:]
+def module_of(test):
+    name = test.id()
+    if name.startswith("unittest.loader."):  # the module didn't import
+        return name.rsplit(".", 1)[-1]
+    holder = re.match(r"\\w+ \\(([\\w.]+)\\)", name)  # a setUpClass or setUpModule error
+    return (holder[1] if holder else name).split(".")[0]
 passed = {}
 suites = []
 for module in modules:
@@ -189,10 +195,9 @@ class Result(unittest.TextTestResult):
     pass
 runner = unittest.TextTestRunner(stream=sys.stdout, resultclass=Result)
 result = runner.run(unittest.TestSuite(suite for _, suite in suites))
-broken = {type(test).__module__ for test, _ in result.failures + result.errors}
-text = " ".join(str(test) for test, _ in result.errors)
+broken = {module_of(test) for test, _ in result.failures + result.errors}
 for module in modules:
-    passed[module] = module not in broken and module not in text
+    passed[module] = module not in broken
 with open(report, "w") as out:
     json.dump({"passed": passed, "ran": result.testsRun,
                "failed": len(result.failures) + len(result.errors)}, out)

@@ -278,6 +278,23 @@ class DrillTest(PadCase):
         self.assertEqual(self.pad.handle("home", {})["live"], "drill")
 
 
+class RunTestsTest(unittest.TestCase):
+    """Each module's result is its own, whatever the other modules do."""
+
+    def test_a_module_is_not_blamed_for_another(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            src = Path(scratch) / "src"
+            src.mkdir()
+            ok = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n"
+            (src / "test_play.py").write_text(ok)
+            (src / "test_player.py").write_text("import not_written_yet\n")
+            (src / "test_sub.py").write_text(
+                "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n"
+                "        with self.subTest(i=1): self.fail()\n")
+            passed = pad.run_tests(scratch, ["test_play", "test_player", "test_sub"])["passed"]
+        self.assertEqual(passed, {"test_play": True, "test_player": False, "test_sub": False})
+
+
 class ServerTest(unittest.TestCase):
     def setUp(self):
         self.pad = pad.Pad()
