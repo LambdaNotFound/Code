@@ -20,7 +20,7 @@ that wraps this protocol; invoking it or writing the prompt below
 are equivalent.
 
 > Run the PR loop on: <brief — the requirements or design doc
-> (a signed-off `requirement.md` or an `rfc.md` from the
+> (a signed-off `requirements.md` or an `rfc.md` from the
 > system-design repo works as-is), target area of the
 > codebase, constraints>. Slug: `<slug>`. Open PR: yes/no.
 
