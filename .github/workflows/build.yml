@@ -1,6 +1,7 @@
 # Builds and tests each project on every push to main: Go (go/), Rust
-# (rust/), Python (python/), the DSA templates (notes/dsa_templates/) and the
-# spaced-repetition scheduler (spaced_repetition/), and checks README.md's links. The jobs run in parallel
+# (rust/), Python (python/), the DSA templates (notes/dsa_templates/), the
+# spaced-repetition scheduler (spaced_repetition/) and the interview pad
+# (ai_coding_practice/), and checks README.md's links. The jobs run in parallel
 # and report as separate checks, so one project's failure does not hide the
 # others.
 #
@@ -208,6 +209,23 @@ jobs:
 
       - name: Test sr.py
         run: python3 spaced_repetition/test_sr.py
+
+  # The interview pad runs on the user's own python3 with nothing installed.
+  # Its tests use a stand-in for Claude, so they need no login or network.
+  # test_drills.py checks that each slow-code drill's half-way idea misses
+  # the time limit and its solution meets it.
+  ai-coding-practice:
+    name: Interview pad
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ai_coding_practice
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the pad, its problems and its drills
+        run: python3 -m unittest
 
   # The Daily Practice page reads README.md from main and shows the code each
   # source link points at, so a link to a missing file or a line that moved

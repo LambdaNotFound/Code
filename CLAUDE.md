@@ -13,7 +13,7 @@ go test ./dsa/backtracking/ -run Test_solveSudoku  # one package, one test
 go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
 ```
 
-CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) runs on every push to `main`: Go vet and tests with `-race`, Rust, Python 3.10 and 3.12 (the full run, then each test file alone), the DSA templates, `sr.py`'s tests and the README and mind map checks. It runs no formatter on `go/`, `python/` or `rust/`, and no clippy on `rust/`, so check that `gofmt -l .` in `go/` lists nothing and run the Rust section's two commands. It doesn't test `ai_coding_practice/` either: run `python3 -m unittest` there after changing it or the `ai-coding-coach` agent, whose text the pad sends to Claude. The bot workflows' pushes don't trigger it. Lint workflow edits with `actionlint`.
+CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) runs on every push to `main`: Go vet and tests with `-race`, Rust, Python 3.10 and 3.12 (the full run, then each test file alone), the DSA templates, `sr.py`'s tests, the interview pad's tests (`ai_coding_practice/`) and the README and mind map checks. It runs no formatter on `go/`, `python/` or `rust/`, and no clippy on `rust/`, so check that `gofmt -l .` in `go/` lists nothing and run the Rust section's two commands. Run `python3 -m unittest` in `ai_coding_practice/` yourself after changing it or the `ai-coding-coach` agent, whose text the pad sends to Claude. The bot workflows' pushes don't trigger it. Lint workflow edits with `actionlint`.
 
 ## Architecture
 
