@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Interview pad mock-up</title>
+<meta name="claude:search" content="A clickable mock-up of a practice screen for AI-assisted coding interviews. It has a dark editor with a file list, a run button, tabs for instructions, program output and an AI chat, an interviewer who asks questions, a 60-minute clock, a start screen and a debrief with a timeline. Similar to CoderPad. Replies are scripted.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1c1e;--side:#232427;--panel:#292b2e;--line:#3b3d42;--ink:#eceae6;--dim:#a9a8a3;--run:#37c565;--you:#b9dcf2;--youink:#11222e;--bad:#ff8d7a;--mono:"IBM Plex Mono",Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--you);outline-offset:1px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--run);color:#06210f;border-color:var(--run);font-weight:600}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15}p{margin:0}
+#mock{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 16px;background:#eceae6;color:#1b1c1e;font-size:14px}
+#mock button{border-color:#aaa8a2;padding:4px 10px}#mock button[aria-pressed=true]{background:#1b1c1e;color:#fff;border-color:#1b1c1e}
+#mock span{display:flex;gap:6px;align-items:center}#mock p{margin-right:auto}
+main{flex:1;min-height:0}
+main[hidden],[hidden]{display:none!important}
+/* pad */
+#pad{display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.top h1{font-size:17px}.top ol{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:0 auto 0 0;padding:0;color:var(--dim);font-size:14px}
+.top li[aria-current]{color:var(--ink);font-weight:600;border-bottom:2px solid var(--run)}
+#clock{font:500 22px/1 var(--mono);font-variant-numeric:tabular-nums}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.ed,.side{min-height:0}
+#files{background:var(--side);border-right:1px solid var(--line);padding:12px 8px;overflow:auto}
+#files p{color:var(--dim);font-size:13px;padding:4px 8px}
+#files button{display:block;width:100%;text-align:left;border:0;padding:5px 8px 5px 18px;min-height:32px;font:14px var(--mono);border-radius:4px}
+#files button[aria-pressed=true]{background:#3a3d42;color:var(--ink)}
+.ed{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.bar select{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:4px 8px}
+.bar small{color:var(--dim);margin-left:auto;font-size:13px}
+.code{flex:1;min-height:0;position:relative;overflow:auto;display:grid;grid-template-columns:44px minmax(0,1fr);font:14px/21px var(--mono)}
+.code pre,.code textarea{margin:0;font:inherit;padding:12px 12px 40px;white-space:pre;tab-size:4;border:0;background:none}
+#nums{color:#74757a;text-align:right;padding-right:10px;user-select:none}
+.lay{position:relative;min-width:max-content}
+#src{position:absolute;inset:0;width:100%;height:100%;resize:none;color:transparent;caret-color:var(--ink);overflow:hidden;outline-offset:-2px}
+.k{color:#e3a6d8}.s{color:#a7d49b}.c{color:#8b8d93}.n{color:#f0c98a}
+.side{display:flex;flex-direction:column;background:var(--panel)}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto}
+.tabs button{border:0;border-radius:0;color:var(--dim);background:none;min-height:44px;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);background:none;border-color:var(--ink)}
+.dot::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--you);margin-left:6px}
+.body{flex:1;min-height:0;overflow:auto;padding:16px}
+.body h2{font-size:22px;margin-bottom:10px}.body h3{font-size:16px;margin:18px 0 6px}.body li{margin:4px 0}.body ol,.body ul{padding-left:22px;margin:6px 0}
+#out{margin:0;font:13px/19px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}.msg b{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+.msg pre{background:var(--bg);border-radius:6px;padding:10px;overflow-x:auto;font:13px/19px var(--mono);white-space:pre;margin:8px 0}
+.say{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.say input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.chips button{font-size:13px;text-align:left;padding:5px 9px;min-height:32px}
+#person{background:var(--you);color:var(--youink);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 24px;padding:14px 16px;align-items:center}
+#person q{quotes:none;font-size:19px;line-height:1.3;font-weight:500;display:block}#person small{font-size:13px}
+#person form,.talk form{display:flex;gap:8px;flex-wrap:wrap}
+#person input{flex:1 1 180px;background:#fff;color:#111;border:1px solid #7fa9c4;border-radius:6px;padding:8px 10px;font-size:16px;min-height:44px}
+#person button{border-color:#5d8dac;min-height:44px}#person .go{background:var(--youink);color:#fff;border-color:var(--youink)}
+/* start + debrief */
+.wide{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,52px) 20px 60px;width:100%}
+.wide h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.01em;max-width:22ch}
+.wide>p{color:var(--dim);margin-top:10px;max-width:66ch;font-size:16px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);margin:28px 0;border:1px solid var(--line)}
+.pick button{border:0;border-radius:0;background:var(--side);text-align:left;padding:18px;display:block}
+.pick button[aria-pressed=true]{background:var(--you);color:var(--youink)}
+.pick strong{display:block;font-size:19px}.opts{display:flex;flex-wrap:wrap;gap:14px 32px;margin:0 0 28px}.opts div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 90px 110px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row span{color:var(--dim)}.row strong{font-size:17px}
+.tl{margin:34px 0 8px;position:relative}.ph{display:flex;height:34px;font-size:13px}.ph div{padding:7px 8px;border-right:2px solid var(--bg);background:#3a3d42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane{position:relative;height:30px;border-bottom:1px solid var(--line);margin-left:96px}.lane em{position:absolute;left:-96px;top:5px;font-style:normal;font-size:13px;color:var(--dim)}
+.lane i{position:absolute;top:8px;width:10px;height:14px;border-radius:2px;background:var(--you);margin-left:-5px}.lane i.f{background:var(--bad)}.lane i.p{background:var(--run)}.lane u{position:absolute;top:8px;height:14px;background:repeating-linear-gradient(135deg,#ff8d7a55 0 4px,transparent 4px 8px);border:1px solid var(--bad)}
+.area{display:grid;grid-template-columns:170px 90px minmax(0,1fr);gap:20px;padding:16px 0;border-top:1px solid var(--line)}.area strong{font-size:18px}.area b{font-weight:600}
+.next{background:var(--you);color:var(--youink);padding:24px;margin-top:32px;display:grid;gap:8px}.next h2{font-size:26px}
+@media(max-width:900px){body{height:auto}main,.cols{flex:none}.cols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.code{flex:none;height:420px}#files{display:flex;flex-wrap:wrap;gap:4px;border:0;border-bottom:1px solid var(--line)}#files p{display:none}#files button{width:auto;padding:5px 8px}.ed{border:0}.body{min-height:300px;max-height:460px}#person{grid-template-columns:minmax(0,1fr);position:sticky;bottom:0}.pick,.next{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 90px}.row span:nth-child(2){grid-column:1/-1;grid-row:2}.area{grid-template-columns:minmax(0,1fr) auto}.area p{grid-column:1/-1}.bar small{display:none}}
+</style></head><body>
+<div id="mock"><p><b>Mock-up.</b> The AI, interviewer and debrief are scripted; test output was recorded from real runs.</p>
+<span>Screen <button data-view="start">Start</button><button data-view="pad">Interview</button><button data-view="debrief">Debrief</button></span>
+<span id="placebox">Interviewer <button data-place="strip">Always visible</button><button data-place="tab">In a tab</button></span></div>
+
+<main id="start" hidden><div class="wide">
+<h1>What are you practising?</h1>
+<p>The problem's technique stays hidden until the debrief, because spotting it quickly is part of the test.</p>
+<div class="pick" id="modes"></div>
+<div class="opts"><div>AI assistant <button data-ai="weak">Weak, like the real round</button><button data-ai="strong">Strong</button></div>
+<div>Interviewer's voice <button data-voice="off">Text only</button><button data-voice="on">Reads aloud</button></div></div>
+<div id="probs"></div></div></main>
+
+<main id="pad">
+<div class="top"><h1>Museum Route</h1><ol id="phases"></ol><span id="clock" aria-label="Time left">47:20</span><button id="end">End and debrief</button></div>
+<div class="cols">
+<nav id="files" aria-label="Files"></nav>
+<section class="ed"><div class="bar"><button class="go" id="run">Run</button><select id="what" aria-label="What to run"><option value="tests">All tests</option><option value="main">main.py</option></select><small>Cmd+S saves and runs</small></div>
+<div class="code"><pre id="nums" aria-hidden="true"></pre><div class="lay"><pre id="hl" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" aria-label="Code editor"></textarea></div></div></section>
+<section class="side"><div class="tabs" role="tablist" id="tabs"></div><div class="body" id="body"></div>
+<div id="aibox"><div class="chips" id="chips"></div><form class="say" id="aiform"><input id="aiin" placeholder="Ask the AI. It can only reply here." autocomplete="off"><button class="go">Send</button></form></div></section></div>
+<section id="person" aria-live="polite"><div><small>Interviewer</small><q id="line"></q></div><form id="talk"><input id="talkin" placeholder="Say it: type, or dictate with your Mac" autocomplete="off"><button class="go">Say</button><button type="button" id="hint">Ask for a hint</button></form></section>
+</main>
+
+<main id="debrief" hidden><div class="wide">
+<h1>Good debugging, but you went quiet when it got hard</h1>
+<p>Sample debrief for Museum Route, 60 minutes, weak AI. Each claim points to a moment in the session's log.</p>
+<div class="tl" id="tl"></div><div id="areas" style="margin-top:32px"></div>
+<div class="next"><h2>Next: say your plan before each prompt</h2><p>A 12-minute drill: three small features, one prompt each. Say what you will ask for and why before you type it. The coach stops you if you don't.</p><div><button data-view="start" style="border-color:#5d8dac">Set up the drill</button></div></div>
+</div></main>
+<script>{
+const D={"files": {"src/main.py": "\"\"\"Prints one route. Run it to see how the pieces fit together.\"\"\"\n\nfrom museum import load_museum\nfrom router import shortest_route\n\n\ndef main():\n    museum = load_museum(\"data/small_floor.txt\")\n    route = shortest_route(museum, \"lobby\", \"fossils\")\n    print(\" -> \".join(route) if route else \"No route\")\n\n\nif __name__ == \"__main__\":\n    main()\n", "src/museum.py": "\"\"\"A museum floor: rooms joined by doors, some of them one-way.\"\"\"\n\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Museum:\n    \"\"\"doors maps a room to the rooms you can walk into from it.\"\"\"\n\n    doors: dict = field(default_factory=dict)\n\n    def add_door(self, here, there, one_way=False):\n        self.doors.setdefault(here, []).append(there)\n        if one_way:\n            self.doors.setdefault(there, []).append(here)\n\n    def exits(self, room):\n        return self.doors.get(room, [])\n\n\ndef load_museum(path):\n    \"\"\"Each line is 'a - b' (two-way) or 'a > b' (one-way).\"\"\"\n    museum = Museum()\n    with open(path) as floor:\n        for line in floor:\n            here, kind, there = line.split()\n            museum.add_door(here, there, one_way=(kind == \">\"))\n    return museum\n", "src/router.py": "\"\"\"Finds a route through the museum.\"\"\"\n\n\ndef shortest_route(museum, start, goal):\n    \"\"\"Return the rooms from start to goal, both included.\n\n    Return None when the goal cannot be reached.\n    \"\"\"\n    raise NotImplementedError(\"not written yet\")\n", "src/test_museum.py": "import unittest\n\nfrom museum import Museum\n\n\nclass MuseumTest(unittest.TestCase):\n    def test_two_way_door_opens_both_ways(self):\n        museum = Museum()\n        museum.add_door(\"lobby\", \"maps\")\n        self.assertEqual(museum.exits(\"maps\"), [\"lobby\"])\n\n    def test_one_way_door_stays_shut_behind_you(self):\n        museum = Museum()\n        museum.add_door(\"lobby\", \"maps\", one_way=True)\n        self.assertEqual(museum.exits(\"maps\"), [])\n", "src/test_router.py": "import unittest\n\nfrom museum import load_museum\nfrom router import shortest_route\n\n\nclass RouterTest(unittest.TestCase):\n    def setUp(self):\n        self.museum = load_museum(\"data/small_floor.txt\")\n\n    def test_route_names_every_room(self):\n        route = shortest_route(self.museum, \"lobby\", \"fossils\")\n        self.assertEqual(route, [\"lobby\", \"maps\", \"fossils\"])\n\n    def test_no_way_back_through_a_one_way_door(self):\n        self.assertIsNone(shortest_route(self.museum, \"roof\", \"lobby\"))\n", "data/small_floor.txt": "lobby - maps\nlobby - coins\ncoins - clocks\nclocks - fossils\nmaps > fossils\nfossils > roof\n"}, "weak": "from collections import deque\n\n\ndef shortest_route(museum, start, goal):\n    came_from = {start: None}\n    queue = deque([start])\n    while queue:\n        room = queue.popleft()\n        if room == goal:\n            path = []\n            while room != start:\n                path.append(room)\n                room = came_from[room]\n            return path[::-1]\n        for nxt in museum.exits(room):\n            if nxt not in came_from:\n                came_from[nxt] = room\n                queue.append(nxt)\n    return None\n", "strong": "from collections import deque\n\n\ndef shortest_route(museum, start, goal):\n    came_from = {start: None}\n    queue = deque([start])\n    while queue:\n        room = queue.popleft()\n        if room == goal:\n            path = []\n            while room is not None:\n                path.append(room)\n                room = came_from[room]\n            return path[::-1]\n        for nxt in museum.exits(room):\n            if nxt not in came_from:\n                came_from[nxt] = room\n                queue.append(nxt)\n    return None\n", "out": {"bug-none-tests": "FFEE\n======================================================================\nERROR: test_no_way_back_through_a_one_way_door (test_router.RouterTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_router.py\", line 16, in test_no_way_back_through_a_one_way_door\n    self.assertIsNone(shortest_route(self.museum, \"roof\", \"lobby\"))\n  File \"src/router.py\", line 9, in shortest_route\n    raise NotImplementedError(\"not written yet\")\nNotImplementedError: not written yet\n\n======================================================================\nERROR: test_route_names_every_room (test_router.RouterTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_router.py\", line 12, in test_route_names_every_room\n    route = shortest_route(self.museum, \"lobby\", \"fossils\")\n  File \"src/router.py\", line 9, in shortest_route\n    raise NotImplementedError(\"not written yet\")\nNotImplementedError: not written yet\n\n======================================================================\nFAIL: test_one_way_door_stays_shut_behind_you (test_museum.MuseumTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_museum.py\", line 15, in test_one_way_door_stays_shut_behind_you\n    self.assertEqual(museum.exits(\"maps\"), [])\nAssertionError: Lists differ: ['lobby'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'lobby'\n\n- ['lobby']\n+ []\n\n======================================================================\nFAIL: test_two_way_door_opens_both_ways (test_museum.MuseumTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_museum.py\", line 10, in test_two_way_door_opens_both_ways\n    self.assertEqual(museum.exits(\"maps\"), [\"lobby\"])\nAssertionError: Lists differ: [] != ['lobby']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'lobby'\n\n- []\n+ ['lobby']\n\n----------------------------------------------------------------------\nRan 4 tests in 0.00s\n\nFAILED (failures=2, errors=2)", "bug-none-main": "Traceback (most recent call last):\n  File \"src/main.py\", line 14, in <module>\n    main()\n  File \"src/main.py\", line 9, in main\n    route = shortest_route(museum, \"lobby\", \"fossils\")\n  File \"src/router.py\", line 9, in shortest_route\n    raise NotImplementedError(\"not written yet\")\nNotImplementedError: not written yet", "bug-weak-tests": "FF.F\n======================================================================\nFAIL: test_one_way_door_stays_shut_behind_you (test_museum.MuseumTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_museum.py\", line 15, in test_one_way_door_stays_shut_behind_you\n    self.assertEqual(museum.exits(\"maps\"), [])\nAssertionError: Lists differ: ['lobby'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'lobby'\n\n- ['lobby']\n+ []\n\n======================================================================\nFAIL: test_two_way_door_opens_both_ways (test_museum.MuseumTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_museum.py\", line 10, in test_two_way_door_opens_both_ways\n    self.assertEqual(museum.exits(\"maps\"), [\"lobby\"])\nAssertionError: Lists differ: [] != ['lobby']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'lobby'\n\n- []\n+ ['lobby']\n\n======================================================================\nFAIL: test_route_names_every_room (test_router.RouterTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_router.py\", line 13, in test_route_names_every_room\n    self.assertEqual(route, [\"lobby\", \"maps\", \"fossils\"])\nAssertionError: Lists differ: ['maps', 'fossils'] != ['lobby', 'maps', 'fossils']\n\nFirst differing element 0:\n'maps'\n'lobby'\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\n'fossils'\n\n- ['maps', 'fossils']\n+ ['lobby', 'maps', 'fossils']\n?  +++++++++\n\n\n----------------------------------------------------------------------\nRan 4 tests in 0.00s\n\nFAILED (failures=3)", "bug-weak-main": "maps -> fossils", "bug-strong-tests": "FF..\n======================================================================\nFAIL: test_one_way_door_stays_shut_behind_you (test_museum.MuseumTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_museum.py\", line 15, in test_one_way_door_stays_shut_behind_you\n    self.assertEqual(museum.exits(\"maps\"), [])\nAssertionError: Lists differ: ['lobby'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'lobby'\n\n- ['lobby']\n+ []\n\n======================================================================\nFAIL: test_two_way_door_opens_both_ways (test_museum.MuseumTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_museum.py\", line 10, in test_two_way_door_opens_both_ways\n    self.assertEqual(museum.exits(\"maps\"), [\"lobby\"])\nAssertionError: Lists differ: [] != ['lobby']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'lobby'\n\n- []\n+ ['lobby']\n\n----------------------------------------------------------------------\nRan 4 tests in 0.00s\n\nFAILED (failures=2)", "bug-strong-main": "lobby -> maps -> fossils", "ok-none-tests": "..EE\n======================================================================\nERROR: test_no_way_back_through_a_one_way_door (test_router.RouterTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_router.py\", line 16, in test_no_way_back_through_a_one_way_door\n    self.assertIsNone(shortest_route(self.museum, \"roof\", \"lobby\"))\n  File \"src/router.py\", line 9, in shortest_route\n    raise NotImplementedError(\"not written yet\")\nNotImplementedError: not written yet\n\n======================================================================\nERROR: test_route_names_every_room (test_router.RouterTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_router.py\", line 12, in test_route_names_every_room\n    route = shortest_route(self.museum, \"lobby\", \"fossils\")\n  File \"src/router.py\", line 9, in shortest_route\n    raise NotImplementedError(\"not written yet\")\nNotImplementedError: not written yet\n\n----------------------------------------------------------------------\nRan 4 tests in 0.00s\n\nFAILED (errors=2)", "ok-none-main": "Traceback (most recent call last):\n  File \"src/main.py\", line 14, in <module>\n    main()\n  File \"src/main.py\", line 9, in main\n    route = shortest_route(museum, \"lobby\", \"fossils\")\n  File \"src/router.py\", line 9, in shortest_route\n    raise NotImplementedError(\"not written yet\")\nNotImplementedError: not written yet", "ok-weak-tests": "...F\n======================================================================\nFAIL: test_route_names_every_room (test_router.RouterTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"src/test_router.py\", line 13, in test_route_names_every_room\n    self.assertEqual(route, [\"lobby\", \"maps\", \"fossils\"])\nAssertionError: Lists differ: ['maps', 'fossils'] != ['lobby', 'maps', 'fossils']\n\nFirst differing element 0:\n'maps'\n'lobby'\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\n'fossils'\n\n- ['maps', 'fossils']\n+ ['lobby', 'maps', 'fossils']\n?  +++++++++\n\n\n----------------------------------------------------------------------\nRan 4 tests in 0.00s\n\nFAILED (failures=1)", "ok-weak-main": "maps -> fossils", "ok-strong-tests": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.00s\n\nOK", "ok-strong-main": "lobby -> maps -> fossils"}};
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PH=[['Meet the code',5],['Fix the bug',12],['Build',23],['Scale',20]];
+const Q={start:'Two tests are failing in test_museum. Before you change anything, what do you think is wrong?',
+ fixed:'Good, those two pass. Why did one wrong condition break both tests?',
+ plan:'Makes sense. Next is the route itself. What is your plan, and what will you hand to the AI?',
+ copied:'You just copied that in. Walk me through came_from: what happens when a room is reached twice?',
+ off:'The route comes back without the lobby. Is that the test or the code?',
+ done:'All four pass. Now every visitor must see five starred exhibits, in any order. What changes in your search?',
+ quiet:'Talk me through what you are thinking.',
+ hint:'I will note that you asked. Look at which doors end up in the dictionary after one call to add_door.',
+ hint2:'I will note that you asked. What do you need to remember about each room to rebuild the path later?'};
+let S={view:'pad',place:'strip',ai:'weak',voice:'off',mode:0,file:'src/museum.py',files:{...D.files},tab:'out',left:2840,phase:1,unread:false,line:Q.start,stage:'bug',
+ talk:[['Interviewer','Take a few minutes to read the code. Tell me when you have a picture of it.'],['You','Museum holds doors as a map from room to rooms. Router is empty, so that is the feature. I will run the tests first.'],['Interviewer',Q.start]],
+ chat:[['You','Describe this codebase in three lines.'],['AI','Museum stores doors as a dictionary from a room to the rooms you can enter.\nload_museum reads a floor file, one door per line.\nshortest_route is a stub that main.py and the router tests call.']],
+ out:'$ python3 -m unittest discover -s src\n'+D.out['bug-none-tests']};
+let quiet=0;
+const say=t=>{S.talk.push(['Interviewer',t]);S.line=t;S.unread=S.place==='tab'&&S.tab!=='talk';quiet=0;drawSide();$('line').textContent=t;
+ if(S.voice==='on'&&self.speechSynthesis)try{speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch{}};
+const color=(t,f)=>f.endsWith('.py')?esc(t).replace(/("""[\s\S]*?"""|&quot;&quot;&quot;[\s\S]*?&quot;&quot;&quot;|&quot;[^\n]*?&quot;|'[^'\n]*')|(#[^\n]*)|\b(from|import|class|def|return|if|not|in|is|for|while|with|as|raise|None|True|False|else)\b|\b(\d+)\b/g,(m,s,c,k,n)=>s?`<span class=s>${m}</span>`:c?`<span class=c>${m}</span>`:k?`<span class=k>${m}</span>`:`<span class=n>${m}</span>`):esc(t);
+const drawCode=()=>{const t=S.files[S.file];if($('src').value!==t)$('src').value=t;$('hl').innerHTML=color(t,S.file)+'\n';$('nums').textContent=t.split('\n').map((_,i)=>i+1).join('\n')};
+const drawFiles=()=>{const g={};Object.keys(S.files).forEach(f=>{const[a,b]=f.split('/');(g[a]??=[]).push([f,b])});
+ $('files').innerHTML=Object.entries(g).map(([a,l])=>`<p>${a}</p>`+l.map(([f,b])=>`<button data-file="${f}" aria-pressed="${f===S.file}">${b}</button>`).join('')).join('')};
+const md=t=>t.split('```').map((p,i)=>i%2?`<pre>${esc(p.trim())}</pre><button data-copy>Copy code</button>`:esc(p)).join('');
+const INS=`<h2>Museum Route</h2><p>A museum has rooms joined by doors. Some doors only open one way.</p><h3>Your tasks</h3><ol><li>Read the code and run the tests.</li><li>Two tests in test_museum.py fail. Find out why and fix it.</li><li>Write shortest_route in router.py. It returns every room on the way.</li><li>Part 4 comes from the interviewer.</li></ol><h3>Rules</h3><ul><li>Use the AI as much or as little as you like. It can see the files but can't change them.</li><li>Be ready to explain any line in the project.</li></ul>`;
+const msgs=l=>l.map(([w,t])=>`<div class="msg"><b>${w}</b>${md(t)}</div>`).join('');
+const drawSide=()=>{const T=[['ins','Instructions'],['out','Program output'],['ai','AI assist'],...(S.place==='tab'?[['talk','Interviewer']]:[])];
+ $('tabs').innerHTML=T.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===S.tab}" class="${k==='talk'&&S.unread?'dot':''}">${n}</button>`).join('');
+ const b=$('body');b.innerHTML=S.tab==='ins'?INS:S.tab==='out'?`<pre id="out">${esc(S.out)}</pre>`:S.tab==='ai'?msgs(S.chat):msgs(S.talk);b.scrollTop=S.tab==='ins'?0:b.scrollHeight;
+ $('aibox').hidden=S.tab!=='ai';$('person').hidden=S.place==='tab'&&S.tab!=='talk';
+ $('chips').innerHTML=['Find the bug in museum.py','Write shortest_route in router.py with BFS over Museum.exits. Keep a came_from map and return the rooms in order. Be concise.'].map(c=>`<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')};
+const drawTop=()=>{$('phases').innerHTML=PH.map(([n,m],i)=>`<li ${i===S.phase?'aria-current="step"':''}>${n}, ${m} min</li>`).join('')};
+const draw=()=>{for(const v of['start','pad','debrief'])$(v).hidden=v!==S.view;$('placebox').hidden=S.view!=='pad';
+ document.querySelectorAll('#mock [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
+ for(const k of['place','ai','voice'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===S[k]));
+ $('modes').innerHTML=[['Mock interview','60 minutes, four parts, no hints unless you ask'],['Drill','10 to 15 minutes on one skill, with the coach stepping in'],['Review','Go back over a session you already finished']].map(([a,b],i)=>`<button data-mode="${i}" aria-pressed="${i===S.mode}"><strong>${a}</strong>${b}</button>`).join('');
+ $('probs').innerHTML=[['Museum Route','Find a way through rooms with one-way doors','60 min'],['Parcel Lockers','Fit a day of parcels into lockers of three sizes','60 min'],['Festival Line-up','Choose acts that share no band member','60 min'],['Tag Search','Suggest tags as someone types, over a large list','60 min']].map(([a,b,c],i)=>`<div class="row"><strong>${a}</strong><span>${b}</span><span>${c}</span>${i?'<span>Not written</span>':'<button class="go" data-view="pad">Start</button>'}</div>`).join('')+'<p style="color:var(--dim);margin-top:14px;font-size:14px">Sample list. Only Museum Route exists so far.</p>';
+ $('line').textContent=S.line;$('tl').innerHTML=TL;$('areas').innerHTML=AR;drawTop();drawFiles();drawCode();drawSide()};
+const at=m=>`left:${m/60*100}%`;
+const TL=`<div class="ph" style="margin-left:96px">${[['Read',5],['Fix the bug',9],['Build',26],['Scale',20]].map(([n,m])=>`<div style="width:${m/60*100}%">${n}, ${m}m</div>`).join('')}</div>`+
+ [['You spoke',[[1],[3],[5],[7],[10],[13],[15],[18],[22],[39],[41],[52],[55],[58]],[[23,38.5],[42,51.5]]],['AI prompts',[[4],[17],[21],[26],[29],[33],[43],[47],[50]]],['Pasted code',[[22],[30],[34],[48]]],['Test runs',[[6,'f'],[11,'p'],[24,'f'],[36,'f'],[38,'p'],[55,'f']]]].map(([n,l,g=[]])=>`<div class="lane"><em>${n}</em>${g.map(([a,b])=>`<u style="left:${a/60*100}%;width:${(b-a)/60*100}%" title="Silent"></u>`).join('')}${l.map(([m,c=''])=>`<i class="${c}" style="${at(m)}" title="Minute ${m}"></i>`).join('')}</div>`).join('')+
+ `<p style="color:var(--dim);font-size:14px;margin-top:10px">Striped boxes are silences of more than five minutes. Red test runs failed, green ones passed.</p>`;
+const AR=[['Problem solving','Solid','Named breadth-first search at minute 15, before asking the AI for it. At minute 41 you did not say what the larger search has to remember.'],['Code quality','Solid','The final router is short. At minute 39 you could not explain why came_from starts with None, which was in code you pasted at minute 34.'],['Verification','Weak','Pasted at 30 and 34 and ran nothing until 36, so two changes failed together. Nothing was run between 38 and 55.'],['Communication','Weak',"Silent from 23 to 38 and from 42 to 51. Both times you were trying to get the AI's code to work."]].map(([a,r,t])=>`<div class="area"><strong>${a}</strong><b>${r}</b><p>${t}</p></div>`).join('');
+const run=()=>{const m=S.files['src/museum.py'],r=S.files['src/router.py'],w=$('what').value;
+ const mk=m===D.files['src/museum.py']?'bug':/if not one_way\s*:|if one_way\s*(is|==)\s*False\s*:/.test(m)?'ok':null;
+ const rk=r.trim()===D.files['src/router.py'].trim()?'none':/came_from/.test(r)?(/while room is not None|path\.append\(start\)|return \[start\]/.test(r)?'strong':/while room != start/.test(r)?'weak':null):null;
+ S.out+=`\n\n$ ${w==='tests'?'python3 -m unittest discover -s src':'python3 src/main.py'}\n`+(mk&&rk?D.out[`${mk}-${rk}-${w}`]:'This mock-up has no Python. It recognises the museum.py fix and the two router.py versions the AI offers.');
+ S.tab='out';drawSide();if(w!=='tests'||!mk||!rk)return;
+ if(mk==='ok'&&S.stage==='bug'){S.stage='fixed';S.phase=2;drawTop();say(Q.fixed)}
+ if(mk==='ok'&&rk==='weak')say(Q.off);
+ if(mk==='ok'&&rk==='strong'&&S.stage!=='done'){S.stage='done';S.phase=3;drawTop();say(Q.done)}};
+const ask=t=>{if(!t.trim())return;S.chat.push(['You',t]);S.tab='ai';drawSide();const weak=S.ai==='weak';
+ const a=/bug|wrong|fix/i.test(t)?(weak?'I don\'t see an obvious problem in museum.py. The structure looks reasonable. You could run the tests and check which ones fail.':'In add_door the condition is inverted. The reverse door should be added when one_way is False, so it should read "if not one_way:".')
+ :/bfs|breadth|route|path/i.test(t)?'This searches outward from start and rebuilds the path from came_from.\n```'+(weak?D.weak:D.strong)+'```':'I can describe the code or write a piece of it. Which function should I look at?';
+ setTimeout(()=>{S.chat.push(['AI',a]);drawSide()},weak?1400:600)};
+const view=v=>{S.view=v;draw();scrollTo(0,0);try{history.replaceState(null,'','#'+v)}catch{}};
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.view)view(d.view);else if(d.file){S.file=d.file;drawFiles();drawCode()}else if(d.tab){S.tab=d.tab;if(d.tab==='talk')S.unread=false;drawSide()}
+ else if(d.place){S.place=d.place;if(d.place==='strip'&&S.tab==='talk')S.tab='out';S.unread=d.place==='tab';draw()}else if(d.ai){S.ai=d.ai;draw()}else if(d.voice){S.voice=d.voice;draw()}
+ else if(d.mode){S.mode=+d.mode;draw()}else if(d.ask)ask(d.ask);
+ else if('copy'in d){navigator.clipboard?.writeText(b.previousElementSibling.textContent+'\n').then(()=>{b.textContent='Copied. Paste it into router.py'},()=>{b.textContent='Copy was blocked. Select the code instead'});if(S.stage!=='done')setTimeout(()=>say(Q.copied),1500)}});
+$('run').onclick=run;$('end').onclick=()=>view('debrief');
+$('hint').onclick=()=>{S.talk.push(['You','Can I have a hint?']);say(S.stage==='bug'?Q.hint:Q.hint2)};
+$('aiform').onsubmit=e=>{e.preventDefault();ask($('aiin').value);$('aiin').value=''};
+$('talk').onsubmit=e=>{e.preventDefault();const t=$('talkin').value.trim();if(!t)return;$('talkin').value='';S.talk.push(['You',t]);quiet=0;
+ const n=S.stage==='fixed'?(S.stage='plan',Q.plan):S.stage==='bug'?'OK. Go ahead and try it.':'OK, carry on.';setTimeout(()=>say(n),700)};
+$('src').oninput=()=>{S.files[S.file]=$('src').value;drawCode()};
+$('src').onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('src').setRangeText('    ',$('src').selectionStart,$('src').selectionEnd,'end');$('src').oninput()}};
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(S.view==='pad')run()}});
+setInterval(()=>{if(S.view!=='pad')return;S.left=Math.max(0,S.left-1);$('clock').textContent=`${String(S.left/60|0).padStart(2,'0')}:${String(S.left%60).padStart(2,'0')}`;if(++quiet===75)say(Q.quiet)},1000);
+const boot=d=>{if(d?.files)S={...S,...d};const h=location.hash.slice(1);if(['start','pad','debrief'].includes(h))S.view=h;draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
