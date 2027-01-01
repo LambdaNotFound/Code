@@ -3,10 +3,11 @@
 
 The map is kept by hand, so this catches what drifts. Every problem in the
 README's table must be in a family map, and every number in one must be in
-the table. Each count in the overview must equal the problems listed under
-that tag's branches. A problem in more than one box carries ⇄ in each, and
-only such a problem does. Three tags are split into branches named for how
-their solutions work; SPLITS says which branches count toward which tag.
+the table, unless it is marked ○: not solved here yet. Each count in the
+overview must equal the problems listed under that tag's branches, ○ or not.
+A problem in more than one box carries ⇄ in each, and only such a problem
+does. Some tags are split into several branches; SPLITS says which branches
+count toward which tag.
 
 The Daily Practice page reads the map's shape too (practice/src/lib/mindmap.ts
 in the Pages repo), so a change to it here needs one there.
@@ -26,10 +27,12 @@ BLOCK = re.compile(r"```mermaid\n(.*?)```", re.S)
 BRANCH = re.compile(r"    ([^ \[(].*)")  # a tag, four spaces in
 BOX, END = '      ["`', '`"]'  # a box opens six spaces in; its last line ends with END
 PROBLEM = re.compile(r"(\d+) \S")  # "56 Merge Intervals"
-ARROW = "\u21c4"
+ARROW = "\u21c4"  # solved more than one way
+TODO = "\u25cb"  # not solved here yet
 
 # Overview tags whose problems the family maps split across several branches.
 SPLITS = {
+    "Array": ("Array", "Intervals"),
     "Binary tree": ("Binary tree, recursive", "Binary tree, with a loop"),
     "DP": ("One dimension", "Knapsack", "Two dimensions", "State per step"),
     "Design": ("Design around a map", "Other designs"),
@@ -70,6 +73,7 @@ def check(readme, mind_map):
     tag_of = {branch: tag for tag, branches in SPLITS.items() for branch in branches}
     listed = defaultdict(set)  # overview tag -> problems under its branches
     places = defaultdict(list)  # problem -> whether each box it is in marks it
+    todo = set()  # problems marked as not solved here yet
     errors, unknown = [], []
     for block in blocks[1:]:
         for branch, lines in boxes(block):
@@ -83,9 +87,12 @@ def check(readme, mind_map):
                 if m:
                     listed[tag].add(int(m.group(1)))
                     places[int(m.group(1))].append(ARROW in line)
+                    if TODO in line:
+                        todo.add(int(m.group(1)))
     solved = {int(n) for n in ROW.findall(readme)}
     errors += [f"{n} is in README.md but not in the map" for n in sorted(solved - set(places))]
-    errors += [f"{n} is in the map but not in README.md" for n in sorted(set(places) - solved)]
+    errors += [f"{n} is in the map but not in README.md" for n in sorted(set(places) - solved - todo)]
+    errors += [f"{n} is in README.md, so it takes no {TODO}" for n in sorted(todo & solved)]
     for tag, count in counts.items():
         if (count or 0) != len(listed[tag]):
             errors.append(f"the overview counts {count or 0} under {tag!r}, "

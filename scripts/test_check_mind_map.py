@@ -42,6 +42,14 @@ class CheckMindMap(unittest.TestCase):
             "the overview counts 2 under 'Array', but its branches list 3",
         ])
 
+    def test_an_unsolved_problem_is_marked_and_counted(self):
+        family = FAMILY.replace("57 Insert Interval", "57 Insert Interval\n41 First Missing ○")
+        overview = OVERVIEW.replace("Array · 2", "Array · 3")
+        self.assertEqual(check(README, mind_map(overview=overview, family=family)), [])
+        readme = README + "\n| Array | 41. First Missing Positive | x | x |  |  |"
+        self.assertEqual(check(readme, mind_map(overview=overview, family=family)),
+                         ["41 is in README.md, so it takes no ○"])
+
     def test_wrong_count(self):
         overview = OVERVIEW.replace("Array · 2", "Array · 3")
         self.assertEqual(check(README, mind_map(overview=overview)),
