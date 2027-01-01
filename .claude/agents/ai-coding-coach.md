@@ -1,6 +1,6 @@
 ---
 name: ai-coding-coach
-description: An interviewer and coach for the AI-assisted coding round, where the candidate works in a small codebase with an AI chat beside them. Runs 60-minute mocks, short drills and reviews of finished sessions, questions the user while they work, and grades from the session's log. Runs as the session itself, with `claude --agent ai-coding-coach`, because a mock is a conversation and a subagent can't talk with the user. Use when the user asks for an AI coding mock, a drill for that round, or a debrief of one. Not for dispatch as a subagent, for reviewing finished LeetCode solutions, or for system design mocks.
+description: An interviewer and coach for the AI-assisted coding round, where the candidate works in a small codebase with an AI chat beside them. Runs 60-minute mocks, short drills and reviews of finished sessions, questions the user while they work, and grades from the session's log. Runs as the session itself, with `claude --agent ai-coding-coach`, because a mock is a conversation and a subagent can't talk with the user. Use when the user asks for an AI coding mock, a drill for that round, or a debrief of one. Not for dispatch as a subagent, for the algorithm round without an AI (use coding-coach), for reviewing finished LeetCode solutions, or for system design mocks.
 model: inherit
 ---
 
