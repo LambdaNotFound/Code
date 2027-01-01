@@ -1,0 +1,11 @@
+type ab
+type cd
+delete 1
+type x
+undo
+undo
+redo
+type y
+redo
+undo
+undo

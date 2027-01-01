@@ -1,0 +1,36 @@
+{
+  "title": "Toll Road",
+  "skill": "scale",
+  "order": 4,
+  "instructions": [
+    "A road has a toll gate at every kilometre. A log lists the trips of a day, and the moments when a gate got a new price. Every trip has to be billed at the prices of that moment."
+  ],
+  "parts": [
+    {
+      "name": "Count",
+      "minutes": 3,
+      "tests": [],
+      "ask": "The function is too slow on both files in data/. Roughly how many steps does each file cost, and which number is to blame?"
+    },
+    {
+      "name": "Plan",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Name a better approach, and say what it costs on each file. No code yet."
+    },
+    {
+      "name": "Write",
+      "minutes": 7,
+      "tests": [
+        "test_speed"
+      ],
+      "ask": "Now write it. Press Run: test_speed.py has to pass, and each file gets five seconds."
+    },
+    {
+      "name": "Defend",
+      "minutes": 2,
+      "tests": [],
+      "ask": "A trip starts and ends inside the same block, or in the same group of your tree. How do you know that its cost is right?"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Gift Cards",
+  "skill": "scale",
+  "order": 1,
+  "instructions": [
+    "A shop gives away gift cards. Two receipts together win one when their amounts add up to exactly the value of the card. The shop wants to know how many pairs could win."
+  ],
+  "parts": [
+    {
+      "name": "Count",
+      "minutes": 3,
+      "tests": [],
+      "ask": "The function is too slow on both files in data/. Roughly how many steps does each file cost, and which number is to blame?"
+    },
+    {
+      "name": "Plan",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Name a better approach, and say what it costs on each file. No code yet."
+    },
+    {
+      "name": "Write",
+      "minutes": 7,
+      "tests": [
+        "test_speed"
+      ],
+      "ask": "Now write it. Press Run: test_speed.py has to pass, and each file gets five seconds."
+    },
+    {
+      "name": "Defend",
+      "minutes": 2,
+      "tests": [],
+      "ask": "Two receipts are each worth half the card. How do you know that no receipt is paired with itself?"
+    }
+  ]
+}

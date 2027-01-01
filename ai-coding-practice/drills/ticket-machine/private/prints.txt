@@ -1,0 +1,4 @@
+paid [50, 50]: no ticket, coins back [100]
+paid [100]: no ticket, coins back [100]
+paid [50, 20]: ticket, coins back []
+paid [100]: ticket, coins back [20, 10]

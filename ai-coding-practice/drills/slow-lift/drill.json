@@ -1,0 +1,28 @@
+{
+  "title": "Slow Lift",
+  "skill": "read",
+  "order": 4,
+  "instructions": [
+    "A lift serves the floors that people call from. It moves one floor a second."
+  ],
+  "parts": [
+    {
+      "name": "Explain",
+      "minutes": 2,
+      "tests": [],
+      "ask": "Read the files. What does the program do, and what is each file for?"
+    },
+    {
+      "name": "Trace",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Before you run it: when and where do the doors open in main.py?"
+    },
+    {
+      "name": "Change",
+      "minutes": 3,
+      "tests": [],
+      "ask": "A call from the floor where the lift is right now gets lost. The doors should open there at once. What has to change, and where?"
+    }
+  ]
+}

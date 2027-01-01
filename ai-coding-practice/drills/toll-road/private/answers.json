@@ -1,0 +1,18 @@
+[
+  {
+    "needs": "About 1.7 billion additions for each file: 20,000 trips times nearly 90,000 gates. 1 to 2 billion is fine. Long trips times many trips is to blame; the 20,000 new prices in road_works cost almost nothing by themselves.",
+    "answer": "Both files have 20,000 trips over about 88,000 gates each, so close to 1.8 billion additions. Adding up every gate of every trip is to blame. The new prices are cheap for now."
+  },
+  {
+    "needs": "An approach where BOTH a trip and a new price are cheap: sums per block of a few hundred gates, or a Fenwick or segment tree. Running totals alone are a miss: they fix quiet_day, but road_works has a new price before nearly every trip, and each one means making 100,000 totals again.",
+    "answer": "Keep one sum per block of about 300 gates. A trip adds whole blocks plus the loose gates at both ends, under 1,000 steps, and a new price changes one block. A Fenwick tree works too. Running totals would fix quiet_day only: road_works changes a price before almost every trip."
+  },
+  {
+    "needs": "test_speed.py passes.",
+    "answer": "```python\ndef trip_costs(prices, log):\n    \"\"\"What each trip costs: the gates from first up to, not including, last.\"\"\"\n    prices = list(prices)\n    size = 300  # gates per block, about the square root of their number\n    blocks = [sum(prices[start : start + size]) for start in range(0, len(prices), size)]\n\n    def cost_up_to(gate):\n        block = gate // size\n        return block, sum(prices[block * size : gate])\n\n    costs = []\n    for kind, first, second in log:\n        if kind == \"set\":\n            blocks[first // size] += second - prices[first]\n            prices[first] = second\n        else:\n            low, before = cost_up_to(first)\n            high, after = cost_up_to(second)\n            costs.append(sum(blocks[low:high]) + after - before)\n    return costs\n```"
+  },
+  {
+    "needs": "The cost is the difference between two totals from the start of the road (or of the block), so the shared part cancels. Or the case is handled separately by adding up the gates directly.",
+    "answer": "The cost is what lies before the end minus what lies before the start. When both are in one block, no whole block is added, and the gates before the start cancel out."
+  }
+]

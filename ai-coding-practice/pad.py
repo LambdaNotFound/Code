@@ -4,8 +4,9 @@
 
 It serves web/index.html, runs your code, and asks Claude Code (with the login
 you already have) to play two separate roles: the chat assistant you prompt,
-and the interviewer, whose instructions are the ai-coding-coach agent. Every
-session is logged under sessions/, which git ignores.
+and the interviewer, whose instructions are the ai-coding-coach agent. A drill
+uses the same page for a few questions on one skill, and there the agent is the
+coach. Every session is logged under sessions/, which git ignores.
 
 It listens on this computer only. Because it runs code, it also refuses any
 request that doesn't carry the page's own key, so another site open in your
@@ -29,6 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROBLEMS = HERE / "problems"
+DRILLS = HERE / "drills"
 SESSIONS = HERE / "sessions"
 COACH = HERE.parent / ".claude/agents/ai-coding-coach.md"
 
@@ -91,7 +93,58 @@ Reply with one JSON object and nothing else:
  "technique": "the technique this problem was after and how the two larger inputs differ, two to four sentences",
  "replay": "one moment: when, what you did, and what a strong answer would have said or done",
  "keep": "one thing done well, or an empty string",
- "next": {"title": "the one thing to fix, as an instruction", "drill": "a 10 to 15 minute exercise for it"}}
+ "next": {"title": "the one thing to fix, as an instruction", "drill": "a 10 to 15 minute exercise for it",
+          "start": "read|scale|none"}}
+
+The pad has two drills. Set start to "read" when the thing to fix is
+understanding code they haven't seen, to "scale" when it is the larger inputs,
+and to "none" when it is neither.
+"""
+
+SKILLS = {
+    "read": ("Read unfamiliar code", "Explain a small program, trace one run by hand, and say where a change goes"),
+    "scale": ("Find what makes it slow", "Count the work on two data files, name a better approach, write it, and defend it"),
+}
+
+DRILL_HELP = [
+    "The questions come one at a time, each with a suggested time. The clock turns red when it has passed, but nothing is cut off.",
+    "The screen works as in a round: edit, run, and ask the AI as you like. The result shows how often you did.",
+]
+
+DRILL_RULES = """
+
+# This session: a drill
+
+You are the coach now, not the interviewer, and you step in after every answer.
+Each message holds the project, the log, the question, what a right answer
+needs, and the candidate's answer.
+
+Judge that one answer against what it needs. Accept other words, rough numbers,
+a different order, and another approach that does the job. Don't ask for points
+that the need doesn't list.
+
+Reply with one JSON object and nothing else:
+{"right": true or false, "reply": "one or two short sentences to the candidate"}
+
+When it is right, name the point that made it right. When it is wrong on the
+first try, say which part holds, then ask one question that leads to what is
+missing, without giving it away. When it is wrong on the last try, say what was
+missing; the page then shows the answer. If the question says "before you run
+it" and the log shows a run of main.py since it was asked, add that they ran it
+first. Never mention that you have notes.
+"""
+
+LESSON_RULES = """
+
+# This session: the end of a drill
+
+The drill is over. The message holds its questions, how each one went, and the
+log. Reply with one JSON object and nothing else:
+{"title": "the one habit to take along, as an instruction, under 60 characters",
+ "text": "one or two sentences that tie it to what happened in this drill"}
+
+Base it on what they missed. If they missed nothing, name the habit that worked.
+Don't praise, and don't grade.
 """
 
 QUIET = "You have gone quiet. Talk me through what you are thinking."
@@ -187,6 +240,15 @@ def ask_claude(system, message, model, effort, seconds=120):
     return answer["result"].strip()
 
 
+def ask_for_json(system, message, model, effort, seconds=120):
+    """Like ask_claude, for prompts that ask for one JSON object."""
+    text = ask_claude(system, message, model, effort, seconds)
+    try:
+        return json.loads(text[text.index("{") : text.rindex("}") + 1])
+    except ValueError:
+        raise ClaudeError("the answer came back in the wrong form")
+
+
 def coach_prompt():
     """The agent's own text, without its frontmatter."""
     return COACH.read_text().split("---", 2)[2].strip()
@@ -196,11 +258,15 @@ def coach_prompt():
 
 
 class Session:
+    """A full round on one problem."""
+
+    speaker = "Interviewer"
+
     def __init__(self, problem, assistant, now=time.time):
         self.now = now
         self.problem = problem
-        self.source = PROBLEMS / problem
-        self.about = json.loads((self.source / "problem.json").read_text())
+        self.label = problem
+        self.source, self.about = self.load()
         self.assistant = assistant
         self.started = now()
         self.part = 0
@@ -214,13 +280,18 @@ class Session:
         self.work = self.folder / "work"
         shutil.copytree(self.source / "starter", self.work)
         self.note("start", problem=problem, assistant=assistant)
-        self.note("say", who="Interviewer", text=self.about["opener"])
+        self.say_line(self.about["opener"])
+
+    def load(self):
+        """The problem's folder, and what its JSON file says."""
+        source = PROBLEMS / self.problem
+        return source, json.loads((source / "problem.json").read_text())
 
     def new_folder(self):
         """Named by time. Rounds started in the same second get a suffix."""
         stamp = time.strftime("%Y-%m-%d-%H%M%S")
         for suffix in ["", *(f"-{n}" for n in range(2, 100))]:
-            folder = SESSIONS / f"{stamp}{suffix}-{self.problem}"
+            folder = SESSIONS / f"{stamp}{suffix}-{self.label}"
             try:
                 folder.mkdir(parents=True)
                 return folder
@@ -233,6 +304,9 @@ class Session:
 
     def left(self):
         return max(0, self.about["minutes"] * 60 - self.elapsed())
+
+    def time_is_up(self):
+        return self.left() <= 0
 
     def note(self, kind, **details):
         with self.lock:
@@ -353,8 +427,17 @@ class Session:
         return max([e["t"] for e in self.log if e["kind"] == "part"], default=0)
 
     def say_line(self, text):
-        self.note("say", who="Interviewer", text=text)
+        self.note("say", who=self.speaker, text=text)
         return text
+
+    def hear(self, text):
+        """The candidate says something. Returns what the interviewer answers."""
+        self.note("say", who="You", text=text)
+        return self.interviewer("The candidate said the last line in the log. Answer it.")
+
+    def help(self):
+        self.note("hint")
+        return self.interviewer("The candidate asked for a hint. Say that you will note it, and give one direction for the part they are in.")
 
     def interviewer(self, happened):
         """What the interviewer says next, or None."""
@@ -396,11 +479,7 @@ class Session:
                 f"TIME USED: {int(self.log_end()) // 60} minutes {int(self.log_end()) % 60} seconds of {self.about['minutes']} minutes\n\n"
                 f"THE LOG (reached part: {self.about['parts'][self.part]['name']}, assistant: {self.assistant})\n{self.log_text()}"
             )
-            text = ask_claude(coach_prompt() + DEBRIEF_RULES, message, *DEBRIEF, seconds=300)
-            try:
-                self.debrief = json.loads(text[text.index("{") : text.rindex("}") + 1])
-            except ValueError:
-                raise ClaudeError("the debrief came back in the wrong form")
+            self.debrief = ask_for_json(coach_prompt() + DEBRIEF_RULES, message, *DEBRIEF, seconds=300)
             self.debrief.update(log=self.log, title=self.about["title"], seconds=self.log_end())
             (self.folder / "debrief.json").write_text(json.dumps(self.debrief, indent=1))
             return self.debrief
@@ -415,6 +494,148 @@ class Session:
             "part": self.part, "left": self.left(), "files": self.files(), "opened": self.opened,
             "assistant": self.assistant, "log": self.log, "ended": any(e["kind"] == "end" for e in self.log),
         }
+
+
+class Drill(Session):
+    """A few questions on a small piece of code, judged one at a time.
+
+    A question is settled by a right answer, by passing tests if it has any, or
+    by showing the answer, which also happens after the second miss.
+    """
+
+    speaker = "Coach"
+
+    def __init__(self, name, assistant, now=time.time):
+        self.results = []
+        self.tries = 0
+        self.settled = False
+        self.asked_at = now()
+        self.shown = None  # an answer the page hasn't displayed yet
+        super().__init__(name, assistant, now)
+        self.answers = json.loads((self.source / "private/answers.json").read_text())
+
+    def load(self):
+        self.label = f"drill-{self.problem}"
+        source = DRILLS / self.problem
+        about = json.loads((source / "drill.json").read_text())
+        about["instructions"] = about["instructions"] + DRILL_HELP
+        about["minutes"] = sum(part["minutes"] for part in about["parts"])
+        about["opener"] = about["parts"][0]["ask"]
+        return source, about
+
+    def question(self):
+        return self.about["parts"][self.part]
+
+    def left(self):
+        """Seconds of the question's suggested time. Below zero once it has passed."""
+        return self.question()["minutes"] * 60 - (self.now() - self.asked_at)
+
+    def time_is_up(self):
+        return False
+
+    def move_to(self, part):
+        """Edits and runs don't move a drill on. Only next_question does."""
+        return False
+
+    def chat(self, text):
+        return super().chat(text)[0], None
+
+    def run(self, what):
+        if what == "tests" and not self.tests():
+            what = "src/main.py"
+        if what != "tests":
+            return super().run(what)
+        result = run_tests(self.work, self.tests())
+        self.note("run", what="all tests", ran=result["ran"], failed=result["failed"])
+        if self.question()["tests"] and not self.settled and all(result["passed"].values()):
+            self.settle("passed")
+            self.say_line("Every test passes, both data files included.")
+        return result["output"], None
+
+    def hear(self, text):
+        """Judge an answer. Nothing is logged or counted when Claude can't be reached."""
+        question = self.question()
+        with self.speaking:
+            if self.settled:
+                raise ValueError("this question is settled")
+            last = "This is their last try." if self.tries else "This is their first try."
+            if question["tests"]:
+                last = "The tests decide this question, so set right to false. Reply to what they say, with one direction if they ask for it."
+            message = (
+                f"THE PROJECT NOW\n{self.project_text()}\n\nTHE LOG\n{self.log_text()}\n\n"
+                f"THE QUESTION\n{question['ask']}\n\nWHAT A RIGHT ANSWER NEEDS\n{self.answers[self.part]['needs']}\n\n"
+                f"THE CANDIDATE'S ANSWER\n{text}\n\n{last}"
+            )
+            verdict = ask_for_json(coach_prompt() + DRILL_RULES, message, *INTERVIEWER)
+            self.note("say", who="You", text=text)
+            self.say_line(str(verdict.get("reply", "")))
+            if not question["tests"]:
+                self.tries += 1
+                if verdict.get("right") is True:
+                    self.settle("first" if self.tries == 1 else "second")
+                elif self.tries == 2:
+                    self.show_answer()
+            return self.log_line()
+
+    def help(self):
+        if self.settled:
+            raise ValueError("this question is settled")
+        self.show_answer()
+
+    def show_answer(self):
+        self.shown = self.answers[self.part]["answer"]
+        self.note("answer", text=self.shown)
+        self.settle("shown")
+
+    def settle(self, how):
+        self.results.append({"how": how, "seconds": round(self.now() - self.asked_at)})
+        self.settled = True
+
+    def log_line(self):
+        """The coach's last line."""
+        return [e["text"] for e in self.log if e["kind"] == "say" and e["who"] == self.speaker][-1]
+
+    def next_question(self):
+        if not self.settled or self.part + 1 == len(self.about["parts"]):
+            raise ValueError("there is no next question yet")
+        self.part += 1
+        self.tries, self.settled, self.asked_at = 0, False, self.now()
+        self.note("part", name=self.question()["name"])
+        return self.say_line(self.question()["ask"])
+
+    def finish(self):
+        """What happened with each question, and one lesson. No grade."""
+        with self.speaking:
+            if self.debrief:
+                return self.debrief
+            self.note("end", part=self.question()["name"])
+            results = []
+            for index, part in enumerate(self.about["parts"]):
+                how = self.results[index] if index < len(self.results) else {"how": "open", "seconds": None}
+                results.append({"name": part["name"], "minutes": part["minutes"], **how, "answer": self.answers[index]["answer"]})
+            lesson = None
+            if self.results:
+                told = "\n".join(f"{p['ask']} -> {r['how']}" for p, r in zip(self.about["parts"], results))
+                try:
+                    lesson = ask_for_json(
+                        coach_prompt() + LESSON_RULES, f"THE QUESTIONS\n{told}\n\nTHE LOG\n{self.log_text()}", *INTERVIEWER)
+                except ClaudeError:
+                    pass  # the result is still worth showing
+            kinds = [event["kind"] for event in self.log]
+            self.debrief = {
+                "drill": self.about["skill"], "title": self.about["title"], "results": results, "lesson": lesson,
+                "seconds": self.log_end(), "counts": {"prompts": kinds.count("prompt"), "copies": kinds.count("copy"), "runs": kinds.count("run")},
+            }
+            (self.folder / "drill.json").write_text(json.dumps(self.debrief, indent=1))
+            return self.debrief
+
+    def state(self):
+        return {**super().state(), "drill": self.about["skill"], **self.progress()}
+
+    def progress(self):
+        """What the page needs after every action."""
+        shown, self.shown = self.shown, None
+        return {"settled": self.settled, "ask": self.question()["ask"], "shown": shown}
 
 
 # The web server
@@ -438,7 +659,28 @@ class Pad:
             debrief = json.loads(path.read_text())
             past.append({"id": path.parent.name, "date": path.parent.name[:10], "title": debrief["title"],
                          "summary": debrief["summary"], "next": debrief["next"]["title"]})
-        return {"problems": problems, "past": past, "live": bool(self.session) and not self.session.debrief}
+        live = self.session and not self.session.debrief and ("drill" if isinstance(self.session, Drill) else "round")
+        return {"problems": problems, "drills": self.drills(), "past": past, "live": live or None}
+
+    def drills(self):
+        """One row for each skill. Start gives the exercise tried least."""
+        rows = []
+        for skill, (title, summary) in SKILLS.items():
+            exercises = []
+            for folder in DRILLS.iterdir():
+                about = json.loads((folder / "drill.json").read_text())
+                if about["skill"] == skill:
+                    tried = len(list(SESSIONS.glob(f"*-drill-{folder.name}")))
+                    minutes = sum(part["minutes"] for part in about["parts"])
+                    exercises.append((tried, about["order"], folder.name, minutes))
+            past = [json.loads(path.read_text()) for path in sorted(SESSIONS.glob("*-drill-*/drill.json"))]
+            last = next((record["results"] for record in reversed(past) if record["drill"] == skill), None)
+            rows.append({
+                "id": skill, "title": title, "summary": summary, "next": min(exercises)[2], "minutes": min(exercises)[3],
+                "tried": sum(1 for tried, *_ in exercises if tried), "of": len(exercises),
+                "last": last and [sum(r["how"] in ("first", "passed") for r in last), len(last)],
+            })
+        return rows
 
     def handle(self, action, body):
         if action == "home":
@@ -446,6 +688,15 @@ class Pad:
         if action == "past":
             name = Path(str(body.get("id"))).name
             return json.loads((SESSIONS / name / "debrief.json").read_text())
+        if action == "start" and "drill" in body:
+            exercises = {row["id"]: row["next"] for row in self.drills()}
+            if body["drill"] not in exercises:
+                raise ValueError("no such drill")
+            running = self.session
+            if running and not isinstance(running, Drill) and not running.debrief and not running.time_is_up():
+                raise ValueError("a round is still running: go back to it, or end it first")
+            self.session = Drill(exercises[body["drill"]], "strong" if body.get("assistant") == "strong" else "weak")
+            return self.session.state()
         if action == "start":
             if body.get("problem") not in {p["id"] for p in self.home()["problems"]}:
                 raise ValueError("no such problem")
@@ -460,7 +711,7 @@ class Pad:
         if action == "end":
             session.save(body.get("files"))
             return session.finish()
-        if session.left() <= 0:
+        if session.time_is_up():
             raise ValueError("time is up")
 
         session.save(body.get("files"))
@@ -474,11 +725,11 @@ class Pad:
         elif action == "chat":
             answer["reply"], why = session.chat(str(body["text"])[:6000])
         elif action == "say":
-            session.note("say", who="You", text=str(body["text"])[:6000])
-            said = session.interviewer("The candidate said the last line in the log. Answer it.")
+            said = session.hear(str(body["text"])[:6000])
         elif action == "hint":
-            session.note("hint")
-            said = session.interviewer("The candidate asked for a hint. Say that you will note it, and give one direction for the part they are in.")
+            said = session.help()
+        elif action == "next" and isinstance(session, Drill):
+            said = session.next_question()
         elif action == "copied":
             session.note("copy", chars=int(body.get("chars", 0)), starts=str(body.get("starts", ""))[:80])
             why = "They copied code from the assistant's last reply. Pick one line in it that carries the idea and ask about it."
@@ -492,6 +743,8 @@ class Pad:
         elif action != "save":
             raise ValueError("unknown action")
         answer.update(said=said, why=why, part=session.part, left=session.left())
+        if isinstance(session, Drill):
+            answer.update(session.progress(), why=None)
         if action == "run":
             answer.update(files=session.files(), opened=session.opened)
         return answer

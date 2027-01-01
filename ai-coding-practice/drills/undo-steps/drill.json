@@ -1,0 +1,28 @@
+{
+  "title": "Undo Steps",
+  "skill": "read",
+  "order": 2,
+  "instructions": [
+    "A tiny text editor takes typed letters, deletes from the end, and can undo and redo."
+  ],
+  "parts": [
+    {
+      "name": "Explain",
+      "minutes": 2,
+      "tests": [],
+      "ask": "Read the files. What does the program do, and what is each file for?"
+    },
+    {
+      "name": "Trace",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Before you run it: what does main.py print for data/commands.txt?"
+    },
+    {
+      "name": "Change",
+      "minutes": 3,
+      "tests": [],
+      "ask": "New command: save. Undo must never go back past the last save, but whatever is typed after it can still be undone. What has to change, and where?"
+    }
+  ]
+}

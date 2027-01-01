@@ -1,0 +1,14 @@
+[
+  {
+    "needs": "Lends and takes back books from a list of events; a queue per book. library.py holds the state and the rules, including the limit of two books per member; desk.py turns lines of text into calls; main.py loads the morning and prints who has each book and who waits.",
+    "answer": "It replays a morning at a library. library.py knows who has each book, who waits for it, and that a member can have two books at most. desk.py turns each line of the file into a loan or a return. main.py runs the morning and prints the result."
+  },
+  {
+    "needs": "cat has it, then dan, then ann. Ann is passed over because she has two books, and goes to the back of the queue, behind dan.",
+    "answer": "poems: cat, then dan, ann. Ann is first in the queue but already has two books, so take_back moves her to the back and gives the book to cat."
+  },
+  {
+    "needs": "Library.take_back. Two points are needed: (1) after a return, look for free books whose queue holds the member who returned; (2) remember who that member is before the first line sets the holder to None. Leaving out the second is a miss.",
+    "answer": "take_back in library.py. Keep the old holder before the first line overwrites it. After passing the book on, go through the books that nobody has, and lend that member the first one they wait for, if they are under the limit."
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "needs": "Sells tickets for coins and gives change. till.py holds the coins and pays amounts out, largest coin first, or not at all; machine.py decides whether a sale works and refunds when it does not; main.py runs four buyers and prints what each gets.",
+    "answer": "It sells tickets and gives change. till.py keeps the coins and pays out an amount, largest coins first, or refuses. machine.py takes the payment, asks for change, and gives the money back if there is none. main.py prints what four buyers get."
+  },
+  {
+    "needs": "Buyer 1 gets one 100 coin and no ticket (not their own 50 and 50). Buyer 2 gets their 100 back and no ticket.",
+    "answer": "Neither gets a ticket, because 30 in change is not possible. Buyer 1 paid 50 and 50 but gets one 100 coin: the refund is also paid out largest coin first. Buyer 2 gets 100 back."
+  },
+  {
+    "needs": "A valid example, such as 60 from one 50 and three 20s. Only Till.pay_out has to change: try other combinations when the largest coin leads nowhere. Machine stays as it is, since it only cares about getting coins or None.",
+    "answer": "Take 60 from one 50 and three 20s: it takes the 50, needs 10 more, and gives up, though 20 + 20 + 20 works. Only pay_out in till.py changes: when a coin leads nowhere, try again without it. machine.py stays as it is."
+  }
+]

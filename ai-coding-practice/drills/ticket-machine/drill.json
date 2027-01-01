@@ -1,0 +1,28 @@
+{
+  "title": "Ticket Machine",
+  "skill": "read",
+  "order": 3,
+  "instructions": [
+    "A ticket machine takes coins and gives change from the coins it holds."
+  ],
+  "parts": [
+    {
+      "name": "Explain",
+      "minutes": 2,
+      "tests": [],
+      "ask": "Read the files. What does the program do, and what is each file for?"
+    },
+    {
+      "name": "Trace",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Before you run it: what do the first two buyers get in main.py?"
+    },
+    {
+      "name": "Change",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Largest coin first sometimes finds no change although there is some. Give an example, and say what has to change, and where."
+    }
+  ]
+}

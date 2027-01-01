@@ -25,6 +25,11 @@ area = lambda name: {"name": name, "grade": "Solid", "why": "At 0:00."}
 if "# This session: the debrief" in system:
     result = "Here it is: " + json.dumps({"summary": "Fine", "areas": [area("Problem solving")], "hidden": "",
         "technique": "", "replay": "", "keep": "", "next": {"title": "Plan", "drill": "Do it"}})
+elif "# This session: a drill" in system:
+    answer = message.split("THE CANDIDATE'S ANSWER")[1]
+    result = json.dumps({"right": "good" in answer, "reply": "Yes." if "good" in answer else "What about the queue?"})
+elif "# This session: the end of a drill" in system:
+    result = json.dumps({"title": "Trace first", "text": "You did."})
 elif "AI assistant in a coding" in system:
     result = "Use a set."
 else:
@@ -36,7 +41,9 @@ print(json.dumps({"is_error": os.environ.get("PAD_BROKEN") == "1", "result": res
 PROBLEM = "festival-line-up"
 
 
-class PadTest(unittest.TestCase):
+class PadCase(unittest.TestCase):
+    """A pad whose sessions and Claude are stand-ins."""
+
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
@@ -68,6 +75,8 @@ class PadTest(unittest.TestCase):
     def kinds(self):
         return [event["kind"] for event in self.pad.session.log]
 
+
+class RoundTest(PadCase):
     def test_a_round_from_start_to_debrief(self):
         state = self.start()
         self.assertEqual(state["part"], 0)
@@ -172,6 +181,101 @@ class PadTest(unittest.TestCase):
         os.environ["PAD_BROKEN"] = "0"
         self.assertEqual(self.pad.handle("end", {})["summary"], "Fine")
         self.assertEqual(self.kinds().count("end"), 1)
+
+
+class DrillTest(PadCase):
+    """Drills run on the same pad, with other rules."""
+
+    def begin(self, skill):
+        return self.pad.handle("start", {"drill": skill})
+
+    def say(self, text):
+        return self.pad.handle("say", {"text": text})
+
+    def test_a_reading_drill(self):
+        state = self.begin("read")
+        self.assertEqual((state["drill"], state["part"], state["settled"]), ("read", 0, False))
+        self.assertEqual(state["log"][-1], {"t": 0.0, "kind": "say", "who": "Coach", "text": state["ask"]})
+
+        right = self.say("good")
+        self.assertEqual((right["said"], right["settled"], right["shown"]), ("Yes.", True, None))
+        asked = self.pad.handle("next", {})
+        self.assertEqual((asked["part"], asked["settled"], asked["said"]), (1, False, asked["ask"]))
+
+        self.assertFalse(self.say("bad")["settled"])
+        self.assertTrue(self.say("good")["settled"])
+        self.pad.handle("next", {})
+        self.say("bad")
+        missed = self.say("bad")
+        self.assertTrue(missed["settled"])
+        self.assertIn("take_back", missed["shown"])
+
+        result = self.pad.handle("end", {})
+        self.assertEqual([r["how"] for r in result["results"]], ["first", "second", "shown"])
+        self.assertEqual(result["lesson"]["title"], "Trace first")
+        row = self.pad.handle("home", {})["drills"][0]
+        self.assertEqual((row["tried"], row["last"]), (1, [1, 3]))
+        self.assertNotEqual(row["next"], "library-desk")  # the next one is new
+
+    def test_tests_settle_the_writing_question(self):
+        self.begin("scale")
+        for _ in range(2):
+            self.say("good")
+            self.pad.handle("next", {})
+        self.assertFalse(self.say("good, it is fast now")["settled"])  # saying so isn't enough
+        name = self.pad.session.problem
+        code = (pad.DRILLS / name / "private/solution/src/receipts.py").read_text()
+        answer = self.pad.handle("run", {"what": "tests", "files": {"src/receipts.py": code}})
+        self.assertIn("OK", answer["output"])
+        self.assertEqual((answer["settled"], answer["part"]), (True, 2))
+        self.pad.handle("next", {})
+        result = self.pad.handle("end", {})
+        self.assertEqual([r["how"] for r in result["results"]], ["first", "first", "passed", "open"])
+        self.assertEqual(result["counts"]["runs"], 1)
+
+    def test_nothing_is_cut_off(self):
+        self.begin("read")
+        self.pad.session.asked_at -= 600
+        self.assertLess(self.pad.handle("save", {})["left"], 0)
+        self.assertTrue(self.say("good")["settled"])
+
+    def test_the_answer_can_be_shown_once(self):
+        self.begin("read")
+        self.assertTrue(self.pad.handle("hint", {})["shown"])
+        for action in ("hint", "say"):
+            with self.assertRaisesRegex(ValueError, "settled"):
+                self.pad.handle(action, {"text": "good"})
+
+    def test_questions_stay_in_order(self):
+        self.begin("read")
+        with self.assertRaisesRegex(ValueError, "no next question"):
+            self.pad.handle("next", {})
+
+    def test_the_ai_never_sees_the_answers(self):
+        self.begin("scale")
+        self.say("good")
+        self.assertIsNone(self.pad.handle("chat", {"text": "make it fast"})["why"])
+        asked = self.calls()[-1]
+        needs = json.loads((self.pad.session.source / "private/answers.json").read_text())
+        for private in (needs[1]["needs"], needs[1]["answer"], "Yes.", "Coach"):
+            self.assertNotIn(private, asked["system"] + asked["message"])
+
+    def test_an_answer_is_not_lost_when_claude_is_out_of_reach(self):
+        self.begin("read")
+        os.environ["PAD_BROKEN"] = "1"
+        self.addCleanup(os.environ.pop, "PAD_BROKEN", None)
+        with self.assertRaises(pad.ClaudeError):
+            self.say("good")
+        self.assertEqual(self.pad.session.tries, 0)
+        self.assertEqual(self.pad.handle("end", {})["lesson"], None)
+
+    def test_a_drill_does_not_replace_a_running_round(self):
+        self.start()
+        with self.assertRaisesRegex(ValueError, "a round is still running"):
+            self.begin("read")
+        self.pad.handle("end", {})
+        self.assertEqual(self.begin("read")["drill"], "read")
+        self.assertEqual(self.pad.handle("home", {})["live"], "drill")
 
 
 class ServerTest(unittest.TestCase):

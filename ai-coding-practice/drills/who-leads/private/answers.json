@@ -1,0 +1,18 @@
+[
+  {
+    "needs": "About 96 million steps for each file: 12,000 results times 8,000 players. Roughly 100 million is fine. Searching all players after every result is to blame.",
+    "answer": "Both files have 8,000 players and 12,000 results, and every result searches all players: about 96 million steps each."
+  },
+  {
+    "needs": "A heap of (points, name) that gets a new entry per result, where outdated entries are thrown away when they reach the top; or a sorted list with binary search. About 12,000 small steps for each file. Remembering the leader and searching again only when they lose points is a miss: it fixes calm, but in wild the leader loses points in most results.",
+    "answer": "Keep a heap of points and names. Each result pushes the new points, and entries with old points are dropped when they reach the top. That is a few steps per result in both files. Remembering only the leader would fix calm, but in wild the leader loses points most of the time, and each loss means a full search."
+  },
+  {
+    "needs": "test_speed.py passes.",
+    "answer": "```python\nimport heapq\n\n\ndef leaders(points, results):\n    \"\"\"The leader after each result. A change can also take points away.\"\"\"\n    points = dict(points)\n    heap = [(-value, name) for name, value in points.items()]\n    heapq.heapify(heap)\n    shown = []\n    for player, change in results:\n        points[player] += change\n        heapq.heappush(heap, (-points[player], player))\n        while -heap[0][0] != points[heap[0][1]]:  # an old number of points\n            heapq.heappop(heap)\n        shown.append(heap[0][1])\n    return shown\n```"
+  },
+  {
+    "needs": "The current points are kept in a dictionary, and an entry is only used if it agrees with them; or the old entry is removed when the points change. An old entry that happens to equal the current points is harmless.",
+    "answer": "The current points are in the dictionary, and the top of the heap counts only if it agrees. Anything else is old and is dropped. An old entry with the same number as now is harmless, because it says the truth."
+  }
+]

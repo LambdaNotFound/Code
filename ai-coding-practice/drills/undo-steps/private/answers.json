@@ -1,0 +1,14 @@
+[
+  {
+    "needs": "Replays editing commands on one text. editor.py holds the text with its undo and redo steps, and joins letters typed one after another into one undo step; commands.py reads commands and calls the editor; main.py prints the text at the end.",
+    "answer": "It replays commands on one line of text. editor.py keeps the text and the older texts for undo and redo, and typing several times in a row counts as one step. commands.py reads the file and calls the editor. main.py prints the final text."
+  },
+  {
+    "needs": "abcd. The last redo does nothing because typing y cleared the redo steps.",
+    "answer": "abcd. The text goes ab, abcd, abc, abcx, then undo to abc, undo to abcd, redo to abc, and abcy. That typing clears the redo steps, so the next redo does nothing, and two undos lead back to abcd."
+  },
+  {
+    "needs": "A save method in Editor (and a way to call it from commands.py) that clears the undo steps AND sets typing to False. Without the second, letters typed straight after a save add no undo step, so they cannot be undone. Naming only the clearing is a miss.",
+    "answer": "Editor gets a save method that clears undo_steps and sets typing to False; commands.py already calls any method by name. Without typing = False, letters typed right after the save join the step from before it, and nothing is left to undo them."
+  }
+]

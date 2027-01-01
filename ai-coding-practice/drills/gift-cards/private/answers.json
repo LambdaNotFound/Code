@@ -1,0 +1,18 @@
+[
+  {
+    "needs": "About 800 million steps for each file: 40,000 receipts squared, halved. Anything from 500 million to 2 billion is fine. The number of receipts is to blame in both files.",
+    "answer": "Both files have 40,000 receipts, and every pair is tried: 40,000 \u00d7 40,000 / 2, or 800 million steps each. The number of receipts is to blame."
+  },
+  {
+    "needs": "One pass that counts how often each amount was seen, and adds the count of (card - amount). About 40,000 steps for each file. It must COUNT: an approach that stores the matching receipts and goes through them is a miss, because kiosk.txt has only four different amounts and so hundreds of millions of matches. Sorting with two pointers is right only if they say how repeated amounts are counted in blocks.",
+    "answer": "Go through the receipts once and count how often each amount came up. For every receipt, add the count of the amount that is missing. That is 40,000 steps for each file. Listing the matches instead would stay slow on the kiosk, where four prices repeat thousands of times."
+  },
+  {
+    "needs": "test_speed.py passes.",
+    "answer": "```python\nfrom collections import Counter\n\n\ndef count_pairs(amounts, card):\n    \"\"\"How many pairs of receipts add up to exactly the card's value.\"\"\"\n    pairs = 0\n    seen = Counter()  # amount -> receipts with it so far\n    for amount in amounts:\n        pairs += seen[card - amount]\n        seen[amount] += 1\n    return pairs\n```"
+  },
+  {
+    "needs": "The receipt is looked up before it is counted, so it only meets earlier receipts. Or, with a full count first: n \u00d7 (n - 1) / 2 for that amount.",
+    "answer": "The lookup comes before the receipt is added to the counts, so each one only meets earlier receipts. Three receipts of 500 give 0 + 1 + 2 = 3 pairs."
+  }
+]

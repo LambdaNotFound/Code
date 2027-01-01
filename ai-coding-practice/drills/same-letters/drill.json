@@ -1,0 +1,36 @@
+{
+  "title": "Same Letters",
+  "skill": "scale",
+  "order": 2,
+  "instructions": [
+    "A puzzle club collects lines that use exactly the same letters, in any order. It wants to know how many lines the largest such group has."
+  ],
+  "parts": [
+    {
+      "name": "Count",
+      "minutes": 3,
+      "tests": [],
+      "ask": "The function is too slow on both files in data/. Roughly how many steps does each file cost, and which number is to blame?"
+    },
+    {
+      "name": "Plan",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Name a better approach, and say what it costs on each file. No code yet."
+    },
+    {
+      "name": "Write",
+      "minutes": 7,
+      "tests": [
+        "test_speed"
+      ],
+      "ask": "Now write it. Press Run: test_speed.py has to pass, and each file gets five seconds."
+    },
+    {
+      "name": "Defend",
+      "minutes": 2,
+      "tests": [],
+      "ask": "Why can't two lines with different letters end up in the same group, and two with the same letters in different groups?"
+    }
+  ]
+}

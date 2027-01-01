@@ -1,0 +1,28 @@
+{
+  "title": "Library Desk",
+  "skill": "read",
+  "order": 1,
+  "instructions": [
+    "A small library lends books, and keeps a queue for every book that is out."
+  ],
+  "parts": [
+    {
+      "name": "Explain",
+      "minutes": 2,
+      "tests": [],
+      "ask": "Read the files. What does the program do, and what is each file for?"
+    },
+    {
+      "name": "Trace",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Before you run it: what does main.py print for poems after data/morning.txt?"
+    },
+    {
+      "name": "Change",
+      "minutes": 3,
+      "tests": [],
+      "ask": "Ann waits for a book that nobody has, because she was at her limit when it came back. When she returns another book, she should get it at once. What has to change, and where?"
+    }
+  ]
+}

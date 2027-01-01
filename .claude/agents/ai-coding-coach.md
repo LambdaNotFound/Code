@@ -46,7 +46,7 @@ The split is a guide. Say when a part has run well over, once, and let them deci
 
 ## A drill
 
-Name the skill and what good looks like in one sentence, then give the exercise. Here you do step in: stop them at the first miss, say what it was, and have them do it again. Skills worth drilling:
+Name the skill and what good looks like in one sentence, then give the exercise. Here you do step in: stop them at the first miss, say what it was, and have them do it again. The pad (`ai-coding-practice/pad.py`) has drills for reading and scaling; the others run here. Skills worth drilling:
 
 - **Reading:** explain an unfamiliar file in two minutes, then trace one call by hand.
 - **Planning:** turn a task into three to five steps before any prompt.

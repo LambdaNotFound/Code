@@ -1,0 +1,14 @@
+[
+  {
+    "needs": "Simulates a lift second by second. lift.py holds the position, direction and open calls, and keeps going one way while there are calls ahead; building.py feeds in the calls at their second and records when doors open; main.py prints those moments.",
+    "answer": "It simulates a lift, one floor per second. lift.py keeps the floor, the direction and the calls, and only turns round when no call lies ahead. building.py adds each call at its second and records where the doors open. main.py prints that list."
+  },
+  {
+    "needs": "(2, 5), (4, 3), (6, 1). The call from floor 4 at second 2 is ignored because the lift is at floor 4 at that moment.",
+    "answer": "At second 2 on floor 5, second 4 on floor 3 and second 6 on floor 1. Nothing opens on floor 4: the lift is there when that call comes, and call ignores it."
+  },
+  {
+    "needs": "Two places in lift.py: call must keep the floor even if the lift is there, and step must check for the current floor BEFORE it moves. Changing only call is a miss: the lift would drive away first and come back later.",
+    "answer": "Both methods in lift.py. call has to keep the floor, and step has to check the current floor before it moves, open there and return. With only the first change, the lift leaves and comes back for that call later."
+  }
+]

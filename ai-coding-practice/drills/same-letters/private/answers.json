@@ -1,0 +1,18 @@
+[
+  {
+    "needs": "tiles: 20,000 lines squared is 400 million comparisons, each with two short sorts; the number of lines is to blame. scrolls: only 120 lines, so 14,400 comparisons, but each sorts two lines of 8,000 letters, over 200 million letters in all; the length of the lines is to blame. Both reasons are needed.",
+    "answer": "tiles has 20,000 short lines, so 400 million comparisons: the number of lines is to blame. scrolls has 120 lines, only 14,400 comparisons, but each one sorts two lines of 8,000 letters: there the length is to blame."
+  },
+  {
+    "needs": "Give every line one key, its sorted letters or its letter counts, and count the keys in a dictionary. tiles: 20,000 short sorts. scrolls: 120 long sorts. Sorting each line once but still comparing all pairs is a miss: it fixes scrolls, while tiles keeps its 400 million comparisons.",
+    "answer": "Sort each line once and use the result as a dictionary key, then count the keys. tiles takes 20,000 short sorts and scrolls 120 long ones. Sorting once but still comparing every pair would fix scrolls only."
+  },
+  {
+    "needs": "test_speed.py passes.",
+    "answer": "```python\nfrom collections import Counter\n\n\ndef largest_group(lines):\n    \"\"\"The size of the largest group of lines with the same letters.\"\"\"\n    sizes = Counter(\"\".join(sorted(line)) for line in lines)\n    return max(sizes.values(), default=0)\n```"
+  },
+  {
+    "needs": "Sorting (or counting) gives the same key for two lines exactly when each letter appears equally often in both, repeats included. A set of letters would be wrong, as aab and abb show.",
+    "answer": "Sorted letters are equal exactly when every letter appears equally often in both lines, in any order. A set of letters would lose the repeats: aab and abb would look the same."
+  }
+]
