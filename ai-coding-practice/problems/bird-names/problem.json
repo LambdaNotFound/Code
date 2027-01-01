@@ -1,0 +1,44 @@
+{
+  "title": "Bird Names",
+  "summary": "Correct the misspelled names in a birdwatching log",
+  "minutes": 60,
+  "opener": "Hi. This project cleans up the sightings log of a birdwatching club. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "A birdwatching club keeps a log of sightings. People type the bird names quickly and make mistakes. The club has a checklist of correct names, and wants every log entry replaced with the name it was most likely meant to be.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_checklist.py and test_spelling.py fail. Find out why and fix the code, not the tests.",
+    "3. Write correct_log in correct.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_correct.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {
+      "name": "Read the code",
+      "minutes": 5,
+      "tests": []
+    },
+    {
+      "name": "Fix the bugs",
+      "minutes": 12,
+      "tests": [
+        "test_checklist",
+        "test_spelling"
+      ]
+    },
+    {
+      "name": "Build",
+      "minutes": 23,
+      "tests": [
+        "test_correct"
+      ]
+    },
+    {
+      "name": "Scale",
+      "minutes": 20,
+      "tests": [
+        "test_scale"
+      ],
+      "opens": "A longer checklist, two real logs and test_scale.py are in the project now. Each log has to finish in five seconds. Look at the two logs before you change anything: how do they differ?"
+    }
+  ]
+}

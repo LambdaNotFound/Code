@@ -1,0 +1,781 @@
+p0: carrots, garlic, kale
+p1: garlic, kale
+p2: beans, kale
+p3: carrots, garlic
+p4: carrots, garlic
+p5: beans, carrots, kale
+p6: carrots, kale
+p7: beans, garlic, kale
+p8: carrots, garlic, kale
+p9: beans, kale
+p10: beans, carrots, kale
+p11: beans, garlic, kale
+p12: beans, garlic
+p13: carrots, kale
+p14: beans, carrots, kale
+p15: beans, carrots, garlic
+p16: beans, garlic, kale
+p17: beans, carrots
+p18: beans, carrots, kale
+p19: carrots, garlic
+p20: carrots, kale
+p21: beans, carrots, kale
+p22: beans, garlic
+p23: beans, carrots, kale
+p24: carrots, garlic, kale
+p25: beans, carrots, garlic
+p26: garlic, kale
+p27: beans, garlic, kale
+p28: beans, garlic, kale
+p29: beans, garlic, kale
+p30: beans, carrots, garlic
+p31: beans, garlic, kale
+p32: beans, carrots
+p33: carrots, kale
+p34: carrots, kale
+p35: carrots, garlic, kale
+p36: carrots, kale
+p37: beans, carrots
+p38: beans, carrots, garlic
+p39: carrots, garlic, kale
+p40: carrots, garlic, kale
+p41: beans, carrots
+p42: carrots, garlic
+p43: beans, garlic
+p44: beans, garlic
+p45: beans, garlic, kale
+p46: garlic, kale
+p47: beans, garlic
+p48: garlic, kale
+p49: carrots, garlic
+p50: beans, garlic, kale
+p51: beans, carrots, garlic
+p52: beans, carrots
+p53: beans, carrots, kale
+p54: beans, carrots, kale
+p55: garlic, kale
+p56: beans, kale
+p57: carrots, garlic
+p58: carrots, garlic, kale
+p59: beans, carrots, kale
+p60: beans, garlic
+p61: beans, garlic, kale
+p62: beans, garlic
+p63: beans, carrots, kale
+p64: beans, carrots, kale
+p65: beans, carrots, kale
+p66: beans, carrots, kale
+p67: carrots, garlic
+p68: beans, carrots, kale
+p69: beans, carrots, kale
+p70: carrots, kale
+p71: beans, carrots, kale
+p72: carrots, kale
+p73: beans, garlic
+p74: beans, carrots
+p75: beans, garlic, kale
+p76: carrots, garlic, kale
+p77: beans, garlic, kale
+p78: beans, carrots, kale
+p79: garlic, kale
+p80: beans, kale
+p81: beans, carrots
+p82: beans, carrots, kale
+p83: beans, carrots, kale
+p84: beans, garlic, kale
+p85: beans, carrots
+p86: beans, carrots, kale
+p87: beans, kale
+p88: beans, carrots
+p89: carrots, kale
+p90: beans, carrots, kale
+p91: beans, kale
+p92: garlic, kale
+p93: garlic, kale
+p94: carrots, garlic
+p95: carrots, kale
+p96: beans, carrots, kale
+p97: carrots, kale
+p98: carrots, garlic, kale
+p99: garlic, kale
+p100: carrots, garlic
+p101: carrots, garlic, kale
+p102: garlic, kale
+p103: carrots, garlic
+p104: carrots, garlic, kale
+p105: garlic, kale
+p106: beans, garlic, kale
+p107: beans, carrots
+p108: garlic, kale
+p109: garlic, kale
+p110: beans, carrots, garlic
+p111: beans, kale
+p112: carrots, garlic
+p113: beans, carrots, garlic
+p114: beans, garlic, kale
+p115: carrots, garlic
+p116: beans, garlic, kale
+p117: beans, carrots, kale
+p118: carrots, garlic
+p119: carrots, garlic, kale
+p120: beans, carrots, kale
+p121: carrots, kale
+p122: beans, carrots
+p123: beans, kale
+p124: carrots, garlic, kale
+p125: beans, carrots
+p126: beans, carrots, kale
+p127: beans, garlic, kale
+p128: beans, carrots, kale
+p129: beans, carrots, kale
+p130: carrots, garlic, kale
+p131: carrots, kale
+p132: garlic, kale
+p133: carrots, kale
+p134: carrots, garlic
+p135: carrots, garlic
+p136: beans, garlic, kale
+p137: beans, carrots, kale
+p138: beans, kale
+p139: beans, garlic, kale
+p140: carrots, garlic
+p141: beans, carrots, garlic
+p142: carrots, garlic, kale
+p143: carrots, garlic, kale
+p144: beans, garlic
+p145: garlic, kale
+p146: carrots, kale
+p147: garlic, kale
+p148: beans, carrots, kale
+p149: beans, carrots, kale
+p150: beans, carrots, kale
+p151: beans, carrots
+p152: carrots, kale
+p153: beans, carrots
+p154: beans, carrots, garlic
+p155: carrots, kale
+p156: beans, carrots, kale
+p157: carrots, garlic
+p158: carrots, garlic, kale
+p159: beans, carrots, kale
+p160: carrots, garlic
+p161: carrots, kale
+p162: beans, carrots
+p163: beans, carrots, kale
+p164: beans, garlic, kale
+p165: beans, kale
+p166: carrots, garlic, kale
+p167: beans, carrots, garlic
+p168: beans, carrots
+p169: garlic, kale
+p170: carrots, garlic
+p171: beans, carrots, kale
+p172: beans, garlic, kale
+p173: beans, carrots, garlic
+p174: beans, kale
+p175: carrots, garlic
+p176: beans, garlic, kale
+p177: beans, carrots, garlic
+p178: beans, carrots
+p179: garlic, kale
+p180: beans, kale
+p181: beans, garlic, kale
+p182: beans, garlic, kale
+p183: beans, kale
+p184: beans, kale
+p185: beans, garlic
+p186: beans, carrots, garlic
+p187: beans, carrots
+p188: carrots, garlic, kale
+p189: beans, carrots, kale
+p190: beans, carrots
+p191: beans, carrots, garlic
+p192: beans, garlic, kale
+p193: carrots, garlic, kale
+p194: beans, carrots, kale
+p195: beans, carrots, kale
+p196: carrots, kale
+p197: carrots, garlic, kale
+p198: beans, kale
+p199: garlic, kale
+p200: carrots, kale
+p201: beans, carrots, kale
+p202: beans, garlic
+p203: carrots, kale
+p204: garlic, kale
+p205: carrots, garlic, kale
+p206: beans, garlic, kale
+p207: carrots, kale
+p208: beans, garlic
+p209: beans, carrots
+p210: beans, garlic
+p211: carrots, kale
+p212: carrots, garlic, kale
+p213: beans, carrots, kale
+p214: beans, kale
+p215: carrots, garlic
+p216: garlic, kale
+p217: carrots, garlic, kale
+p218: carrots, garlic, kale
+p219: beans, kale
+
+p210 - p219
+p68 - p133
+p54 - p170
+p119 - p214
+p9 - p57
+p1 - p22
+p153 - p179
+p28 - p204
+p128 - p171
+p1 - p139
+p144 - p194
+p106 - p175
+p56 - p214
+p38 - p168
+p55 - p109
+p82 - p147
+p18 - p212
+p49 - p70
+p84 - p118
+p146 - p165
+p42 - p59
+p63 - p211
+p128 - p192
+p186 - p187
+p53 - p173
+p90 - p102
+p47 - p128
+p40 - p130
+p163 - p185
+p127 - p151
+p46 - p52
+p156 - p204
+p11 - p192
+p39 - p82
+p105 - p144
+p75 - p195
+p122 - p179
+p7 - p217
+p85 - p87
+p12 - p77
+p123 - p172
+p108 - p181
+p67 - p199
+p98 - p140
+p56 - p117
+p105 - p194
+p150 - p166
+p32 - p59
+p90 - p206
+p19 - p80
+p23 - p189
+p26 - p57
+p76 - p175
+p130 - p204
+p85 - p216
+p91 - p190
+p17 - p164
+p117 - p119
+p28 - p156
+p125 - p139
+p52 - p60
+p100 - p134
+p28 - p40
+p177 - p194
+p157 - p172
+p112 - p129
+p65 - p164
+p6 - p110
+p87 - p167
+p69 - p89
+p177 - p180
+p12 - p127
+p91 - p122
+p8 - p167
+p114 - p147
+p154 - p197
+p46 - p60
+p38 - p209
+p62 - p95
+p30 - p207
+p83 - p162
+p111 - p176
+p11 - p135
+p131 - p178
+p12 - p151
+p97 - p188
+p25 - p31
+p110 - p155
+p118 - p136
+p173 - p196
+p70 - p176
+p10 - p153
+p24 - p214
+p74 - p195
+p35 - p127
+p36 - p205
+p21 - p128
+p79 - p135
+p162 - p173
+p112 - p152
+p15 - p16
+p137 - p159
+p2 - p115
+p16 - p166
+p117 - p214
+p202 - p219
+p202 - p210
+p41 - p172
+p39 - p147
+p9 - p26
+p6 - p132
+p11 - p128
+p44 - p98
+p113 - p183
+p187 - p215
+p41 - p189
+p101 - p215
+p44 - p72
+p53 - p83
+p105 - p177
+p11 - p47
+p86 - p148
+p0 - p14
+p79 - p120
+p1 - p125
+p68 - p104
+p166 - p185
+p124 - p155
+p4 - p20
+p11 - p171
+p135 - p192
+p116 - p201
+p132 - p198
+p16 - p115
+p81 - p182
+p61 - p101
+p8 - p32
+p80 - p171
+p33 - p127
+p110 - p198
+p47 - p80
+p159 - p207
+p7 - p138
+p180 - p194
+p167 - p216
+p62 - p136
+p157 - p189
+p16 - p185
+p51 - p134
+p130 - p156
+p169 - p212
+p24 - p119
+p4 - p9
+p40 - p200
+p116 - p154
+p102 - p206
+p9 - p182
+p70 - p188
+p10 - p122
+p83 - p173
+p22 - p125
+p163 - p166
+p49 - p97
+p39 - p114
+p13 - p50
+p105 - p187
+p53 - p196
+p178 - p180
+p13 - p116
+p1 - p104
+p177 - p187
+p21 - p171
+p123 - p157
+p29 - p181
+p183 - p210
+p79 - p161
+p34 - p149
+p81 - p176
+p80 - p128
+p114 - p203
+p52 - p142
+p0 - p123
+p24 - p56
+p145 - p219
+p1 - p133
+p13 - p206
+p118 - p160
+p0 - p181
+p115 - p163
+p43 - p122
+p6 - p178
+p119 - p158
+p45 - p83
+p54 - p188
+p156 - p200
+p135 - p161
+p43 - p66
+p1 - p68
+p113 - p145
+p104 - p139
+p21 - p192
+p62 - p183
+p91 - p153
+p41 - p123
+p26 - p109
+p170 - p191
+p145 - p210
+p15 - p17
+p2 - p211
+p40 - p156
+p77 - p107
+p4 - p57
+p69 - p140
+p43 - p91
+p108 - p123
+p2 - p185
+p21 - p47
+p19 - p47
+p2 - p15
+p99 - p218
+p69 - p98
+p116 - p197
+p51 - p85
+p105 - p186
+p21 - p135
+p135 - p171
+p77 - p127
+p85 - p202
+p190 - p208
+p87 - p202
+p57 - p182
+p12 - p107
+p150 - p185
+p162 - p196
+p49 - p54
+p19 - p171
+p51 - p216
+p64 - p83
+p120 - p186
+p8 - p129
+p74 - p75
+p77 - p151
+p63 - p185
+p52 - p121
+p23 - p41
+p112 - p216
+p24 - p106
+p9 - p20
+p84 - p104
+p131 - p177
+p64 - p140
+p158 - p214
+p22 - p133
+p197 - p201
+p2 - p164
+p47 - p135
+p18 - p217
+p99 - p193
+p137 - p207
+p71 - p140
+p144 - p180
+p163 - p211
+p96 - p126
+p55 - p196
+p22 - p104
+p90 - p174
+p0 - p78
+p115 - p166
+p78 - p108
+p12 - p33
+p200 - p204
+p109 - p173
+p18 - p169
+p12 - p35
+p43 - p190
+p80 - p192
+p8 - p216
+p155 - p178
+p0 - p172
+p120 - p135
+p38 - p195
+p49 - p111
+p68 - p136
+p20 - p182
+p92 - p181
+p20 - p57
+p31 - p199
+p3 - p181
+p8 - p59
+p92 - p123
+p29 - p123
+p32 - p167
+p48 - p208
+p100 - p216
+p145 - p183
+p15 - p150
+p4 - p81
+p212 - p217
+p23 - p157
+p68 - p84
+p56 - p158
+p133 - p139
+p89 - p140
+p53 - p94
+p75 - p168
+p24 - p77
+p73 - p203
+p40 - p97
+p117 - p213
+p8 - p87
+p204 - p211
+p71 - p72
+p55 - p164
+p115 - p150
+p93 - p199
+p141 - p218
+p10 - p144
+p97 - p176
+p112 - p167
+p11 - p125
+p66 - p179
+p17 - p55
+p11 - p79
+p132 - p178
+p58 - p118
+p45 - p196
+p165 - p218
+p60 - p121
+p133 - p136
+p10 - p190
+p107 - p127
+p185 - p211
+p48 - p104
+p0 - p108
+p84 - p160
+p174 - p201
+p21 - p205
+p170 - p207
+p93 - p201
+p17 - p115
+p143 - p151
+p94 - p109
+p85 - p100
+p88 - p124
+p144 - p187
+p9 - p81
+p110 - p132
+p158 - p172
+p99 - p146
+p62 - p84
+p19 - p128
+p31 - p86
+p18 - p86
+p95 - p183
+p50 - p90
+p84 - p133
+p10 - p194
+p179 - p190
+p60 - p142
+p13 - p102
+p24 - p76
+p132 - p153
+p15 - p166
+p88 - p218
+p121 - p149
+p86 - p169
+p101 - p186
+p54 - p70
+p27 - p81
+p72 - p140
+p99 - p165
+p23 - p205
+p110 - p178
+p54 - p207
+p44 - p89
+p113 - p219
+p8 - p152
+p49 - p81
+p7 - p184
+p104 - p136
+p172 - p189
+p66 - p82
+p5 - p150
+p89 - p150
+p124 - p141
+p8 - p42
+p52 - p96
+p155 - p218
+p45 - p140
+p5 - p82
+p191 - p207
+p125 - p192
+p118 - p208
+p39 - p43
+p0 - p158
+p15 - p164
+p184 - p217
+p156 - p211
+p47 - p125
+p63 - p115
+p30 - p170
+p71 - p98
+p8 - p85
+p48 - p125
+p95 - p136
+p43 - p179
+p68 - p125
+p43 - p114
+p128 - p161
+p19 - p192
+p74 - p103
+p15 - p163
+p168 - p195
+p42 - p191
+p42 - p188
+p14 - p213
+p115 - p211
+p93 - p174
+p6 - p124
+p62 - p133
+p3 - p78
+p16 - p89
+p55 - p65
+p11 - p120
+p79 - p192
+p73 - p190
+p101 - p187
+p186 - p194
+p95 - p210
+p28 - p211
+p70 - p170
+p48 - p118
+p70 - p81
+p115 - p164
+p33 - p77
+p66 - p91
+p141 - p146
+p45 - p89
+p165 - p193
+p20 - p26
+p120 - p215
+p81 - p111
+p68 - p95
+p90 - p116
+p13 - p174
+p160 - p190
+p22 - p76
+p105 - p120
+p131 - p194
+p62 - p118
+p95 - p143
+p51 - p202
+p32 - p129
+p177 - p178
+p94 - p162
+p125 - p171
+p0 - p117
+p51 - p87
+p27 - p182
+p180 - p187
+p161 - p205
+p132 - p179
+p7 - p18
+p149 - p162
+p79 - p128
+p17 - p196
+p14 - p117
+p64 - p98
+p43 - p153
+p53 - p109
+p95 - p219
+p35 - p77
+p80 - p189
+p17 - p109
+p68 - p118
+p54 - p97
+p21 - p79
+p57 - p109
+p172 - p181
+p136 - p160
+p63 - p204
+p10 - p132
+p58 - p84
+p31 - p148
+p161 - p192
+p198 - p218
+p25 - p199
+p29 - p78
+p31 - p67
+p123 - p158
+p65 - p111
+p22 - p175
+p178 - p198
+p58 - p136
+p85 - p112
+p32 - p112
+p50 - p100
+p64 - p162
+p202 - p216
+p66 - p114
+p22 - p106
+p40 - p111
+p91 - p208
+p20 - p126
+p126 - p142
+p124 - p198
+p75 - p209
+p59 - p188
+p61 - p187
+p105 - p215
+p30 - p137
+p97 - p170
+p129 - p167
+p106 - p214
+p45 - p162
+p62 - p219
+p53 - p149
+p188 - p191
+p174 - p206
+p12 - p24
+p130 - p211
+p92 - p157
+p14 - p108
+p82 - p209
+p183 - p202
+p84 - p208
+p59 - p200
+p94 - p196
+p11 - p139
+p13 - p197
+p66 - p147
+p18 - p148
+p43 - p203
+p27 - p30
+p19 - p21
+p45 - p98
+p7 - p212
+p99 - p110
+p43 - p82
+p65 - p130
+p44 - p71
+p77 - p214
+p175 - p214
+p148 - p212
+p82 - p203
+p19 - p139
+p55 - p57
+p48 - p160
+p163 - p203
+p6 - p218
+p145 - p156
+p44 - p69
+p13 - p201
+p25 - p148
+p0 - p29
+p167 - p202
+p42 - p167
+p76 - p139
+p169 - p217
+p64 - p196

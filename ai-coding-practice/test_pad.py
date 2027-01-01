@@ -146,6 +146,14 @@ class PadTest(unittest.TestCase):
         folders = {pad.Session(PROBLEM, "weak").folder for _ in range(3)}
         self.assertEqual(len(folders), 3)
 
+    def test_the_ai_gets_only_the_start_of_long_data(self):
+        session = pad.Session(PROBLEM, "weak")
+        (session.work / "data/one_line.txt").write_text("x" * 50_000)
+        (session.work / "data/many_lines.txt").write_text("row\n" * 5_000)
+        self.assertNotIn("x" * 200, session.project_text())
+        self.assertNotIn("row\n" * 13, session.project_text())
+        self.assertIn("1 lines and 50000 characters in all", session.project_text())
+
     def test_time_runs_out(self):
         self.start()
         self.pad.session.started -= 3601

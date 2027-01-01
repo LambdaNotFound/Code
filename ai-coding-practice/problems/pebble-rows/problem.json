@@ -1,0 +1,44 @@
+{
+  "title": "Pebble Rows",
+  "summary": "Find a winning move in a two-player pebble game",
+  "minutes": 60,
+  "opener": "Hi. This project plays a pebble game for two players. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "Two players share a few rows of pebbles. On a turn, a player takes one pebble, or two that lie side by side. Taking from the middle of a row leaves two shorter rows. Whoever takes the last pebble wins.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_moves.py and test_play.py fail. Find out why and fix the code, not the tests.",
+    "3. Write winning_move in player.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_player.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {
+      "name": "Read the code",
+      "minutes": 5,
+      "tests": []
+    },
+    {
+      "name": "Fix the bugs",
+      "minutes": 12,
+      "tests": [
+        "test_moves",
+        "test_play"
+      ]
+    },
+    {
+      "name": "Build",
+      "minutes": 23,
+      "tests": [
+        "test_player"
+      ]
+    },
+    {
+      "name": "Scale",
+      "minutes": 20,
+      "tests": [
+        "test_scale"
+      ],
+      "opens": "Bigger games and test_scale.py are in the project now. The computer has to play each game to the end in five seconds, against an opponent who moves at random. Look at the games before you change anything: what makes each one big?"
+    }
+  ]
+}

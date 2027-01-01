@@ -1,0 +1,44 @@
+{
+  "title": "Storm Night",
+  "summary": "Count the houses that still have power as a storm cuts the cables",
+  "minutes": 60,
+  "opener": "Hi. This project tells a control room how many houses have power during a storm. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "One power station feeds a district through cables between houses. A house has power when some chain of cables leads to the station, which is house h0. During a storm the control room gets reports of cut cables, one after another.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_cables.py and test_powered.py fail. Find out why and fix the code, not the tests.",
+    "3. Write after_each_cut in outage.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_storm.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {
+      "name": "Read the code",
+      "minutes": 5,
+      "tests": []
+    },
+    {
+      "name": "Fix the bugs",
+      "minutes": 12,
+      "tests": [
+        "test_cables",
+        "test_powered"
+      ]
+    },
+    {
+      "name": "Build",
+      "minutes": 23,
+      "tests": [
+        "test_storm"
+      ]
+    },
+    {
+      "name": "Scale",
+      "minutes": 20,
+      "tests": [
+        "test_scale"
+      ],
+      "opens": "Two real districts with their storm reports and test_scale.py are in the project now. Each has to finish in five seconds. Look at the data before you change anything: what do you notice about the two districts and their reports?"
+    }
+  ]
+}

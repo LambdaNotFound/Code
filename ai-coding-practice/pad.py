@@ -312,12 +312,13 @@ class Session:
         return result["output"], None
 
     def project_text(self):
-        """The files, with long data files cut to their first lines."""
+        """The files, with long data files cut to their start."""
         blocks = []
         for name, text in self.files().items():
             lines = text.splitlines()
-            if not name.endswith(".py") and len(lines) > 12:
-                text = "\n".join(lines[:12]) + f"\n[... {len(lines)} lines in all]"
+            if not name.endswith(".py") and (len(lines) > 12 or len(text) > 2000):
+                start = "\n".join(line[:160] for line in lines[:12])
+                text = f"{start}\n[... {len(lines)} lines and {len(text)} characters in all]"
             blocks.append(f"=== {name}\n{text}")
         return "\n\n".join(blocks)
 

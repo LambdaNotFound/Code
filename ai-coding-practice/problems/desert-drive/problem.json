@@ -1,0 +1,44 @@
+{
+  "title": "Desert Drive",
+  "summary": "Cross a desert without running out of water",
+  "minutes": 60,
+  "opener": "Hi. This project plans drives across a desert. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "A driver crosses a desert on a square grid. Every step uses one litre of water, and the tank holds only so much. Passing a well fills the tank. The driver wants the shortest way that never runs dry.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_desert.py and test_safe.py fail. Find out why and fix the code, not the tests.",
+    "3. Write fewest_steps in drive.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_drive.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {
+      "name": "Read the code",
+      "minutes": 5,
+      "tests": []
+    },
+    {
+      "name": "Fix the bugs",
+      "minutes": 12,
+      "tests": [
+        "test_desert",
+        "test_safe"
+      ]
+    },
+    {
+      "name": "Build",
+      "minutes": 23,
+      "tests": [
+        "test_drive"
+      ]
+    },
+    {
+      "name": "Scale",
+      "minutes": 20,
+      "tests": [
+        "test_scale"
+      ],
+      "opens": "Two bigger maps and test_scale.py are in the project now. Each has to finish in five seconds. Look at the maps and the tank sizes before you change anything: what makes each one hard?"
+    }
+  ]
+}

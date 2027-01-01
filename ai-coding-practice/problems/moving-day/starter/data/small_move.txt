@@ -1,0 +1,6 @@
+books, 60.0
+desk, 55.5
+lamp, 4.5
+sofa, 40.0
+plates, 25.0
+bike, 15.0

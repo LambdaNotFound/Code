@@ -1,0 +1,4 @@
+cart: 1 box, 2 axle, 4 nail
+box: 5 plank, 8 nail, 2 plank
+axle: 1 rod, 2 wheel
+wheel: 1 disc, 1 nail

@@ -1,0 +1,44 @@
+{
+  "title": "Garden Plots",
+  "summary": "Give every garden plot a crop that no neighbour grows",
+  "minutes": 60,
+  "opener": "Hi. This project helps a garden committee decide who grows what. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "In a shared garden, every gardener lists the crops they are happy to grow. Plots that touch must not grow the same crop, because pests spread from one to the next. The garden committee wants a plan that suits everyone.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_garden.py and test_conflicts.py fail. Find out why and fix the code, not the tests.",
+    "3. Write plan_crops in planning.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_planning.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {
+      "name": "Read the code",
+      "minutes": 5,
+      "tests": []
+    },
+    {
+      "name": "Fix the bugs",
+      "minutes": 12,
+      "tests": [
+        "test_garden",
+        "test_conflicts"
+      ]
+    },
+    {
+      "name": "Build",
+      "minutes": 23,
+      "tests": [
+        "test_planning"
+      ]
+    },
+    {
+      "name": "Scale",
+      "minutes": 20,
+      "tests": [
+        "test_scale"
+      ],
+      "opens": "Two bigger gardens and test_scale.py are in the project now. Each has to finish in five seconds. Look at the gardens before you change anything: how is each one laid out?"
+    }
+  ]
+}

@@ -24,10 +24,10 @@ For a drill, or to talk a session over, use the coach in a terminal: `claude --a
 
 ## Adding a problem
 
-Copy the shape of an existing one: `problem.json` (instructions and the four parts), `starter/` (what you open), `later/` (what the last part adds) and `private/` (notes for the interviewer, `solution/`, `first_try/` with the plain answer, and `test_hidden.py`). `test_problems.py` checks that the starter fails where it should, the solution passes everything, and the plain answer is too slow for the last part.
+Copy the shape of an existing one: `problem.json` (instructions and the four parts), `starter/` (what you open), `later/` (what the last part adds) and `private/` (notes for the interviewer, `solution/`, `first_try/` with the plain answer, and `test_hidden.py`). `test_problems.py` checks that the starter fails where it should, the solution passes everything, and the plain answer is too slow for the last part. Use a story, code and data of your own: this repo is public, so nothing copied from a practice site belongs in it.
 
 ## Tests
 
 ```bash
-python3 -m unittest    # about 20 seconds; needs no login
+python3 -m unittest    # about a minute; needs no login
 ```

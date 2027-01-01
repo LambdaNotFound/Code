@@ -1,0 +1,536 @@
+g0p0: garlic, peas, carrots
+g0p1: carrots, peas, beans
+g0p2: garlic, kale, carrots
+g0p3: carrots, onions, beans
+g0p4: garlic, beans, kale
+g0p5: carrots, peas, kale
+g1p0: carrots, garlic, onions
+g1p1: beans, peas, garlic
+g1p2: onions, kale, carrots
+g1p3: carrots, peas, beans
+g1p4: beans, carrots, kale
+g1p5: onions, peas, beans
+g2p0: beans, carrots, garlic
+g2p1: beans, peas, kale
+g2p2: beans, onions, peas
+g2p3: garlic, kale, beans
+g2p4: garlic, onions, beans
+g2p5: kale, onions, carrots
+g3p0: carrots, onions, kale
+g3p1: kale, carrots, peas
+g3p2: beans, peas, onions
+g3p3: kale, beans, garlic
+g3p4: kale, beans, garlic
+g3p5: onions, peas, kale
+g4p0: beans, kale, peas
+g4p1: carrots, garlic, beans
+g4p2: beans, kale, garlic
+g4p3: kale, onions, beans
+g4p4: beans, kale, carrots
+g4p5: beans, peas, carrots
+g5p0: beans, kale, peas
+g5p1: kale, peas, beans
+g5p2: carrots, peas, garlic
+g5p3: carrots, beans, peas
+g5p4: carrots, peas, beans
+g5p5: beans, carrots, kale
+g6p0: onions, peas, kale
+g6p1: kale, onions, garlic
+g6p2: onions, beans, kale
+g6p3: onions, kale, garlic
+g6p4: onions, garlic, peas
+g6p5: kale, carrots, beans
+g7p0: onions, kale, beans
+g7p1: beans, peas, carrots
+g7p2: beans, peas, onions
+g7p3: onions, carrots, beans
+g7p4: kale, carrots, beans
+g7p5: peas, kale, garlic
+g8p0: kale, peas, onions
+g8p1: carrots, kale, garlic
+g8p2: garlic, beans, peas
+g8p3: garlic, carrots, peas
+g8p4: garlic, kale, onions
+g8p5: onions, peas, kale
+g9p0: garlic, kale, peas
+g9p1: beans, garlic, peas
+g9p2: carrots, peas, garlic
+g9p3: peas, beans, carrots
+g9p4: onions, peas, beans
+g9p5: onions, beans, peas
+g10p0: peas, carrots, garlic
+g10p1: carrots, garlic, beans
+g10p2: peas, onions, kale
+g10p3: beans, garlic, peas
+g10p4: garlic, kale, beans
+g10p5: beans, kale, carrots
+g11p0: kale, peas, beans
+g11p1: kale, beans, onions
+g11p2: beans, kale, carrots
+g11p3: beans, garlic, onions
+g11p4: peas, carrots, beans
+g11p5: beans, peas, kale
+g12p0: onions, beans, carrots
+g12p1: peas, kale, carrots
+g12p2: onions, peas, garlic
+g12p3: garlic, kale, carrots
+g12p4: carrots, kale, onions
+g12p5: onions, kale, carrots
+g13p0: kale, beans, carrots
+g13p1: onions, garlic, peas
+g13p2: garlic, kale, carrots
+g13p3: onions, peas, garlic
+g13p4: peas, carrots, garlic
+g13p5: garlic, carrots, onions
+g14p0: garlic, carrots, peas
+g14p1: onions, kale, garlic
+g14p2: garlic, kale, carrots
+g14p3: peas, beans, kale
+g14p4: onions, beans, garlic
+g14p5: garlic, carrots, beans
+g15p0: garlic, onions, kale
+g15p1: kale, onions, peas
+g15p2: peas, kale, beans
+g15p3: peas, kale, garlic
+g15p4: kale, peas, onions
+g15p5: carrots, kale, onions
+g16p0: onions, kale, garlic
+g16p1: beans, onions, garlic
+g16p2: garlic, kale, onions
+g16p3: peas, onions, beans
+g16p4: onions, beans, kale
+g16p5: garlic, peas, onions
+g17p0: onions, beans, garlic
+g17p1: garlic, carrots, beans
+g17p2: kale, carrots, onions
+g17p3: beans, kale, garlic
+g17p4: garlic, peas, beans
+g17p5: peas, garlic, carrots
+g18p0: carrots, garlic, kale
+g18p1: peas, beans, kale
+g18p2: onions, beans, kale
+g18p3: carrots, peas, beans
+g18p4: kale, beans, peas
+g18p5: beans, peas, onions
+g19p0: beans, garlic, kale
+g19p1: kale, garlic, peas
+g19p2: onions, beans, carrots
+g19p3: onions, garlic, carrots
+g19p4: onions, beans, carrots
+g19p5: carrots, onions, peas
+g20p0: garlic, peas, onions
+g20p1: beans, onions, peas
+g20p2: onions, carrots, garlic
+g20p3: peas, kale, onions
+g20p4: carrots, beans, kale
+g20p5: kale, peas, onions
+g21p0: onions, kale, beans
+g21p1: garlic, carrots, beans
+g21p2: peas, kale, carrots
+g21p3: garlic, onions, peas
+g21p4: peas, garlic, onions
+g21p5: kale, garlic, onions
+g22p0: carrots, beans, onions
+g22p1: beans, onions, carrots
+g22p2: onions, beans, kale
+g22p3: beans, carrots, kale
+g22p4: carrots, onions, kale
+g22p5: peas, carrots, garlic
+g23p0: garlic, carrots, beans
+g23p1: peas, garlic, kale
+g23p2: onions, peas, kale
+g23p3: carrots, kale, onions
+g23p4: kale, carrots, onions
+g23p5: beans, peas, onions
+g24p0: carrots, beans, garlic
+g24p1: kale, garlic, peas
+g24p2: onions, beans, garlic
+g24p3: kale, onions, beans
+g24p4: onions, kale, beans
+g24p5: carrots, garlic, kale
+g25p0: carrots, beans, peas
+g25p1: onions, garlic, peas
+g25p2: beans, garlic, onions
+g25p3: beans, carrots, garlic
+g25p4: garlic, kale, carrots
+g25p5: kale, garlic, onions
+g26p0: carrots, beans, kale
+g26p1: peas, carrots, beans
+g26p2: peas, beans, kale
+g26p3: peas, kale, carrots
+g26p4: kale, carrots, beans
+g26p5: garlic, beans, peas
+g27p0: garlic, carrots, kale
+g27p1: carrots, onions, garlic
+g27p2: peas, kale, beans
+g27p3: carrots, beans, onions
+g27p4: onions, peas, beans
+g27p5: carrots, garlic, kale
+g28p0: beans, kale, garlic
+g28p1: onions, carrots, peas
+g28p2: peas, onions, carrots
+g28p3: kale, beans, garlic
+g28p4: onions, peas, carrots
+g28p5: peas, kale, onions
+g29p0: kale, peas, beans
+g29p1: carrots, peas, beans
+g29p2: onions, carrots, kale
+g29p3: kale, beans, onions
+g29p4: onions, carrots, garlic
+g29p5: onions, peas, carrots
+g30p0: carrots, garlic, kale
+g30p1: peas, carrots, beans
+g30p2: onions, beans, peas
+g30p3: beans, kale, garlic
+g30p4: kale, garlic, carrots
+g30p5: onions, carrots, kale
+g31p0: beans, kale, onions
+g31p1: kale, peas, garlic
+g31p2: garlic, beans, onions
+g31p3: carrots, garlic, beans
+g31p4: onions, peas, beans
+g31p5: garlic, peas, beans
+g32p0: kale, peas, carrots
+g32p1: kale, garlic, beans
+g32p2: beans, garlic, kale
+g32p3: garlic, peas, onions
+g32p4: beans, garlic, onions
+g32p5: garlic, beans, carrots
+g33p0: peas, beans, kale
+g33p1: onions, kale, beans
+g33p2: peas, garlic, kale
+g33p3: peas, beans, kale
+g33p4: garlic, carrots, onions
+g33p5: onions, carrots, beans
+g34p0: kale, peas, beans
+g34p1: kale, peas, garlic
+g34p2: onions, garlic, beans
+g34p3: beans, peas, carrots
+g34p4: kale, onions, garlic
+g34p5: beans, carrots, kale
+g35p0: garlic, kale, peas
+g35p1: peas, kale, beans
+g35p2: kale, onions, peas
+g35p3: kale, carrots, beans
+g35p4: onions, beans, peas
+g35p5: beans, kale, garlic
+g36p0: carrots, garlic, onions
+g36p1: garlic, carrots, kale
+g36p2: onions, carrots, garlic
+g36p3: carrots, onions, garlic
+g36p4: garlic, onions, beans
+g36p5: carrots, kale, peas
+g37p0: kale, peas, onions
+g37p1: carrots, beans, onions
+g37p2: onions, peas, kale
+g37p3: carrots, peas, onions
+g37p4: carrots, kale, beans
+g37p5: peas, carrots, beans
+g38p0: peas, garlic, carrots
+g38p1: peas, carrots, kale
+g38p2: beans, peas, kale
+g38p3: kale, onions, peas
+g38p4: kale, beans, onions
+g38p5: onions, garlic, carrots
+g39p0: kale, garlic, beans
+g39p1: beans, peas, carrots
+g39p2: kale, beans, garlic
+g39p3: garlic, beans, kale
+g39p4: beans, onions, carrots
+g39p5: carrots, beans, onions
+z0: beans, kale, onions, peas
+z1: beans, kale, onions, peas
+z2: beans, kale, onions, peas
+z3: beans, kale, onions, peas
+z4: beans, kale, onions, peas
+
+g0p0 - g0p1
+g0p1 - g0p2
+g0p2 - g0p3
+g0p3 - g0p4
+g0p4 - g0p5
+g0p5 - g0p0
+g0p0 - g0p3
+g1p0 - g1p1
+g1p1 - g1p2
+g1p2 - g1p3
+g1p3 - g1p4
+g1p4 - g1p5
+g1p5 - g1p0
+g1p0 - g1p3
+g2p0 - g2p1
+g2p1 - g2p2
+g2p2 - g2p3
+g2p3 - g2p4
+g2p4 - g2p5
+g2p5 - g2p0
+g2p0 - g2p3
+g3p0 - g3p1
+g3p1 - g3p2
+g3p2 - g3p3
+g3p3 - g3p4
+g3p4 - g3p5
+g3p5 - g3p0
+g3p0 - g3p3
+g4p0 - g4p1
+g4p1 - g4p2
+g4p2 - g4p3
+g4p3 - g4p4
+g4p4 - g4p5
+g4p5 - g4p0
+g4p0 - g4p3
+g5p0 - g5p1
+g5p1 - g5p2
+g5p2 - g5p3
+g5p3 - g5p4
+g5p4 - g5p5
+g5p5 - g5p0
+g5p0 - g5p3
+g6p0 - g6p1
+g6p1 - g6p2
+g6p2 - g6p3
+g6p3 - g6p4
+g6p4 - g6p5
+g6p5 - g6p0
+g6p0 - g6p3
+g7p0 - g7p1
+g7p1 - g7p2
+g7p2 - g7p3
+g7p3 - g7p4
+g7p4 - g7p5
+g7p5 - g7p0
+g7p0 - g7p3
+g8p0 - g8p1
+g8p1 - g8p2
+g8p2 - g8p3
+g8p3 - g8p4
+g8p4 - g8p5
+g8p5 - g8p0
+g8p0 - g8p3
+g9p0 - g9p1
+g9p1 - g9p2
+g9p2 - g9p3
+g9p3 - g9p4
+g9p4 - g9p5
+g9p5 - g9p0
+g9p0 - g9p3
+g10p0 - g10p1
+g10p1 - g10p2
+g10p2 - g10p3
+g10p3 - g10p4
+g10p4 - g10p5
+g10p5 - g10p0
+g10p0 - g10p3
+g11p0 - g11p1
+g11p1 - g11p2
+g11p2 - g11p3
+g11p3 - g11p4
+g11p4 - g11p5
+g11p5 - g11p0
+g11p0 - g11p3
+g12p0 - g12p1
+g12p1 - g12p2
+g12p2 - g12p3
+g12p3 - g12p4
+g12p4 - g12p5
+g12p5 - g12p0
+g12p0 - g12p3
+g13p0 - g13p1
+g13p1 - g13p2
+g13p2 - g13p3
+g13p3 - g13p4
+g13p4 - g13p5
+g13p5 - g13p0
+g13p0 - g13p3
+g14p0 - g14p1
+g14p1 - g14p2
+g14p2 - g14p3
+g14p3 - g14p4
+g14p4 - g14p5
+g14p5 - g14p0
+g14p0 - g14p3
+g15p0 - g15p1
+g15p1 - g15p2
+g15p2 - g15p3
+g15p3 - g15p4
+g15p4 - g15p5
+g15p5 - g15p0
+g15p0 - g15p3
+g16p0 - g16p1
+g16p1 - g16p2
+g16p2 - g16p3
+g16p3 - g16p4
+g16p4 - g16p5
+g16p5 - g16p0
+g16p0 - g16p3
+g17p0 - g17p1
+g17p1 - g17p2
+g17p2 - g17p3
+g17p3 - g17p4
+g17p4 - g17p5
+g17p5 - g17p0
+g17p0 - g17p3
+g18p0 - g18p1
+g18p1 - g18p2
+g18p2 - g18p3
+g18p3 - g18p4
+g18p4 - g18p5
+g18p5 - g18p0
+g18p0 - g18p3
+g19p0 - g19p1
+g19p1 - g19p2
+g19p2 - g19p3
+g19p3 - g19p4
+g19p4 - g19p5
+g19p5 - g19p0
+g19p0 - g19p3
+g20p0 - g20p1
+g20p1 - g20p2
+g20p2 - g20p3
+g20p3 - g20p4
+g20p4 - g20p5
+g20p5 - g20p0
+g20p0 - g20p3
+g21p0 - g21p1
+g21p1 - g21p2
+g21p2 - g21p3
+g21p3 - g21p4
+g21p4 - g21p5
+g21p5 - g21p0
+g21p0 - g21p3
+g22p0 - g22p1
+g22p1 - g22p2
+g22p2 - g22p3
+g22p3 - g22p4
+g22p4 - g22p5
+g22p5 - g22p0
+g22p0 - g22p3
+g23p0 - g23p1
+g23p1 - g23p2
+g23p2 - g23p3
+g23p3 - g23p4
+g23p4 - g23p5
+g23p5 - g23p0
+g23p0 - g23p3
+g24p0 - g24p1
+g24p1 - g24p2
+g24p2 - g24p3
+g24p3 - g24p4
+g24p4 - g24p5
+g24p5 - g24p0
+g24p0 - g24p3
+g25p0 - g25p1
+g25p1 - g25p2
+g25p2 - g25p3
+g25p3 - g25p4
+g25p4 - g25p5
+g25p5 - g25p0
+g25p0 - g25p3
+g26p0 - g26p1
+g26p1 - g26p2
+g26p2 - g26p3
+g26p3 - g26p4
+g26p4 - g26p5
+g26p5 - g26p0
+g26p0 - g26p3
+g27p0 - g27p1
+g27p1 - g27p2
+g27p2 - g27p3
+g27p3 - g27p4
+g27p4 - g27p5
+g27p5 - g27p0
+g27p0 - g27p3
+g28p0 - g28p1
+g28p1 - g28p2
+g28p2 - g28p3
+g28p3 - g28p4
+g28p4 - g28p5
+g28p5 - g28p0
+g28p0 - g28p3
+g29p0 - g29p1
+g29p1 - g29p2
+g29p2 - g29p3
+g29p3 - g29p4
+g29p4 - g29p5
+g29p5 - g29p0
+g29p0 - g29p3
+g30p0 - g30p1
+g30p1 - g30p2
+g30p2 - g30p3
+g30p3 - g30p4
+g30p4 - g30p5
+g30p5 - g30p0
+g30p0 - g30p3
+g31p0 - g31p1
+g31p1 - g31p2
+g31p2 - g31p3
+g31p3 - g31p4
+g31p4 - g31p5
+g31p5 - g31p0
+g31p0 - g31p3
+g32p0 - g32p1
+g32p1 - g32p2
+g32p2 - g32p3
+g32p3 - g32p4
+g32p4 - g32p5
+g32p5 - g32p0
+g32p0 - g32p3
+g33p0 - g33p1
+g33p1 - g33p2
+g33p2 - g33p3
+g33p3 - g33p4
+g33p4 - g33p5
+g33p5 - g33p0
+g33p0 - g33p3
+g34p0 - g34p1
+g34p1 - g34p2
+g34p2 - g34p3
+g34p3 - g34p4
+g34p4 - g34p5
+g34p5 - g34p0
+g34p0 - g34p3
+g35p0 - g35p1
+g35p1 - g35p2
+g35p2 - g35p3
+g35p3 - g35p4
+g35p4 - g35p5
+g35p5 - g35p0
+g35p0 - g35p3
+g36p0 - g36p1
+g36p1 - g36p2
+g36p2 - g36p3
+g36p3 - g36p4
+g36p4 - g36p5
+g36p5 - g36p0
+g36p0 - g36p3
+g37p0 - g37p1
+g37p1 - g37p2
+g37p2 - g37p3
+g37p3 - g37p4
+g37p4 - g37p5
+g37p5 - g37p0
+g37p0 - g37p3
+g38p0 - g38p1
+g38p1 - g38p2
+g38p2 - g38p3
+g38p3 - g38p4
+g38p4 - g38p5
+g38p5 - g38p0
+g38p0 - g38p3
+g39p0 - g39p1
+g39p1 - g39p2
+g39p2 - g39p3
+g39p3 - g39p4
+g39p4 - g39p5
+g39p5 - g39p0
+g39p0 - g39p3
+z0 - z1
+z0 - z2
+z0 - z3
+z0 - z4
+z1 - z2
+z1 - z3
+z1 - z4
+z2 - z3
+z2 - z4
+z3 - z4

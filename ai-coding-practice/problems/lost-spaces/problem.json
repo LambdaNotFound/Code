@@ -1,0 +1,44 @@
+{
+  "title": "Lost Spaces",
+  "summary": "Put the spaces back into messages that arrived without them",
+  "minutes": 60,
+  "opener": "Hi. This project repairs radio messages that lost their spaces. Take about five minutes to read it, then tell me in your own words how it fits together.",
+  "instructions": [
+    "An old radio link drops every space, so messages arrive as one long run of letters. The operators have a list of all the words they use, and want each message split back into words. The split with the fewest words is nearly always the right one.",
+    "1. Read the code. Press Run to see what works and what doesn't.",
+    "2. Some tests in test_words.py and test_ends.py fail. Find out why and fix the code, not the tests.",
+    "3. Write split_message in message.py. Its docstring says what it returns.",
+    "4. The interviewer has one more part once test_split.py passes.",
+    "You may use the AI as much or as little as you like. It can see the files, but it can't change or run them. Be ready to explain any line in the project."
+  ],
+  "parts": [
+    {
+      "name": "Read the code",
+      "minutes": 5,
+      "tests": []
+    },
+    {
+      "name": "Fix the bugs",
+      "minutes": 12,
+      "tests": [
+        "test_words",
+        "test_ends"
+      ]
+    },
+    {
+      "name": "Build",
+      "minutes": 23,
+      "tests": [
+        "test_split"
+      ]
+    },
+    {
+      "name": "Scale",
+      "minutes": 20,
+      "tests": [
+        "test_scale"
+      ],
+      "opens": "Two harder messages and test_scale.py are in the project now. Each has to finish in five seconds. Look at the messages and their word lists before you change anything: why would each one be slow?"
+    }
+  ]
+}
