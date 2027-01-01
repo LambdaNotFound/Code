@@ -139,6 +139,13 @@ class RoundTest(PadCase):
         self.assertEqual(list(self.scratch.rglob("escape.py")) + list(self.scratch.rglob("new.py")), [])
         self.assertEqual(self.pad.handle("run", {"what": "src/main.py"})["output"], "hi")
 
+    def test_a_file_that_is_not_text_is_left_out(self):
+        self.start()
+        self.pad.handle("run", {"what": "src/main.py", "files": {"src/main.py": "open('out.bin', 'wb').write(b'\\xff')"}})
+        self.assertTrue((self.pad.session.work / "out.bin").exists())
+        self.assertNotIn("out.bin", self.pad.session.files())
+        self.assertIn("src/main.py", self.pad.handle("state", {})["files"])
+
     def test_a_stuck_run_is_stopped(self):
         self.start()
         self.swap(vars(pad), "RUN_SECONDS", 1)

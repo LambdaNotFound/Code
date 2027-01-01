@@ -323,7 +323,13 @@ class Session:
 
     def files(self):
         paths = sorted(p for p in self.work.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-        return {str(p.relative_to(self.work)): p.read_text() for p in paths}
+        texts = {}
+        for p in paths:
+            try:
+                texts[str(p.relative_to(self.work))] = p.read_text()
+            except UnicodeDecodeError:  # a file the candidate's code wrote; the page shows only text
+                pass
+        return texts
 
     def save(self, changed):
         """Write edited files. Only files that are already in the project."""
