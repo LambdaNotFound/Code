@@ -22,16 +22,14 @@ A request passes through four systems. You already know how to build most of the
 flowchart TB
     app["Your app"] --> gw["<b>Gateway</b><br/>Who are you?<br/>How many tokens may you use?"]
     gw --> router["<b>Router</b><br/>Which replica has a short queue<br/>and already holds this prompt in its cache?"]
-    router --> r1["<b>Replica 1</b><br/>Engine: queue and batches<br/>GPU memory: weights<br/>and KV cache, almost full"]
-    router --> r2["<b>Replica 2</b><br/>Engine: queue and batches<br/>GPU memory: weights<br/>and KV cache, half full"]
-    router --> r3["<b>Replica 3</b><br/>Engine: queue and batches<br/>GPU memory: weights<br/>and KV cache, just started"]
+    subgraph fleet["Replicas"]
+        r1["<b>Replica 1</b><br/>Engine: queue and batches<br/>GPU memory: weights<br/>and KV cache, almost full"]
+        r2["<b>Replica 2</b><br/>Engine: queue and batches<br/>GPU memory: weights<br/>and KV cache, half full"]
+        r3["<b>Replica 3</b><br/>Engine: queue and batches<br/>GPU memory: weights<br/>and KV cache, just started"]
+    end
+    router --> r1 & r2 & r3
     scaler["<b>Autoscaler</b><br/>Watches requests waiting and KV cache use.<br/>A new replica needs minutes, not seconds."]
-    r1 ~~~ scaler
-    r2 ~~~ scaler
-    r3 ~~~ scaler
-    scaler -. "add or remove" .-> r1
-    scaler -.-> r2
-    scaler -.-> r3
+    scaler -. "add or remove" .-> fleet
 ```
 
 - **Gateway (网关):** checks who you are and how much you may use.
