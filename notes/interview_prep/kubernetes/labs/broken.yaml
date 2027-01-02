@@ -1,0 +1,101 @@
+# Six apps, each broken in a different way. Find each cause before you read
+# the fix in ../03_debugging.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: broken
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: a, namespace: broken}
+spec:
+  selector: {matchLabels: {app: a}}
+  template:
+    metadata: {labels: {app: a}}
+    spec:
+      containers:
+      - name: main
+        image: busybox:1.73
+        command: [sleep, 1d]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: b, namespace: broken}
+spec:
+  selector: {matchLabels: {app: b}}
+  template:
+    metadata: {labels: {app: b}}
+    spec:
+      containers:
+      - name: main
+        image: busybox:1.37
+        command: [sh, -c, "echo loading $MODEL_PATH; cat $MODEL_PATH"]
+        env:
+        - {name: MODEL_PATH, value: /models/weights.bin}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: c, namespace: broken}
+spec:
+  selector: {matchLabels: {app: c}}
+  template:
+    metadata: {labels: {app: c}}
+    spec:
+      containers:
+      - name: main
+        image: python:3.12-alpine
+        command: [python3, -c, "import time; x = bytearray(200 << 20); time.sleep(86400)"]
+        resources:
+          limits: {memory: 64Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: d, namespace: broken}
+spec:
+  selector: {matchLabels: {app: d}}
+  template:
+    metadata: {labels: {app: d}}
+    spec:
+      containers:
+      - name: main
+        image: busybox:1.37
+        command: [sleep, 1d]
+        resources:
+          requests: {cpu: "500"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: e, namespace: broken}
+spec:
+  selector: {matchLabels: {app: e}}
+  template:
+    metadata: {labels: {app: e}}
+    spec:
+      containers:
+      - name: main
+        image: busybox:1.37
+        command: [sleep, 1d]
+        envFrom:
+        - configMapRef: {name: e-config}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: f, namespace: broken}
+spec:
+  selector: {matchLabels: {app: f}}
+  template:
+    metadata: {labels: {app: f}}
+    spec:
+      containers:
+      - name: main
+        image: python:3.12-alpine
+        command: [python3, -m, http.server, "8000"]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: f, namespace: broken}
+spec:
+  selector: {app: f-web}
+  ports:
+  - port: 80
+    targetPort: 8000

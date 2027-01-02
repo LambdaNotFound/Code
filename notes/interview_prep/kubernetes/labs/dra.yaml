@@ -1,0 +1,58 @@
+# Two nodes with hand-written devices and a claim for more than 40Gi. There is
+# no driver, so the scheduler picks a device and the kubelet then reports that
+# the driver is not registered.
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata: {name: fake-gpu}
+spec:
+  selectors:
+  - cel: {expression: device.driver == "gpu.example.com"}
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata: {name: lab-worker-gpus}
+spec:
+  driver: gpu.example.com
+  nodeName: lab-worker
+  pool: {name: lab-worker, generation: 1, resourceSliceCount: 1}
+  devices:
+  - name: gpu-0
+    attributes: {model: {string: A10}}
+    capacity: {memory: {value: 24Gi}}
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata: {name: lab-worker2-gpus}
+spec:
+  driver: gpu.example.com
+  nodeName: lab-worker2
+  pool: {name: lab-worker2, generation: 1, resourceSliceCount: 1}
+  devices:
+  - name: gpu-0
+    attributes: {model: {string: H100}}
+    capacity: {memory: {value: 80Gi}}
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata: {name: big-gpu}
+spec:
+  devices:
+    requests:
+    - name: gpu
+      exactly:
+        deviceClassName: fake-gpu
+        selectors:
+        - cel: {expression: 'device.capacity["gpu.example.com"].memory.isGreaterThan(quantity("40Gi"))'}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: dra}
+spec:
+  tolerations: [{operator: Exists}]
+  resourceClaims:
+  - {name: gpu, resourceClaimName: big-gpu}
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: [sleep, 1d]
+    resources: {claims: [{name: gpu}]}

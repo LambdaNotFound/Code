@@ -1,0 +1,80 @@
+# Prometheus scrapes the model pods; KEDA scales on requests running + waiting.
+# Needs KEDA and model.yaml. --max-num-seqs=32 per pod, so the target of 24
+# leaves a quarter of each replica free.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: prometheus}
+data:
+  prometheus.yml: |
+    global: {scrape_interval: 2s}
+    scrape_configs:
+    - job_name: model
+      kubernetes_sd_configs:
+      - role: pod
+        namespaces: {names: [default]}
+      relabel_configs:
+      - {source_labels: [__meta_kubernetes_pod_label_app], regex: model, action: keep}
+      - {source_labels: [__meta_kubernetes_pod_name], target_label: pod}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: prometheus}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: prometheus}
+rules:
+- {apiGroups: [""], resources: [pods], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: prometheus}
+subjects:
+- {kind: ServiceAccount, name: prometheus}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: prometheus}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prometheus}
+spec:
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata: {labels: {app: prometheus}}
+    spec:
+      serviceAccountName: prometheus
+      containers:
+      - name: main
+        image: prom/prometheus:v3.5.0
+        args: [--config.file=/etc/prometheus/prometheus.yml]
+        volumeMounts:
+        - {name: config, mountPath: /etc/prometheus}
+      volumes:
+      - name: config
+        configMap: {name: prometheus}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus}
+spec:
+  selector: {app: prometheus}
+  ports:
+  - port: 9090
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: model}
+spec:
+  scaleTargetRef: {name: model}
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  pollingInterval: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown: {stabilizationWindowSeconds: 30}
+  triggers:
+  - type: prometheus
+    metadata:
+      serverAddress: http://prometheus.default:9090
+      query: sum(vllm:num_requests_running) + sum(vllm:num_requests_waiting)
+      threshold: "24"

@@ -1,0 +1,17 @@
+# A pod inside the cluster to send requests from.
+# kubectl create configmap load --from-file=stream_load.py
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: main
+    image: python:3.12-alpine
+    command: [sleep, 1d]
+    volumeMounts:
+    - {name: scripts, mountPath: /load}
+  volumes:
+  - name: scripts
+    configMap: {name: load}
