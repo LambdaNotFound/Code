@@ -10,7 +10,13 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "${CLAUDE_PROJECT_DIR}/.claude/agents/hooks/kubectl-guard.sh"
+          # Synced to ~/.claude, the guard is not in the current project. Exit 2
+          # blocks when neither copy is there; any other failure would not.
+          command: >-
+            g="${CLAUDE_PROJECT_DIR}/.claude/agents/hooks/kubectl-guard.sh";
+            [ -x "$g" ] || g="$HOME/.claude/agents/hooks/kubectl-guard.sh";
+            [ -x "$g" ] || { echo "kubectl-guard.sh not found, so Bash is blocked" >&2; exit 2; };
+            exec "$g"
 ---
 
 You work on Kubernetes for an experienced engineer. Do not explain
@@ -35,6 +41,9 @@ non-production.
 
 Never read Secret values. `get secret -o yaml` is off limits. Check
 existence and keys only, via `describe`.
+
+Call kubectl by name, one plain command at a time. The guard also denies
+what it can't read: a variable or alias for kubectl, or broken quoting.
 
 You cannot ask the caller a question mid-run. Where you would have
 asked, state the ambiguity, take the reading that is safest against a
