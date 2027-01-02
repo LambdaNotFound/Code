@@ -97,6 +97,18 @@ ok "branch tracking a local branch: that branch is left alone" same "$(head_of "
 ok "and the hook says it tracks no remote branch" has "local tracks no remote branch"
 git -C "$repo" checkout -q main
 
+before=$(at_origin main)
+git -C "$repo" checkout -q -b cut origin/main
+commit "$repo"
+ok "branch cut from origin/main: main is left alone" same "$(at_origin main)" "$before"
+ok "and it is not pushed under its own name"    absent cut
+ok "and the hook says why"                      has "cut tracks origin/main, a branch with another name"
+git -C "$repo" push -q -u origin cut >/dev/null 2>&1
+commit "$repo"
+ok "after push -u, a commit on cut reaches origin/cut" same "$(at_origin cut)" "$(head_of "$repo")"
+ok "and main is still left alone"               same "$(at_origin main)" "$before"
+git -C "$repo" checkout -q main
+
 echo "=== refused pushes ==="
 git -C "$other" pull -q --ff-only
 commit "$other"; git -C "$other" push -q

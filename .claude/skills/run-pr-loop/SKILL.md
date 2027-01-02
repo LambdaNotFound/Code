@@ -25,7 +25,8 @@ $ARGUMENTS
 3. Fresh start: write `agent_team_workspace/pull-requests/<slug>/brief.md` verbatim from
    the arguments — requirements or the named design doc's content,
    target area, constraints — and create branch `pr/<slug>` from
-   the default branch, before any agent runs. When the argument is
+   the default branch with `git switch --no-track -c`, before any
+   agent runs. When the argument is
    a signed-off `requirements.md` or an exported `rfc.md` from the
    system-design repo, copy it in as the brief unchanged and say so
    in the file's first line, naming its source path — it is signed-off

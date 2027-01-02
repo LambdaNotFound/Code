@@ -56,7 +56,7 @@ Code is grouped by language (`go/`, `python/`, `rust/`), then by kind of work: `
 
 ## Commit messages
 
-Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`), at most 72 characters; the body and trailers go below a blank line. Once a clone runs `git config core.hooksPath .githooks`, `commit-msg` enforces this and `post-commit` pushes each commit, unless `hooks.autoPush` is false. After changing a hook, run its `test-*.sh` in `.githooks/`. The two bot workflows use the same format with the Pacific date, which no hook checks, so keep it when editing one.
+Subjects are `MM-DD-YYYY: <short description>`, dated locally (`date +%m-%d-%Y`), at most 72 characters; the body and trailers go below a blank line. Once a clone runs `git config core.hooksPath .githooks`, `commit-msg` enforces this and `post-commit` pushes each commit to the upstream branch of the same name, unless `hooks.autoPush` is false. After changing a hook, run its `test-*.sh` in `.githooks/`. The two bot workflows use the same format with the Pacific date, which no hook checks, so keep it when editing one.
 
 ## Root README (`README.md`)
 

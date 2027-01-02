@@ -3,8 +3,10 @@
 # post-commit hook: push the current branch to its upstream after each commit,
 # so origin keeps up without a separate push.
 #
-# It pushes only from a branch whose upstream is on a remote (main tracks
-# origin/main). A detached HEAD is skipped, which covers every commit
+# It pushes only from a branch whose upstream is on a remote and has the same
+# name (main tracks origin/main). Git gives a branch cut from origin/main that
+# branch as its upstream, and pushing there would put its commits on main. A
+# detached HEAD is skipped, which covers every commit
 # `git rebase` replays, so a half-rebased branch never goes out. It never
 # forces: when the remote refuses the push, because origin has commits this
 # clone lacks or a pushed commit was amended, it prints why and the commit
@@ -27,6 +29,11 @@ remote=$(git config --get "branch.$branch.remote")
 merge=$(git config --get "branch.$branch.merge")
 if [ -z "$remote" ] || [ -z "$merge" ] || [ "$remote" = . ]; then
   echo "post-commit: $branch tracks no remote branch, so nothing was pushed (git push -u origin $branch sets one)" >&2
+  exit 0
+fi
+
+if [ "$merge" != "refs/heads/$branch" ]; then
+  echo "post-commit: $branch tracks $remote/${merge#refs/heads/}, a branch with another name, so nothing was pushed (git push -u $remote $branch gives it its own)" >&2
   exit 0
 fi
 
