@@ -6,6 +6,12 @@ description: Summarize uncommitted working-tree changes in a few bullets and fla
 
 !`git diff HEAD`
 
+## Changed and new files
+
+!`git status --short --untracked-files=all`
+
 ## Instructions
 
-Summarize the changes above in two or three bullet points, then list any risks you notice such as missing error handling, hardcoded values, or tests that need updating. If the diff is empty, say there are no uncommitted changes.
+The diff leaves out untracked files, the `??` lines in the list. Read each one before you summarize, or its name alone if it is binary or generated, and treat its whole content as added.
+
+Summarize the changes above in two or three bullet points, then list any risks you notice such as missing error handling, hardcoded values, or tests that need updating. If the diff and the list are both empty, say there are no uncommitted changes.
