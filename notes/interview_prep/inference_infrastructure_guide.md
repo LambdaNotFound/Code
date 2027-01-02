@@ -9,7 +9,7 @@ For backend engineers who know queues, caches and load balancers but have never 
 **How to use this guide**
 
 - Parts 1 to 5 explain one GPU. Parts 6 to 9 explain a fleet. Part 10 is hands-on.
-- The [10-week plan](ai_engineer_prep_plan.md) says which part and lab to do in which week.
+- The [weekly plan](ai_engineer_prep_plan.md) says which part and lab to do in which week.
 - Each part ends with one English source to read next.
 - “Ceiling” means my own math from public specs. Real systems are slower.
 
