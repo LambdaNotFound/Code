@@ -1,23 +1,23 @@
-# 10. CRD 和 operator
+# 10. CRDs and operators
 
-CRD 给 Kubernetes 加一种新对象，controller 是盯着它的循环。两个合起来叫 operator，就是把运维步骤写成第 1 章那样的循环。
+A CRD adds a new kind of object to Kubernetes. A controller is the loop that watches it. Together they are an operator: your operations steps, written as a loop like the ones in chapter 1.
 
-这是“用 Kubernetes”和“在 Kubernetes 上造东西”的分界线。
+This is the line between using Kubernetes and building on it.
 
-## 先问：真的需要吗
+## First ask: do you need one?
 
-Helm 能装好的东西不要写 operator。值得写的情况：装完以后还有事要**一直做**，比如看状态、按顺序升级、失败了换一个。模型发布平台就是：拉权重、预热、灰度、出错回滚，每一步都要等结果。
+If Helm can install it, don't write an operator. It is worth it when there is work to do **all the time** after the install: watch the state, upgrade in order, replace what failed. A model release platform is like that. It gets weights, warms up, sends a little traffic first and rolls back on errors, and every step must wait for a result.
 
-## CRD
+## CRDs
 
-CRD 定义新对象有哪些字段。装好以后，`kubectl get modeldeployment` 就能用，权限、watch、校验都是现成的。
+A CRD says which fields the new object has. After you install it, `kubectl get modeldeployment` works, and you get permissions, watches and validation for free.
 
-- 简单的校验写在字段上（最小值、必填），API server 直接拒绝不合格的。
-- 跨字段的规则用 CEL。还不够，再写 admission webhook。webhook 挂了会挡住所有相关请求，所以放最后。
+- Put simple checks on the fields (minimum, required). The API server refuses bad objects.
+- Use CEL for rules across fields. If that is not enough, write an admission webhook. Keep webhooks for last: if one is down, it blocks every request it covers.
 
-## Reconcile 的规矩
+## Rules for Reconcile
 
-controller 的核心是一个函数：给你一个对象的名字，把现实改成它的 spec。
+The core of a controller is one function. It gets the name of an object and changes the real world to match the object's spec.
 
 ```go
 func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -25,69 +25,69 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	if err := r.Get(ctx, req.NamespacedName, &md); err != nil {
 		return ctrl.Result{}, client.IgnoreNotFound(err) // deleted: nothing to do
 	}
-	// 1. 建或改 Deployment 和 Service，让它们符合 md.Spec
-	// 2. 看它们现在怎么样，写进 md.Status
-	return ctrl.Result{}, nil // 返回 error 会自动退避重试
+	// 1. Create or update the Deployment and Service to match md.Spec
+	// 2. See how they are doing, and write it to md.Status
+	return ctrl.Result{}, nil // returning an error retries with backoff
 }
 ```
 
-- **幂等**：它随时会被再叫一次，次数不由你定。跑十遍和跑一遍结果要一样。
-- **不问“发生了什么”**：参数里只有名字，没有事件类型，是故意的。每次都从头比较。
-- **不在里面睡觉等**：没好就返回，等下一次变化再来，或者用 `RequeueAfter` 约个时间。
-- **spec 归用户，status 归 controller**。controller 不改 spec。
+- **Idempotent:** it can be called again at any time, and you don't control how often. Ten runs must give the same result as one.
+- **It does not ask what happened.** You get only a name and no event type, on purpose. Compare from the start every time.
+- **Don't sleep inside it.** If something is not ready, return. The next change calls you again, or you ask for a time with `RequeueAfter`.
+- **The user owns spec, and the controller owns status.** The controller does not change spec.
 
-## 归属和清理
+## Ownership and cleanup
 
-- 给子对象设 ownerReference，父对象删掉时，Kubernetes 自动删掉它们。不用写代码。
-- 集群**外面**的东西（云上的盘、DNS 记录）它管不了，要用 **finalizer**：删除先停在“正在删”，你清理完、把 finalizer 拿掉，对象才真的消失。
-- 对象一直卡在 `Terminating`，多半是负责那个 finalizer 的 controller 没在跑。
+- Set an ownerReference on child objects. When the parent is deleted, Kubernetes deletes them too. You write no code for this.
+- It cannot delete things **outside** the cluster, such as cloud disks or DNS records. Use a **finalizer** for those. The object stays in a “being deleted” state until you clean up and remove the finalizer.
+- If an object is stuck in `Terminating`, the controller that owns the finalizer is probably not running.
 
-## status 怎么写
+## Writing status
 
-用 `conditions`：类型、是否为真、原因、给人看的一句话。再加 `observedGeneration`，说明这个状态对应第几版 spec。没有它，用户分不清“新版本好了”和“还没开始看新版本”。
+Use `conditions`: a type, whether it is true, a reason, and a sentence for people. Add `observedGeneration` to say which version of spec this status describes. Without it, users can't tell “the new version is ready” from “nobody has looked at the new version yet”.
 
-## 两个 controller 同时跑
+## Two controllers at once
 
-- 生产上跑两个副本，用 **leader election** 保证只有一个在干活。
-- 就算这样，写对象时也可能和别人撞上。每次写入都带着 `resourceVersion`，旧了就返回 409。不用处理，返回错误，下一次重来就好。
+- In production, run two copies with **leader election**, so only one works at a time.
+- Even then, someone else may write the same object. Every write carries a `resourceVersion`, and an old one returns 409. You don't need to handle it. Return the error, and the next try works.
 
-## 动手
+## Hands-on
 
-用 Kubebuilder 写一个 `ModelDeployment`：spec 有模型名、镜像、replica 数；controller 建 Deployment 和 Service；status 写 ready 的数量和一个 `Ready` condition。
+Use Kubebuilder to write a `ModelDeployment`. Its spec has a model name, an image and a number of replicas. The controller creates a Deployment and a Service. The status has the number of ready pods and a `Ready` condition.
 
 ```bash
 mkdir model-operator && cd model-operator
 kubebuilder init --domain example.com --repo example.com/model-operator
 kubebuilder create api --group serving --version v1alpha1 --kind ModelDeployment
-# 改 api/v1alpha1/modeldeployment_types.go 和 internal/controller/ 里的 Reconcile
+# edit api/v1alpha1/modeldeployment_types.go and Reconcile in internal/controller/
 make generate manifests install run
 ```
 
-改了 types 之后一定要跑 `make generate`，不然编译不过。
+Always run `make generate` after you change the types, or the code does not compile.
 
-先写五个测试场景，再写代码：新建、手动删掉 Deployment、换成不存在的镜像、同一个对象 reconcile 两次、删掉 `ModelDeployment`。
+Write five test cases before the code: create it; delete the Deployment by hand; switch to an image that does not exist; reconcile the same object twice; delete the `ModelDeployment`.
 
 <details>
-<summary>我写了一个最小的版本，五个场景的结果</summary>
+<summary>Results of the five cases with a very small version</summary>
 
-我只用约 80 行验证这个练习做得出来，没有放进 repo，免得你照抄。
+I wrote about 80 lines only to check that this exercise works. It is not in the repo, so that you don't copy it.
 
-- 新建：Deployment 和 Service 都有了，`Ready` 是 `True`。
-- 手动删掉 Deployment：5 秒内补回来。
-- 换成不存在的镜像：旧的 2 个 pod 继续跑。超过期限后 status 写着 `ProgressDeadlineExceeded`，并说明是哪个 ReplicaSet。
-- 一次完整过程里 reconcile 跑了 17 次：1 次新建，1 次更新，15 次什么都没改。这就是为什么要幂等。
-- 删掉 `ModelDeployment`：Deployment 和 Service 自动消失，没写一行清理代码。
+- Create: the Deployment and Service appeared, and `Ready` was `True`.
+- Delete the Deployment by hand: it came back within 5 seconds.
+- An image that does not exist: the 2 old pods kept running. After the deadline, status said `ProgressDeadlineExceeded` and named the ReplicaSet.
+- One full run called Reconcile 17 times: 1 create, 1 update, and 15 that changed nothing. This is why it must be idempotent.
+- Delete the `ModelDeployment`: the Deployment and Service disappeared with no cleanup code.
 
 </details>
 
-## 过关
+## Check yourself
 
-- 五个场景都过，并且写成自动测试，放进 CI。
-- 能回答：为什么 Reconcile 的参数里没有“这是新建还是删除”？
-- 能回答：controller 停了一小时，期间用户改了三次 spec，回来后会怎样？
-- 看一眼 controller 的日志：没人动的时候，它不应该一直在更新对象。一直更新说明它在和默认值打架。
+- All five cases pass as automatic tests in CI.
+- Why does Reconcile not get told “this is a create” or “this is a delete”?
+- The controller is down for an hour, and the user changes spec three times. What happens when it comes back?
+- Look at the controller's logs. When nobody changes anything, it should not keep updating objects. If it does, it is fighting with default values.
 
-## 读什么
+## Read next
 
-- [Kubebuilder Quick Start](https://book.kubebuilder.io/quick-start) 和 [Good Practices](https://book.kubebuilder.io/reference/good-practices)。
-- [Operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/)、[Finalizers](https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/)，都很短。
+- [Kubebuilder Quick Start](https://book.kubebuilder.io/quick-start) and [Good Practices](https://book.kubebuilder.io/reference/good-practices).
+- [Operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) and [Finalizers](https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/), both very short.

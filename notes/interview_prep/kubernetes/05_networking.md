@@ -1,70 +1,70 @@
-# 5. 网络
+# 5. Networking
 
-Service 不是一个代理进程，是每台机器上的一组转发规则。它在**建立连接时**随机选一个 pod，之后这条连接上的所有请求都去同一个地方。
+A Service is not a proxy process. It is a set of forwarding rules on every node. It picks a random pod **when a connection opens**, and every request on that connection goes to the same pod.
 
-这一个事实解释了大部分 gRPC、keep-alive 和流式服务的负载不均。
+This one fact explains most of the uneven load in gRPC, keep-alive and streaming services.
 
-## 一个请求怎么到 pod
+## How a request reaches a pod
 
 ```mermaid
 flowchart LR
-    c["客户端 pod"] -->|"① 问 DNS：model"| d["CoreDNS"]
-    d -->|"② 虚拟 IP"| c
-    c -->|"③ 连虚拟 IP"| r["本机的转发规则<br/>随机选一个 endpoint"]
+    c["Client pod"] -->|"① DNS: model?"| d["CoreDNS"]
+    d -->|"② virtual IP"| c
+    c -->|"③ connect to virtual IP"| r["Rules on this node<br/>pick a random endpoint"]
     r --> p1["pod 1"]
     r --> p2["pod 2"]
-    s["EndpointSlice<br/>所有 ready 的 pod"] -.->|"kube-proxy 写规则"| r
+    s["EndpointSlice<br/>all ready pods"] -.->|"kube-proxy writes rules"| r
 ```
 
-- 每个 pod 有自己的 IP，任何两个 pod 可以直接互通。这是网络插件（CNI）负责的。
-- Service 的 IP 是虚拟的，没有哪台机器真的拥有它。kube-proxy 用 iptables 或 nftables 把它改写成某个 pod 的 IP。IPVS 模式已经弃用。
+- Each pod has its own IP, and any two pods can reach each other directly. The network plugin (CNI) does this.
+- A Service's IP is virtual. No machine owns it. kube-proxy uses iptables or nftables to rewrite it to a pod's IP. The IPVS mode is deprecated.
 
-## EndpointSlice 决定谁收流量
+## EndpointSlice decides who gets traffic
 
-Service 用 selector 选 pod，controller 把结果写进 EndpointSlice：每个 pod 的 IP，加上它现在是不是 ready。发布、扩缩容、readiness probe 失败，最后都体现为这里的一次更新。
+A Service picks pods with a selector. A controller writes the result to an EndpointSlice: each pod's IP, and whether it is ready now. A rollout, a scale-up or a failed readiness probe all end as one update here.
 
-所以“Service 不通”先看它：
+So when “the Service does not work”, look here first:
 
-- 列表是空的：selector 对不上，或者没有一个 pod ready。
-- 有 IP 但连不上：端口写错，或者被 NetworkPolicy 挡住。
+- The list is empty: the selector does not match, or no pod is ready.
+- There are IPs but you cannot connect: the port is wrong, or a NetworkPolicy blocks it.
 
 ## DNS
 
-- 同一个 namespace 写 `model` 就行。跨 namespace 要写 `model.别的namespace`，全名是 `model.ns.svc.cluster.local`。
-- **headless Service**（`clusterIP: None`）没有虚拟 IP，DNS 直接返回所有 pod 的 IP。客户端想自己选 pod 时用它。
+- Inside one namespace, `model` is enough. From another namespace, write `model.other-namespace`. The full name is `model.ns.svc.cluster.local`.
+- A **headless Service** (`clusterIP: None`) has no virtual IP. DNS returns the IPs of all its pods. Use it when the client wants to choose a pod itself.
 
-跨 namespace 忘了写后缀是很常见的错。第 9 章的实验里我自己就踩了一次：KEDA 在另一个 namespace，找不到 `prometheus`，改成 `prometheus.default` 才好。
+Forgetting the namespace is a very common mistake. I made it in the chapter 9 lab: KEDA runs in another namespace and could not find `prometheus`. `prometheus.default` fixed it.
 
-## 长连接
+## Long connections
 
-HTTP/1.1 keep-alive、HTTP/2、gRPC、WebSocket 都会复用连接。一条连接固定在一个 pod 上，扩容出来的新 pod 收不到老连接的流量。
+HTTP/1.1 keep-alive, HTTP/2, gRPC and WebSocket all reuse connections. A connection stays on one pod. After a scale-up, the new pods get no traffic from old connections.
 
-三种办法，按代价排：
+Three fixes, cheapest first:
 
-1. 客户端定期断开重连，或者限制一条连接用多久。
-2. 客户端用 headless Service 拿到所有 IP，自己轮流发。
-3. 在前面放一个懂 HTTP 的代理（Envoy、service mesh），按请求分。
+1. The client reconnects from time to time, or limits how long a connection lives.
+2. The client uses a headless Service to get all the IPs, and takes turns itself.
+3. Put a proxy that understands HTTP in front (Envoy, a service mesh). It splits traffic by request.
 
-## 从集群外进来
+## Getting in from outside
 
-| 方式 | 是什么 |
+| Way | What it is |
 |---|---|
-| NodePort | 每台机器开同一个端口。调试用 |
-| LoadBalancer | 让云厂商建一个四层负载均衡 |
-| Ingress | 按域名和路径转发。API 已经冻结，不再加功能 |
-| **Gateway API** | Ingress 的后继者。平台团队管 Gateway，业务团队管自己的 HTTPRoute |
+| NodePort | Opens the same port on every node. For debugging |
+| LoadBalancer | Asks the cloud provider for a layer 4 load balancer |
+| Ingress | Forwards by host and path. The API is frozen and gets no new features |
+| **Gateway API** | The successor to Ingress. The platform team owns the Gateway, and each product team owns its HTTPRoutes |
 
-新东西从 Gateway API 学起，遇到老集群再看 Ingress。
+Learn the Gateway API first. Read about Ingress when you meet an older cluster.
 
-## 在 inference 里
+## For inference
 
-Service 随机选 pod，而模型请求的大小差上千倍，每个 replica 的 cache 又不一样，所以随机选很差。原因见入门指南的 [Part 6](../inference_infrastructure_guide.md#6-routing-why-round-robin-fails)。
+A Service picks a pod at random. But model requests can differ in size by a thousand times, and each replica has a different cache. So random is a bad choice. [Part 6](../inference_infrastructure_guide.md#6-routing-why-round-robin-fails) of the inference guide explains why.
 
-Kubernetes 的做法是 **InferencePool**：它像 Service 一样选出一组 pod，但把“选哪一个”交给外面的程序，叫 Endpoint Picker。Envoy 每收到一个请求就问它一次。llm-d Router 就是一个 Endpoint Picker。
+The Kubernetes answer is **InferencePool**. Like a Service, it selects a group of pods. But it leaves the choice of pod to an outside program, called the Endpoint Picker. Envoy asks it once for every request. The llm-d Router is an Endpoint Picker.
 
-## 动手
+## Hands-on
 
-用第 4 章的 `model` 和 `client`。第一个参数决定用一条连接还是每次新建：
+Use `model` and `client` from chapter 4. The first argument decides between one shared connection and a new one each time:
 
 ```bash
 cat > conn.py <<'EOF'
@@ -85,27 +85,27 @@ for p in $(kubectl get pod -l app=model -o name); do
 done
 ```
 
-猜三个 pod 各收到几个，再看。然后用 `new` 跑一次。
+Guess how many requests each of the three pods got, then look. Run it again with `new`.
 
-再做一个：`kubectl get endpointslices -w` 开着，另一个窗口做滚动更新，看 IP 怎么进出。
+One more: keep `kubectl get endpointslices -w` open, do a rolling update in another window, and watch the IPs come and go.
 
 <details>
-<summary>我跑出来的结果</summary>
+<summary>What happened in my run</summary>
 
-- 一条连接：30 / 0 / 0。
-- 每次新建：13 / 9 / 8。随机，所以不平均。
+- One connection: 30 / 0 / 0.
+- A new connection each time: 13 / 9 / 8. It is random, so it is not even.
 
 </details>
 
-## 过关
+## Check yourself
 
-- 能回答：gRPC 服务从 3 个扩到 6 个 replica，新的三个没有流量，为什么，怎么改？
-- Service 不通，能按 DNS、EndpointSlice、端口、NetworkPolicy 的顺序查，每步说出命令。
-- 能说清 InferencePool 和 Service 哪里一样，哪里不一样。
+- A gRPC service grows from 3 to 6 replicas, and the three new ones get no traffic. Why, and how do you fix it?
+- A Service does not work. Check DNS, EndpointSlice, port and NetworkPolicy, in that order, and name the command for each step.
+- How are an InferencePool and a Service alike, and how do they differ?
 
-## 读什么
+## Read next
 
-- [Service](https://kubernetes.io/docs/concepts/services-networking/service/)，读到 “Headless Services” 为止。
-- [Load balancing long-lived connections](https://learnkube.com/kubernetes-long-lived-connections)，这一章的核心，图很清楚。
-- [Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/)，短。
-- 有余力：[Virtual IPs and Service Proxies](https://kubernetes.io/docs/reference/networking/virtual-ips/)。
+- [Service](https://kubernetes.io/docs/concepts/services-networking/service/), up to “Headless Services”.
+- [Load balancing long-lived connections](https://learnkube.com/kubernetes-long-lived-connections), the core of this chapter, with clear pictures.
+- [Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/), short.
+- If you have time: [Virtual IPs and Service Proxies](https://kubernetes.io/docs/reference/networking/virtual-ips/).

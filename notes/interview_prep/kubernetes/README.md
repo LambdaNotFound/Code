@@ -1,68 +1,68 @@
-# 系统学 Kubernetes
+# Kubernetes from use to build
 
-给已经会用 Deployment、配过 pod 环境的 backend 工程师。目标是从“用 Kubernetes”走到“在 Kubernetes 上造东西”，重点是 inference 平台要用的部分。
+For backend engineers who already use Deployments and have set up pod environments. The goal is to go from using Kubernetes to building on it. The weight is on what an inference platform needs.
 
-**主线只有一句**：Kubernetes 是一个数据库，加上一群把现实改成记录里那样的循环。第 1 章讲这件事，后面十章都是它的例子。
+**The main idea:** Kubernetes is a database plus a set of loops that change the real world to match its records. Chapter 1 explains this. The other ten chapters are examples of it.
 
-## 第一部分：核心模型
+## Part 1: The core model
 
-1. [控制循环](01_control_loop.md)：一条记录怎么变成进程，哪个组件挂了会少什么
-2. [Pod 和资源](02_pod_resources.md)：request、limit、QoS、信号
-3. [排障](03_debugging.md)：五关，先找卡在哪
+1. [The control loop](01_control_loop.md): how a record becomes a process, and what stops when each part dies
+2. [Pods and resources](02_pod_resources.md): requests, limits, QoS and signals
+3. [Debugging](03_debugging.md): five gates, and how to find the one that is stuck
 
-## 第二部分：把服务跑好
+## Part 2: Running a service well
 
-4. [不丢请求的发布](04_rollouts.md)：probe、preStop、优雅退出、PDB
-5. [网络](05_networking.md)：Service、长连接、Gateway API
-6. [存储和有状态的程序](06_storage.md)：volume、StatefulSet、权重放哪里
-7. [权限和隔离](07_access.md)：RBAC、配额、多租户
+4. [Rollouts that drop nothing](04_rollouts.md): probes, preStop, graceful shutdown and PDBs
+5. [Networking](05_networking.md): Services, long connections and the Gateway API
+6. [Storage and stateful programs](06_storage.md): volumes, StatefulSets and where to keep weights
+7. [Access and isolation](07_access.md): RBAC, quotas and many teams on one cluster
 
-## 第三部分：造平台
+## Part 3: Building a platform
 
-8. [调度和 GPU](08_scheduling_gpu.md)：碎片、抢占、DRA、整组调度
-9. [扩缩容](09_autoscaling.md)：选信号、算空闲容量、冷启动
-10. [CRD 和 operator](10_operators.md)：写一个自己的循环
-11. [运维和规模](11_operations.md)：机器宕机、升级、什么先坏
+8. [Scheduling and GPUs](08_scheduling_gpu.md): fragmentation, preemption, DRA and groups of pods
+9. [Autoscaling](09_autoscaling.md): choosing a signal, spare capacity and cold starts
+10. [CRDs and operators](10_operators.md): write a loop of your own
+11. [Operations and scale](11_operations.md): dead nodes, upgrades and what breaks first
 
-## 怎么用
+## How to use this book
 
-每章先讲概念，最后固定三段：**动手**、**过关**、**读什么**。
+Each chapter explains the ideas first. It always ends with the same three sections: **Hands-on**, **Check yourself** and **Read next**.
 
-- 先写下猜测，再跑实验。猜错的地方才是要学的。
-- 过关题要说出声。说不出来就回去看，不要往下走。
-- 已经会的章，直接做“过关”。全对就跳过，时间给第 8 到 10 章。
+- Write down your guess before you run a lab. The places where you guess wrong are the ones to study.
+- Answer the checks out loud. If you can't, go back and read again before you move on.
+- If you already know a chapter, go straight to “Check yourself”. If you get everything right, skip the chapter and save the time for chapters 8 to 10.
 
-**时间**，和[周计划](../ai_engineer_prep_plan.md)对齐：
+**Time**, matched to the [weekly plan](../ai_engineer_prep_plan.md):
 
-| 章 | 小时 | 哪一周 |
+| Chapters | Hours | Week |
 |---|---|---|
-| 1、2、3 | 6 | 第 1 周 |
-| 5 | 1.5 | 第 2 周 |
-| 4、6 | 5 | 第 4 周 |
-| 7、8 | 5 | 第 6 周 |
-| 10 | 5 | 第 7 周 |
-| 9 | 5 | 第 8 周 |
-| 11 | 1.5 | 第 10 周 |
+| 1, 2, 3 | 6 | Week 1 |
+| 5 | 1.5 | Week 2 |
+| 4, 6 | 5 | Week 4 |
+| 7, 8 | 5 | Week 6 |
+| 10 | 5 | Week 7 |
+| 9 | 5 | Week 8 |
+| 11 | 1.5 | Week 10 |
 
-一共 29 小时 [COMPUTED]。小时数是估的，做完第一部分再调。第 5 章排在第 4 章前面也可以：它只用到第 4 章实验里的 `model.yaml`，不用先学发布。
+The total is 29 hours [COMPUTED]. The hours are estimates, so adjust them after Part 1. You can do chapter 5 before chapter 4. It only uses `model.yaml` from the chapter 4 lab, and you don't need to know rollouts first.
 
-## 环境
+## Setup
 
-Docker、[kind](https://kind.sigs.k8s.io/docs/user/quick-start/)、kubectl，第 10 章还要 Go 和 [Kubebuilder](https://book.kubebuilder.io/quick-start)。给 Docker 留 8 GB 内存。文件都在 [labs/](labs/)。
+You need Docker, [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) and kubectl. Chapter 10 also needs Go and [Kubebuilder](https://book.kubebuilder.io/quick-start). Give Docker 8 GB of memory. All the files are in [labs/](labs/).
 
-| 文件 | 章 |
+| File | Chapters |
 |---|---|
-| [kind.yaml](labs/kind.yaml) | 全部 |
+| [kind.yaml](labs/kind.yaml) | All |
 | [broken.yaml](labs/broken.yaml) | 3 |
-| [Dockerfile](labs/Dockerfile)、[model.yaml](labs/model.yaml)、[client.yaml](labs/client.yaml)、[stream_load.py](labs/stream_load.py) | 4、5、9 |
-| [dra.yaml](labs/dra.yaml) | 8，要 Kubernetes 1.34 以上 |
-| [autoscale.yaml](labs/autoscale.yaml) | 9，要先装 KEDA |
+| [Dockerfile](labs/Dockerfile), [model.yaml](labs/model.yaml), [client.yaml](labs/client.yaml), [stream_load.py](labs/stream_load.py) | 4, 5, 9 |
+| [dra.yaml](labs/dra.yaml) | 8, needs Kubernetes 1.34 or newer |
+| [autoscale.yaml](labs/autoscale.yaml) | 9, needs KEDA |
 
-## 哪些跑过，哪些没有
+## What was run and what was not
 
-2027-01-02 在一个 4 节点的 kind 集群上跑的，Kubernetes 1.34.0。文档是同一天按 1.38 版打开核对的。
+The labs ran on January 2, 2027, on a 4-node kind cluster with Kubernetes 1.34.0. The docs were opened and checked the same day, at version 1.38.
 
-- **跑过**：第 1 到 11 章“动手”里写了结果的每一项。
-- **没跑过**：NetworkPolicy（机器内核缺模块）、LeaderWorkerSet、Kueue、真的 GPU 和 DRA 驱动、真的 vLLM。
-- 假 vLLM 是从 v1.2.0 的源码编译的，不是官方镜像，因为那台机器拉不到。行为应该一样，没有对比过。
-- 所有数字来自一台 4 核的机器，只能比较“改之前和之后”，不能当性能数据讲。
+- **Run:** every item in chapters 1 to 11 that has a result written under “Hands-on”.
+- **Not run:** NetworkPolicy (the machine's kernel lacks a module), LeaderWorkerSet, Kueue, a real GPU or DRA driver, and real vLLM.
+- The fake vLLM was built from the v1.2.0 source, because that machine could not pull the official image. It should behave the same, but the two were not compared.
+- All numbers come from one 4-core machine. Use them to compare before and after a change, not as performance data.

@@ -1,79 +1,79 @@
-# 11. 运维和规模
+# 11. Operations and scale
 
-前面十章讲一个集群怎么工作。这一章讲它怎么坏、怎么升级，以及机器多了以后先撑不住的是哪里。
+The first ten chapters explain how a cluster works. This one explains how it breaks, how to upgrade it, and what fails first when it gets big.
 
-笔记本上练不出这一章，只能先知道有哪些问题，再去工作里找机会碰。
+You can't practise most of this on a laptop. Learn what the problems are, then look for chances to meet them at work.
 
-## 怎么把东西送进集群
+## Getting things into the cluster
 
-- **Kustomize** 在基础 YAML 上打补丁，**Helm** 用模板加参数。选一个，团队统一就好。
-- **Argo CD** 把 Git 当成想要的状态，不断比较集群和 Git，不一样就改。又是第 1 章的循环。
+- **Kustomize** patches base YAML. **Helm** uses templates with values. Pick one for the whole team.
+- **Argo CD** treats Git as the wanted state. It keeps comparing the cluster with Git and fixes differences. It is the loop from chapter 1 again.
 
-用了 GitOps 以后，手动 `kubectl edit` 会被改回去。线上紧急修改也要走 Git，或者先暂停同步。
+With GitOps, a manual `kubectl edit` gets undone. An urgent production fix goes through Git too, or you pause the sync first.
 
-HPA 和 GitOps 会抢同一个字段：Git 里写了 `replicas: 3`，HPA 扩到 8，下一次同步又变回 3。用了 HPA，就不要在 Git 里写 `replicas`。
+The HPA and GitOps can fight over one field. Git says `replicas: 3`, the HPA scales to 8, and the next sync sets it back to 3. If you use an HPA, leave `replicas` out of Git.
 
-## 一台机器没了
+## When a node dies
 
-1. kubelet 停止汇报，约 50 秒后机器变成 `NotReady`，上面的 pod 从 Service 里摘掉。
-2. 默认再等 5 分钟，pod 才被赶走，在别处重建。
+1. The kubelet stops reporting. After about 50 seconds the node becomes `NotReady`, and its pods leave the Service.
+2. By default, it takes 5 more minutes before the pods are evicted and created somewhere else.
 
-所以一台机器突然宕机，你有**将近 6 分钟少一份容量**，这段时间不会自动补。重要的服务要多留 replica，分在不同机器上，或者把 `tolerationSeconds` 调短。
+So when a node dies suddenly, you run with less capacity for **almost 6 minutes**, and nothing fills the gap. For important services, keep extra replicas on different nodes, or make `tolerationSeconds` shorter.
 
-## 升级
+## Upgrades
 
-- 顺序：先控制平面，再每台机器。kubelet 可以比 API server 旧，最多 3 个小版本，不能更新。
-- 每台机器：cordon（不再放新 pod）、drain（赶走旧的）、升级、放回来。
-- drain 卡住，十有八九是 PDB 不允许，见[第 4 章](04_rollouts.md)。
-- 升级前查有没有用到要删掉的旧 API 版本。
+- Order: the control plane first, then the nodes one by one. A kubelet may be up to 3 minor versions older than the API server, and never newer.
+- For each node: cordon (no new pods), drain (move the old ones), upgrade, and put it back.
+- If a drain is stuck, the reason is almost always a PDB. See [chapter 4](04_rollouts.md).
+- Before you upgrade, check whether you use an API version that will be removed.
 
-GPU 机器的 drain 特别慢：每个 replica 都要在别处先加载好。几百台机器，一次升级可能要几天。
+Draining a GPU node is very slow, because each replica must load somewhere else first. With hundreds of nodes, one upgrade can take days.
 
-## 看什么
+## What to watch
 
-| 看 | 回答什么 |
+| Watch | It answers |
 |---|---|
-| 四个黄金信号：延迟、流量、错误、饱和度 | 用户有没有感觉到 |
-| Pending 的 pod 数和等了多久 | 容量够不够 |
-| 每个容器的重启次数、OOM 次数 | 谁不稳定 |
-| GPU 的错误（Xid）、温度、ECC | 哪张卡要坏了 |
-| API server 的延迟和 429 | 控制平面撑不撑得住 |
+| The four golden signals: latency, traffic, errors, saturation | Do users notice? |
+| Number of Pending pods, and how long they wait | Is there enough capacity? |
+| Restarts and OOM kills per container | What is unstable? |
+| GPU errors (Xid), temperature, ECC | Which GPU is about to fail? |
+| API server latency and 429s | Is the control plane coping? |
 
-GPU 坏得比 CPU 频繁得多。大集群会自动检查每台机器，有问题就先 cordon，再重启或换掉。
+GPUs fail much more often than CPUs. Large clusters check every node automatically. A bad node is cordoned first, then restarted or replaced.
 
-## 规模大了先坏什么
+## What breaks first at scale
 
-官方支持到 5,000 台机器、15 万个 pod、每台 110 个 pod。在那之前先遇到的通常是 API server 和 etcd：
+The official limits are 5,000 nodes, 150,000 pods and 110 pods per node. Before you get there, the API server and etcd usually hit problems:
 
-- 每台机器上的 agent 都 watch 同一种对象，一次变化要推几千份。
-- 有人写了个循环，不停 `list` 所有 pod。
-- 事件太多，把 etcd 写满。
+- An agent on every node watches the same kind of object. One change is sent thousands of times.
+- Someone wrote a loop that keeps listing all pods.
+- Too many events fill up etcd.
 
-办法是少 watch、用本地缓存、把事件放进单独的 etcd，再不行就拆集群。很多公司的做法是多个中等大小的集群，坏一个只影响一部分。
+The fixes: watch less, use a local cache, and keep events in their own etcd. If that is not enough, split the cluster. Many companies run several medium clusters, so one failure affects only a part.
 
-## 动手
+## Hands-on
 
-1. `docker stop lab-worker3`，开着 `kubectl get node,pod -o wide -w`，记下 `NotReady` 和 pod 被赶走各用了多久。做完 `docker start lab-worker3`。
-2. 给 `model` 建一个 `--min-available=3` 的 PDB（一共就 3 个），再 `kubectl drain` 一台机器，看它卡在哪。改成 `--max-unavailable=1` 再来。
+1. Run `docker stop lab-worker3` with `kubectl get node,pod -o wide -w` open. Write down how long `NotReady` takes, and how long the eviction takes. Run `docker start lab-worker3` after.
+2. Create a PDB for `model` with `--min-available=3` (there are only 3 pods). Then `kubectl drain` a node and see where it gets stuck. Change it to `--max-unavailable=1` and try again.
 
 <details>
-<summary>我跑出来的结果</summary>
+<summary>What happened in my run</summary>
 
-49 秒后机器变成 `NotReady`。又过了 5 分钟，到 350 秒，pod 才开始在别处重建，360 秒时 ready。旧 pod 一直显示 `Terminating`，因为没有 kubelet 来确认它停了。
+The node became `NotReady` after 49 seconds. About 5 minutes later, at 350 seconds, new pods were created on other nodes. They were ready at 360 seconds. The old pods kept showing `Terminating`, because no kubelet was there to confirm that they had stopped.
 
-`min-available=3` 时，`ALLOWED DISRUPTIONS` 是 0，drain 一直重试，不会自己结束。
+With `min-available=3`, `ALLOWED DISRUPTIONS` was 0. The drain kept retrying and never ended by itself.
 
 </details>
 
-## 过关
+## Check yourself
 
-- 一台 8 张卡的机器突然掉线，能按时间顺序讲出接下来 10 分钟发生什么。
-- 能说出一次 500 台 GPU 机器的升级，你会怎么分批，什么情况下停下来。
-- 你工作里的集群：谁负责升级，上一次出事是什么原因？去问一个人，写半页。
+- A node with 8 GPUs goes offline. Tell the story of the next 10 minutes, in order.
+- You must upgrade 500 GPU nodes. How do you split the work, and what makes you stop?
+- The cluster at your work: who upgrades it, and what caused the last incident? Ask someone, and write half a page.
 
-## 读什么
+## Read next
 
-- [Safely Drain a Node](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)。
-- [Nodes](https://kubernetes.io/docs/concepts/architecture/nodes/)，看 heartbeat 和 node controller 两节。
-- [Considerations for large clusters](https://kubernetes.io/docs/setup/best-practices/cluster-large/)。
-- [Version Skew Policy](https://kubernetes.io/releases/version-skew-policy/)，当手册查。
+- [Safely Drain a Node](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/).
+- [Nodes](https://kubernetes.io/docs/concepts/architecture/nodes/), the parts on heartbeats and the node controller.
+- [Considerations for large clusters](https://kubernetes.io/docs/setup/best-practices/cluster-large/).
+- [Version Skew Policy](https://kubernetes.io/releases/version-skew-policy/). Use it to look things up.

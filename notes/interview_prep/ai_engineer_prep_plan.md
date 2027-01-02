@@ -1,327 +1,327 @@
-# AI Engineer 面试准备计划
+# AI Engineer interview prep plan
 
-来源：1point3acres 帖子 <https://www.1point3acres.com/home/thread/1198103>（2026 年的求职复盘）。下面先总结原帖，再说它和我的情况差在哪，最后是按我的背景、对准 inference platform 岗位改的 12 周计划。
+Source: a 1point3acres post, <https://www.1point3acres.com/home/thread/1198103> (a 2026 job search story, in Chinese). First comes a summary of the post. Then come the differences between that case and mine. Last is a 12-week plan for my background, aimed at inference platform roles.
 
-标签含义：`[KNOWN]` 已知事实，`[INFERRED]` 推断，`[COMPUTED]` 计算得出，`[COMMON]` 业内常识。
+Tags: `[KNOWN]` a known fact, `[INFERRED]` my conclusion, `[COMPUTED]` calculated, `[COMMON]` common knowledge in the field.
 
-## 原帖总结
+## Summary of the post
 
-**背景**：楼主是有经验的 backend 工程师，senior 和 staff 都投，以 staff 为主。投了两类岗位：AI 公司的 backend 岗（frontier lab、Harvey、Perplexity），和大厂的 AI engineer 岗（Google、Netflix、Meta、Figma、Datadog、Databricks）。
+**Background:** the author is an experienced backend engineer who applied for senior and staff roles, mostly staff. There were two kinds of roles: backend roles at AI companies (frontier labs, Harvey, Perplexity), and AI engineer roles at bigger tech companies (Google, Netflix, Meta, Figma, Datadog, Databricks).
 
-**时间线**：2026/04 开始投简历，04 到 07 月面试，拿到一个 offer 但没去（要搬去纽约，薪资差不多）。09 月拿到 dream company 的面试，10 到 11 月面完拿到 offer。
+**Timeline:** the author started applying in April 2026 and interviewed from April to July. That gave one offer, which they turned down (it needed a move to New York, for about the same pay). In September they got an interview at their dream company. They finished it in October and November and got the offer.
 
-**漏斗**（原帖用 SankeyMATIC 画的 Sankey 图）[KNOWN]：
+**Funnel** (the post has a Sankey chart made with SankeyMATIC) [KNOWN]:
 
-| 阶段 | 数量 | 在这一步结束的 |
+| Stage | Count | What ended here |
 |---|---|---|
-| Applied | 22 | 简历被拒 3（Top AI Frontier A、Nvidia、Reddit），没有回音 5（Netflix、Meta、Cognition、Robinhood、OpenRouter） |
-| HR Round | 14 | recruiter 拒 3（Sierra、Decagon、Vercel） |
-| Tech Screening | 11 | 挂 3（Google、Perplexity、Scale AI），主动退出 1（Stripe） |
-| Onsite | 7 | 挂 5（Top AI Frontier B、Harvey、Glean、Figma、Databricks） |
-| Offer | 2 | Top AI Frontier C（接了），Datadog（没接） |
+| Applied | 22 | 3 rejected on the resume (Top AI Frontier A, Nvidia, Reddit), 5 with no reply (Netflix, Meta, Cognition, Robinhood, OpenRouter) |
+| HR round | 14 | 3 rejected by the recruiter (Sierra, Decagon, Vercel) |
+| Tech screening | 11 | 3 failed (Google, Perplexity, Scale AI), 1 withdrawn (Stripe) |
+| Onsite | 7 | 5 failed (Top AI Frontier B, Harvey, Glean, Figma, Databricks) |
+| Offer | 2 | Top AI Frontier C (accepted), Datadog (declined) |
 
-**挂人的原因**，比题目本身更值得看：
-- HR screen 也会挂人（Sierra、Decagon、Vercel）。
-- 有的 tech screen 会考 BQ（Google）。
-- Harvey 挂在 project deep dive：设计过度复杂，不符合他们的 culture。
-- Glean 挂在 SD：需求本身难理解，花了很多时间问清楚需求，剩下的轮次直接被取消。
-- Figma 的 SD 有三轮，其中一轮考设计 XML schema。
-- Databricks 临时加了两轮 ML design，加完 reference call 后还是被拒。
-- Datadog 面完一轮 LLM system design 就被转去一般 backend 岗。
-- 两家 frontier lab 被 HR 和 HC 拖了 2 到 3 周，其中拿 offer 的那家把 staff 降成了 senior。
+**Why interviews failed.** This is more useful than the questions themselves:
+- The HR screen can fail you too (Sierra, Decagon, Vercel).
+- Some tech screens ask behavioral questions (Google).
+- Harvey failed on the project deep dive. The design was too complex and did not fit their culture.
+- Glean failed on system design. The requirements were hard to understand and took a long time to clear up, and the remaining rounds were cancelled.
+- Figma has three system design rounds. One of them is about designing an XML schema.
+- Databricks added two ML design rounds late, and still said no after the reference calls.
+- Datadog moved the author to a general backend role after one LLM system design round.
+- At two frontier labs, HR and the hiring committee took 2 to 3 extra weeks. The one that made an offer lowered the level from staff to senior.
 
-### 原帖的准备流程（约 2.5 个月）
+### How the author prepared (about 2.5 months)
 
-1. **第 1.5 个月**：补 AI 知识，恢复 coding 手感。读书，看李宏毅的课，每天刷一两题 LeetCode（easy 到 medium）。
-2. **第 1 个月**：准备 system design。学完 HelloInterview 的全部 SD 资料，练 20 题；每天做一题 Hack2Hire；碎片时间看程序员老王讲 LLM 原理。
-3. **开始面试后**：只刷面经，来源是地里面经、Hack2Hire 和 ShowOffer。
+1. **First 1.5 months:** learn AI basics and get back into coding. Read books, watch Hung-yi Lee's lectures, and do one or two LeetCode problems a day (easy to medium).
+2. **Next month:** prepare system design. Finish all of HelloInterview's system design material and practise 20 problems. Do one Hack2Hire problem a day. In spare moments, watch videos on how LLMs work.
+3. **After interviews started:** only practise reported interview questions, from the forum, Hack2Hire and ShowOffer.
 
-### 资源
+### Resources in the post
 
-- **书**
-  - 《AI Engineering》，作者 Chip Huyen [KNOWN]。楼主强推，pre-training、post-training、evaluation、RAG、inference 都讲得很扎实。
-  - 《Build a Large Language Model (From Scratch)》，作者 Sebastian Raschka [KNOWN]。不用细读，跟着动手 build 一遍，用来理解 self-attention 和 PagedAttention 这类优化为什么存在。
-- **视频**
-  - 李宏毅（原帖写成"李弘毅"）[KNOWN]，台大教授，用浅显的方式讲 AI 前沿知识。
-  - 程序员老王，适合碎片时间看，讲 LLM 原理。
-  - ShowOffer，讲 system design，其中有一部讲 inference 原理的视频很干货。
-- **付费平台**
-  - Hack2Hire：真题按 part 1/2/3 分段，和正式面试的形式一样。
-  - HelloInterview：有 SD 真题可以练。
-- **AI 用法**
-  - Coding：把面经喂给 Claude 或 ChatGPT，让它出题和写 test case，练各种 corner case。
-  - SD：把题目和 ShowOffer、HelloInterview 的参考答案贴给 AI 一起讨论，整理成一套 design 存进 Notion 复习。
+- **Books**
+  - *AI Engineering* by Chip Huyen [KNOWN]. The author recommends it strongly. It covers pre-training, post-training, evaluation, RAG and inference well.
+  - *Build a Large Language Model (From Scratch)* by Sebastian Raschka [KNOWN]. You don't need to read every detail. Build along once, to understand self-attention and why optimizations like PagedAttention exist.
+- **Videos** (all in Chinese)
+  - Hung-yi Lee, a professor at National Taiwan University [KNOWN], explains new AI topics in a simple way.
+  - Programmer Lao Wang explains how LLMs work, in short videos.
+  - ShowOffer covers system design. One of its videos on how inference works is very good.
+- **Paid platforms**
+  - Hack2Hire: real questions split into parts 1, 2 and 3, in the same form as real interviews.
+  - HelloInterview: real system design questions to practise.
+- **Using AI**
+  - Coding: give interview reports to Claude or ChatGPT. Ask for a problem and test cases, and practise the corner cases.
+  - System design: paste the question with the ShowOffer and HelloInterview answers, discuss them with the AI, and keep one clean design in Notion for review.
 
-## 照搬之前先看的反对意见
+## Reasons not to copy it
 
-**原帖和我的情况差在哪**
+**How the post differs from my case**
 
-- **级别不同**：楼主以 staff 为主，我的目标是 Senior。Senior 轮次更看重把一个方案做对、讲清楚，不需要准备跨团队技术战略那类内容 [INFERRED]。
-- **岗位不同**：楼主投的是 AI 公司的 backend 岗和大厂的 AI engineer 岗。我对准的是 inference platform：routing、autoscaling、quota、serving 这一层。不准备 CUDA、kernel 和推理引擎内部开发。
-- **起点不同**：楼主从补 AI 知识和恢复 coding 手感开始。我有高流量 backend 服务的经验，重点放在 Kubernetes 和真实的 GPU serving 数字。
-- **只是一个样本**：22 投 2 中，加上幸存者偏差，说明不了哪种方法有效 [INFERRED]。
+- **Level:** the author aimed at staff. I aim at Senior. Senior rounds care more about getting one solution right and explaining it clearly. They need no cross-team technical strategy [INFERRED].
+- **Role:** the author applied for backend roles at AI companies and AI engineer roles at bigger ones. I aim at the inference platform: routing, autoscaling, quotas and serving. I don't prepare CUDA, kernels or engine internals.
+- **Starting point:** the author began with AI basics and coding practice. I have experience with high-traffic backend services, so the weight goes to Kubernetes and real GPU serving numbers.
+- **One sample:** 2 offers from 22 applications, plus survivorship bias, does not prove that any method works [INFERRED].
 
-**原帖里的一个词**：原帖写的 "page attention" 指 vLLM 用的 PagedAttention [KNOWN]。这类 inference 优化在 LLM SD 里是高频考点 [COMMON]，放在第 1 到 3 周。
+**One term in the post:** its “page attention” means PagedAttention, which vLLM uses [KNOWN]. Inference optimizations like this come up often in LLM system design [COMMON]. They are in weeks 1 to 3.
 
-**岗位描述在要什么**：2027-01-01 读了 7 个公开的 inference 平台类岗位描述，其中 2 个已经关闭。样本小，只能看方向。
+**What job descriptions ask for.** On January 1, 2027, I read 7 public job descriptions for inference platform roles. 2 of them were already closed. The sample is small, so it only shows a direction.
 
-- 至少 4 个点名 Kubernetes，其中 1 个要求有生产规模的经验。至少 4 个写了 routing 或 load balancing。
-- autoscaling、quota、metering、p99 延迟反复出现，正好是 backend 的老问题换了个场景。
-- 写了语言的有 5 个：5 个都收 Python，3 个收 Go。
-- 没有一个把 fine-tuning 或 RAG 当主要要求。
+- At least 4 name Kubernetes, and 1 of those wants experience at production scale. At least 4 mention routing or load balancing.
+- Autoscaling, quotas, metering and p99 latency come up again and again. These are old backend problems in a new place.
+- 5 name a language. All 5 accept Python, and 3 accept Go.
+- None has fine-tuning or RAG as a main requirement.
 
-**最早那版（LLM 应用岗），哪些留哪些换**
+**The first version (LLM application roles): what stays and what goes**
 
-| 最早那版 | 现在 | 理由 |
+| First version | Now | Why |
 |---|---|---|
-| 1–2 Eval、校准、CI gate | 删 | 对 LLM 应用岗最值钱，对平台岗不是。已有的 LLM 项目在 deep dive 里讲 |
-| 3–4 RAG、agent | 删 | 平台岗不考 [INFERRED] |
-| 5 手写 attention | 删 | 看懂 KV cache 和 batching 就够，不用写训练代码 |
-| 6 LoRA | 删 | 同上，而且原来就排在最先砍的位置 |
-| 7 Inference serving | 提前到第 3 周 | 后面每一周都要用它测出来的数字 |
-| 8–10 Mock、deep dive、全流程 | 留，挪到 10–12 | 题目换成平台题 |
+| 1–2 Evals, calibration, CI gate | Cut | Most valuable for LLM application roles, but not for platform roles. My existing LLM projects go in the deep dive |
+| 3–4 RAG, agents | Cut | Platform roles don't test them [INFERRED] |
+| 5 Attention by hand | Cut | Understanding the KV cache and batching is enough. No training code needed |
+| 6 LoRA | Cut | The same reason. It was also first on the list to drop |
+| 7 Inference serving | Moved up to week 3 | Every later week uses the numbers it measures |
+| 8–10 Mocks, deep dive, full loop | Kept, moved to weeks 10–12 | The questions become platform questions |
 
-想同时投 LLM 应用岗，就看[最早那版计划](https://github.com/LambdaNotFound/Code/blob/7b2f00b/notes/interview_prep/ai_engineer_prep_plan.md)的第 1、2 周：只补 eval 这两周，性价比最高。
+To apply for LLM application roles as well, do weeks 1 and 2 of [the first version](https://github.com/LambdaNotFound/Code/blob/7b2f00b/notes/interview_prep/ai_engineer_prep_plan.md). Those two weeks on evals give the most for the time.
 
-**为什么从 10 周变成 12 周**
+**Why 10 weeks became 12**
 
-原来的 10 周只在 4 个地方碰 Kubernetes，约 16 小时，而且都是“做到能用”。系统学一遍要 29 小时 [COMPUTED]，见 [Kubernetes 那本](kubernetes/README.md)，多出 13 小时。
+The 10-week plan touched Kubernetes in only 4 places, for about 16 hours, and only as far as making things work. Learning it properly takes 29 hours [COMPUTED], which is 13 more. See [the Kubernetes book](kubernetes/README.md).
 
-- **多了什么**：第 1 周整周给核心模型和排障。第 6 周整周给 GPU 调度，原计划里完全没有，而这是 inference 平台每天的问题。
-- **让出什么**：结束日期，从 03-14 推到 03-28。没有砍 routing、quota 或 mock，因为岗位描述里反复出现的正是它们。
-- **一定要 10 周结束**：第 6 周的 GPU 调度和第 7 周的 operator 都只读不做。代价是丢掉最能说明“在 Kubernetes 上造过东西”的两样。
+- **What is new:** all of week 1 goes to the core model and debugging. All of week 6 goes to GPU scheduling. The old plan had none of that, and it is an everyday problem on an inference platform.
+- **What gives way:** the end date moves from 03-14 to 03-28. Routing, quotas and mocks are not cut, because job descriptions keep asking for them.
+- **If it must end in 10 weeks:** only read GPU scheduling (week 6) and the operator (week 7), and skip their labs. The cost is high. Those two are the best proof that I have built on Kubernetes.
 
-**对新计划本身的反对意见**
+**Arguments against the new plan**
 
-- 笔记本上的 kind 集群不等于生产规模的 Kubernetes。面试时要直说，这一条只能靠工作经验补，见"工作里争取什么项目"。
-- 第 4 到 9 周大多跑在假的 vLLM 上。它能证明"方案 A 比 B 好"和"没有丢请求"，不能证明真实延迟。第 3 周用真 GPU 的数字去校准它，就是为了缩小这个差距。
-- 只有一张显卡，多卡推理和 prefill/decode 分离只能读，不能做。
-- 平台岗比 LLM 应用岗少 [INFERRED]，对准一类岗位就要接受机会变少。
-- 每周的"过关标准"是我定的门槛，不是行业标准。
+- A kind cluster on a laptop is not Kubernetes at production scale. Say so in the interview. Only work experience can close this gap. See “Projects to ask for at work”.
+- Weeks 4 to 9 mostly run on a fake vLLM. It can show that “A is better than B” and that no requests are dropped. It cannot show real latency. Week 3 makes this gap smaller by tuning the fake with real GPU numbers.
+- With one graphics card, I can only read about inference on several GPUs and prefill/decode disaggregation.
+- There are fewer platform roles than LLM application roles [INFERRED]. Aiming at one kind of role means fewer chances.
+- I set the pass checks for each week. They are not an industry standard.
 
-## 12 周计划
+## 12-week plan
 
-**假设，改这里就行**
+**Assumptions. Change them here**
 
-| 项 | 现在的值 |
+| Item | Value now |
 |---|---|
-| 每周时间 | 10 小时：4 次 1.5 小时，加 1 次 4 小时 |
-| 总量 | 120 小时 |
-| 开始 | 2027-01-04（周一），到 2027-03-28 结束 |
-| 级别和岗位 | Senior；inference platform / AI infrastructure 的平台层 |
-| 设备 | 一台能跑 Docker 的电脑，一张 16GB 显存的 NVIDIA 显卡 |
+| Time per week | 10 hours: 4 sessions of 1.5 hours, and 1 of 4 hours |
+| Total | 120 hours |
+| Dates | Starts Monday 2027-01-04, ends 2027-03-28 |
+| Level and role | Senior, platform layer of an inference platform or AI infrastructure team |
+| Hardware | A computer that runs Docker, and an NVIDIA card with 16 GB of memory |
 
-总量不变时，换一个每周时间 [COMPUTED]：
+The same total at a different pace [COMPUTED]:
 
-| 每周 | 周数 | 结束 |
+| Per week | Weeks | Ends |
 |---|---|---|
-| 6 小时 | 20 | 2027-05-23 |
-| 8 小时 | 15 | 2027-04-18 |
-| 15 小时 | 8 | 2027-02-28 |
+| 6 hours | 20 | 2027-05-23 |
+| 8 hours | 15 | 2027-04-18 |
+| 15 hours | 8 | 2027-02-28 |
 
-**每周 10 小时怎么分**（第 1 周不一样，见下面）
+**How to split 10 hours** (week 1 is different, see below)
 
-| 内容 | 小时 | 做法 |
+| Part | Hours | How |
 |---|---|---|
-| 主线项目 | 5 | 当周的产出。读书算在里面，最多 1.5 小时 |
-| Mock | 2 | 45 分钟限时，剩下的时间复盘，再重做最弱的一段 |
-| Coding | 2 | 用 Python 从零写一道实用题，60 分钟；剩下的时间用 `spaced_repetition/` 复习 2 题 |
-| Deep dive 和 BQ | 1 | 下面的追问清单，第 2 到 9 周每周写好 2 题并说出来 |
+| Main project | 5 | The output of the week. This includes reading, up to 1.5 hours |
+| Mock | 2 | 45 minutes on the clock, then a review, then redo the weakest part |
+| Coding | 2 | One practical problem from zero in Python, 60 minutes. Then review 2 problems with `spaced_repetition/` |
+| Deep dive and behavioral | 1 | From the question list below. In weeks 2 to 9, write 2 answers a week and say them out loud |
 
-### 主线：一个小型 inference platform
+### The main project: a small inference platform
 
-建一个新 repo，用 Go 写平台的部分。先在一张真显卡上测出数字，再用假的 vLLM 搭一个多 replica 的集群，一周加一层：发布、routing、GPU 调度、operator、autoscaling、quota。
+Create a new repo and write the platform part in Go. First measure real numbers on a real graphics card. Then build a cluster of fake vLLM replicas and add one layer a week: rollouts, routing, GPU scheduling, an operator, autoscaling and quotas.
 
-- **读什么**：[Inference infrastructure from zero](inference_infrastructure_guide.md)，下面叫"入门指南"。原理都在那里，这里只写什么时候读、做到什么程度。
-- **Kubernetes**：[系统学 Kubernetes](kubernetes/README.md)，下面写成“K8s 第几章”。每章有实验和过关标准。
-- **假的 vLLM**：[llm-d-inference-sim](https://github.com/llm-d/llm-d-inference-sim)。不要 GPU，API 和 metrics 照着 vLLM 做，首 token 延迟、并发上限、启动时间都能设 [KNOWN]。
+- **What to read:** [Inference infrastructure from zero](inference_infrastructure_guide.md), called “the inference guide” below. The ideas are there. This plan only says when to read each part and how far to go.
+- **Kubernetes:** [Kubernetes from use to build](kubernetes/README.md), written as “K8s chapter N” below. Each chapter has labs and checks.
+- **The fake vLLM:** [llm-d-inference-sim](https://github.com/llm-d/llm-d-inference-sim). It needs no GPU and copies vLLM's API and metrics. You can set the time to first token, the number of requests at once and the start time [KNOWN].
 
-只用公开的模型和数据，不放任何公司的代码、数字或数据。
+Use only public models and data. Never put any company's code, numbers or data in it.
 
-| 周 | 日期 | 主题 | K8s | Mock |
+| Week | Dates | Topic | K8s | Mock |
 |---|---|---|---|---|
-| 1 | 01/04–01/10 | Kubernetes 核心模型和排障 | 1、2、3 | 不做，先冷测 coding |
-| 2 | 01/11–01/17 | 推理基础 | 5 | Distributed rate limiter，记下起点 |
-| 3 | 01/18–01/24 | 真显卡上压测 vLLM | | LLM 推理 API：batching、排队、GPU 利用率 |
-| 4 | 01/25–01/31 | 在 Kubernetes 上发布不丢请求 | 4、6 | Metrics monitoring |
-| 5 | 02/01–02/07 | 看 cache 的 routing | | 多 region 的 LLM 请求 routing |
-| 6 | 02/08–02/14 | GPU 调度和多租户 | 7、8 | GPU job scheduler |
-| 7 | 02/15–02/21 | 写一个 Kubernetes operator | 10 | 模型发布平台：上线、灰度、回滚 |
-| 8 | 02/22–02/28 | Autoscaling 和冷启动 | 9 | 重做前面最弱的一场 |
-| 9 | 03/01–03/07 | Quota、公平、计费 | | 多租户 LLM gateway |
-| 10 | 03/08–03/14 | Mock 周 | 11 | 三场：完整的 inference 平台、一道经典 backend 题、重做最弱的一场 |
-| 11 | 03/15–03/21 | Deep dive 定稿 | | 找真人听 15 分钟版本并追问 |
-| 12 | 03/22–03/28 | 全流程模拟 | | 五轮都算 |
+| 1 | 01/04–01/10 | The Kubernetes core and debugging | 1, 2, 3 | None. Do a cold coding test |
+| 2 | 01/11–01/17 | Inference basics | 5 | Distributed rate limiter. Write down your starting level |
+| 3 | 01/18–01/24 | Load test vLLM on a real GPU | | LLM inference API: batching, queues, GPU utilization |
+| 4 | 01/25–01/31 | Rollouts on Kubernetes that drop nothing | 4, 6 | Metrics monitoring |
+| 5 | 02/01–02/07 | Cache-aware routing | | Routing LLM requests across regions |
+| 6 | 02/08–02/14 | GPU scheduling and many tenants | 7, 8 | GPU job scheduler |
+| 7 | 02/15–02/21 | Write a Kubernetes operator | 10 | Model release platform: release, canary, rollback |
+| 8 | 02/22–02/28 | Autoscaling and cold starts | 9 | Redo the weakest mock so far |
+| 9 | 03/01–03/07 | Quotas, fairness and billing | | LLM gateway for many tenants |
+| 10 | 03/08–03/14 | Mock week | 11 | Three: a full inference platform, a classic backend question, and the weakest one again |
+| 11 | 03/15–03/21 | Finish the deep dive | | A real person hears the 15-minute version and asks questions |
+| 12 | 03/22–03/28 | Full interview loop | | All five rounds count |
 
-### 第 1 周，按天
+### Week 1, day by day
 
-Kubernetes 占 6 小时。先写猜测再跑实验，是这一周最重要的习惯。
+Kubernetes takes 6 hours. The most important habit this week: write down your guess before you run a lab.
 
-| 时段 | 做什么 | 小时 |
+| When | What | Hours |
 |---|---|---|
-| 周中 1 | [K8s 第 1 章](kubernetes/01_control_loop.md)：起集群，关掉 controller manager 和 scheduler，看少了哪一棒 | 1.5 |
-| 周中 2 | [K8s 第 2 章](kubernetes/02_pod_resources.md)：CPU 限速、OOM、SIGTERM 三个实验。查一个工作里的服务，它的 1 号进程是谁 | 1.5 |
-| 周中 3 | Python 冷测：2 道没见过的 medium，每道 35 分钟 | 1.5 |
-| 周中 4 | [K8s 第 3 章](kubernetes/03_debugging.md)：六个坏掉的应用，限时 20 分钟，再对答案 | 1.5 |
-| 周末 | K8s 第 3 章：让 Claude 出六个新的再做一遍，然后说出前三章的过关题（1.5）；入门指南 Part 1 到 3 和 [Lab 1](inference_infrastructure_guide.md#lab-1-calculate-by-hand-no-gpu)（1.5）；写线程安全的 token bucket（1） | 4 |
+| Weekday 1 | [K8s chapter 1](kubernetes/01_control_loop.md): start the cluster, turn off the controller manager and the scheduler, and see which step stops | 1.5 |
+| Weekday 2 | [K8s chapter 2](kubernetes/02_pod_resources.md): three labs on CPU throttling, OOM and SIGTERM. Check one service at work: which program is process 1? | 1.5 |
+| Weekday 3 | Cold test in Python: 2 new medium problems, 35 minutes each | 1.5 |
+| Weekday 4 | [K8s chapter 3](kubernetes/03_debugging.md): six broken apps in 20 minutes, then check the answers | 1.5 |
+| Weekend | K8s chapter 3: ask Claude for six new broken apps and do it again, then answer the checks of chapters 1 to 3 out loud (1.5). Inference guide, Parts 1 to 3 and [Lab 1](inference_infrastructure_guide.md#lab-1-calculate-by-hand-no-gpu) (1.5). Write a thread-safe token bucket (1) | 4 |
 
-过关：六个坏 pod 里对五个，每个 5 分钟以内。不看图，3 分钟讲完一个 Deployment 怎么变成进程。Lab 1 过。
+Pass check: fix five of six broken pods, each within 5 minutes. Without a diagram, explain in 3 minutes how a Deployment becomes a process. Pass Lab 1.
 
-前两章如果过关题一上来就全对，说明工作里已经会了，省下的时间直接开始 Lab 2。
+If you answer all the checks of chapters 1 and 2 right away, you already know them from work. Use the time you save to start Lab 2.
 
-### 每周的产出和过关标准
+### Each week: output and pass check
 
-**第 2 周：推理基础**
-- 产出：入门指南的 [Lab 2](inference_infrastructure_guide.md#lab-2-change-the-toy-router-go-no-gpu)。在 kind 上放 3 个假 vLLM，前面一个 Service，做完 [K8s 第 5 章](kubernetes/05_networking.md)的长连接实验。
-- 过关：Lab 2 过。能把第 5 章“Service 为什么分不匀”和 Lab 2“round robin 为什么不行”讲成两个不同的问题。
-- 读：入门指南 Part 4 到 6。
+**Week 2: Inference basics**
+- Output: [Lab 2](inference_infrastructure_guide.md#lab-2-change-the-toy-router-go-no-gpu) of the inference guide. Put 3 fake vLLM replicas on kind behind one Service, and do the long connection lab in [K8s chapter 5](kubernetes/05_networking.md).
+- Pass check: pass Lab 2. Explain “why a Service spreads load unevenly” (chapter 5) and “why round robin fails” (Lab 2) as two different problems.
+- Read: inference guide, Parts 4 to 6.
 
-**第 3 周：真显卡上压测 vLLM**
-- 产出：入门指南的 [Lab 3](inference_infrastructure_guide.md#lab-3-load-test-a-real-engine-one-nvidia-gpu-16-gb)，包括先写下猜测。再把测到的数字填进假 vLLM 的延迟参数，后面几周都用这份配置。
-- 过关：Lab 3 过。并发 1 和 32 时，假 vLLM 的 token 间隔和真机差 20% 以内；差得更多的指标写下来，后面不拿它下结论。
-- 读：入门指南 Part 5；Inference Engineering 第 7.2 节。
+**Week 3: Load test vLLM on a real GPU**
+- Output: [Lab 3](inference_infrastructure_guide.md#lab-3-load-test-a-real-engine-one-nvidia-gpu-16-gb) of the inference guide, with your guesses written first. Then put the measured numbers into the fake vLLM's latency settings. All later weeks use this config.
+- Pass check: pass Lab 3. With 1 and 32 requests at once, the time between tokens on the fake vLLM is within 20% of the real one. Write down the metrics that differ more, and don't draw conclusions from them later.
+- Read: inference guide, Part 5. Inference Engineering, section 7.2.
 
-**第 4 周：在 Kubernetes 上发布不丢请求**
-- 产出：[K8s 第 4 章](kubernetes/04_rollouts.md)的四行对比表，用自己的配置跑出来。Prometheus 收排队数、KV cache 使用率、p99 TTFT。第 6 章快速过一遍，想清楚权重放哪里。
-- 过关：边压测边滚动更新，流式请求 0 失败。每次弄坏一处，都能拿出失败数并解释。
-- 注意：假 vLLM 的 `--startup-duration` 在“加载”时照样回答请求，用它做“去掉 readiness probe”的对比，失败数是 0。用 [labs/Dockerfile](kubernetes/labs/Dockerfile) 那个版本。
+**Week 4: Rollouts on Kubernetes that drop nothing**
+- Output: the four-row table in [K8s chapter 4](kubernetes/04_rollouts.md), from your own config. Prometheus collects queue length, KV cache use and p99 TTFT. Read chapter 6 quickly and decide where to keep the weights.
+- Pass check: do a rolling update under load with 0 failed streaming requests. For each thing you break, show the number of failures and explain it.
+- Note: with `--startup-duration`, the fake vLLM still answers requests while it “loads”. If you use it to test “no readiness probe”, you see 0 failures. Use the version in [labs/Dockerfile](kubernetes/labs/Dockerfile).
 
-**第 5 周：看 cache 的 routing**
-- 产出：入门指南的 [Lab 4](inference_infrastructure_guide.md#lab-4-run-a-real-router-on-a-laptop-no-gpu)，打开 KV cache 模拟，给 llm-d Router 写一个自己的 scorer。负载用几十个客户，各有自己的长 prefix，其中一个占一半流量。
-- 过关：同一份负载，和关掉 prefix 打分的版本比 cache 命中率和 p99 TTFT，能解释差距从哪来。大客户不会把一个 replica 压垮，而别的 replica 闲着。
-- 读：入门指南 Part 6；"KV-cache wins you can see"。
+**Week 5: Cache-aware routing**
+- Output: [Lab 4](inference_infrastructure_guide.md#lab-4-run-a-real-router-on-a-laptop-no-gpu) of the inference guide. Turn on the KV cache simulation and write your own scorer for the llm-d Router. For load, use a few dozen customers, each with a long prefix of its own. One of them sends half the traffic.
+- Pass check: with the same load, compare the cache hit rate and p99 TTFT with prefix scoring on and off, and explain the difference. The big customer does not overload one replica while others are idle.
+- Read: inference guide, Part 6. “KV-cache wins you can see”.
 
-**第 6 周：GPU 调度和多租户**
-- 产出：[K8s 第 8 章](kubernetes/08_scheduling_gpu.md)的四个实验：碎片、抢占、taint、手写 DRA。再做第 7 章的 RBAC 和 GPU 配额。
-- 过关：两章的过关题都能说出来。画图讲清楚 9 张空闲的卡为什么放不下一个要 4 张的 pod，给出两个办法和代价。
-- 没有真 GPU，所以只练 scheduler 的部分。驱动、MIG、卡坏了怎么办只能读。
+**Week 6: GPU scheduling and many tenants**
+- Output: the four labs in [K8s chapter 8](kubernetes/08_scheduling_gpu.md): fragmentation, preemption, taints and DRA by hand. Then RBAC and the GPU quota in chapter 7.
+- Pass check: answer the checks of both chapters out loud. Draw why 9 free GPUs cannot hold a pod that needs 4, and give two fixes with their costs.
+- There is no real GPU cluster, so this covers only the scheduler. You can only read about drivers, MIG and broken cards.
 
-**第 7 周：写一个 Kubernetes operator**
-- 产出：用 Kubebuilder 写一个 `ModelDeployment`：填模型名和 replica 数，controller 负责建 Deployment 和 Service，把是否 ready 写回 status。场景清单在 [K8s 第 10 章](kubernetes/10_operators.md)。
-- 过关：手动删掉 Deployment，它会自己补回来。发一个永远起不来的版本，旧版本继续服务，status 写出原因。同一个对象 reconcile 两次，结果不变。测试进 CI。
+**Week 7: Write a Kubernetes operator**
+- Output: a `ModelDeployment` made with Kubebuilder. You give a model name and a number of replicas. The controller creates the Deployment and Service, and writes to status whether it is ready. The test cases are in [K8s chapter 10](kubernetes/10_operators.md).
+- Pass check: delete the Deployment by hand, and it comes back. Release a version that can never start: the old version keeps serving, and status gives the reason. Reconcile the same object twice, and the result is the same. The tests run in CI.
 
-**第 8 周：Autoscaling 和冷启动**
-- 产出：KEDA 按“正在跑的加上排队的请求数”扩缩容，配置从 [labs/autoscale.yaml](kubernetes/labs/autoscale.yaml) 改起。流量在 20 秒内涨到 10 倍，画出请求数、replica 数、p99 TTFT 三条线。
-- 过关：先手算要留多少空闲容量才能撑过冷启动，再用实验检查，差得多要说出原因。缩容时 0 个流式请求被切断。能说清为什么不按 GPU 利用率扩容，为什么只看排队数会来回抖。
-- 读：[K8s 第 9 章](kubernetes/09_autoscaling.md)；入门指南 Part 7。
+**Week 8: Autoscaling and cold starts**
+- Output: KEDA scales on running plus waiting requests. Start from [labs/autoscale.yaml](kubernetes/labs/autoscale.yaml). Traffic grows 10 times in 20 seconds. Draw three lines: requests, replicas and p99 TTFT.
+- Pass check: first calculate how much spare capacity covers a cold start, then test it. If the two are far apart, say why. Scaling down cuts 0 streaming requests. Explain why you don't scale on GPU utilization, and why queue length alone makes the count jump up and down.
+- Read: [K8s chapter 9](kubernetes/09_autoscaling.md). Inference guide, Part 7.
 
-**第 9 周：Quota、公平、计费**
-- 产出：用 Go 写一个放在 router 前面的 gateway：按 token 限流，请求来时先预扣、结束后结算；每个租户一个队列；每个请求记一条用量。
-- 过关：租户 A 发 10 倍额度的流量，租户 B 的 p99 TTFT 变化在 10% 以内。压测中途杀掉一个 gateway，没有一个请求记两次账，漏记的能列出来。
-- 读：入门指南 Part 8。
+**Week 9: Quotas, fairness and billing**
+- Output: a gateway in Go in front of the router. It limits by tokens: it reserves at the start of a request and settles at the end. Each tenant has its own queue. Each request writes one usage record.
+- Pass check: tenant A sends 10 times its quota, and tenant B's p99 TTFT changes by less than 10%. Kill one gateway during a load test. No request is billed twice, and you can list the ones that were missed.
+- Read: inference guide, Part 8.
 
-**第 10 周：Mock 周**
-- 产出：主线停一周，做三场完整 mock，每场写一页复盘。[K8s 第 11 章](kubernetes/11_operations.md)读完，做机器宕机那个实验。
-- 过关：至少两场达到 senior。inference 平台那场，能从一张卡的吞吐手算到要多少张卡。
-- 读：前几周的 mock 记录，和 K8s 每章的过关题。
+**Week 10: Mock week**
+- Output: pause the main project. Do three full mocks and write a one-page review of each. Read [K8s chapter 11](kubernetes/11_operations.md) and do the dead node lab.
+- Pass check: at least two mocks reach senior level. In the inference platform mock, calculate from one GPU's throughput how many GPUs you need.
+- Read: notes from earlier mocks, and the checks in each K8s chapter.
 
-**第 11 周：Deep dive 定稿**
-- 产出：3 分钟和 15 分钟两个版本，加上主线 repo 的 README。
-- 过关：架构图只有一张；下面 14 个追问每个 90 秒内答完；每个数字都说得出来源，是真机还是模拟。
-- 读：`notes/project_rules/behavioral_question_v1.md`。
+**Week 11: Finish the deep dive**
+- Output: a 3-minute version, a 15-minute version, and the README of the main project.
+- Pass check: there is only one architecture diagram. You answer each of the 14 questions below within 90 seconds. You know where each number comes from, a real GPU or the simulator.
+- Read: `notes/project_rules/behavioral_question_v1.md`.
 
-**第 12 周：全流程模拟**
-- 产出：一周五轮：两轮 Python coding、inference 平台 SD、经典 SD、deep dive 加 BQ。
-- 过关：没有一轮低于 senior；列出还要补的前 3 项。
-- 读：有具体公司后再看它的面经。
+**Week 12: Full interview loop**
+- Output: five rounds in one week: two Python coding rounds, system design for an inference platform, a classic system design, and a deep dive with behavioral questions.
+- Pass check: no round is below senior level. List the top 3 things still to fix.
+- Read: interview reports for a company, once you have one in mind.
 
-### Mock 怎么做
+### How to do a mock
 
-- 在 [system-design](https://github.com/LambdaNotFound/system-design) repo 里跑 `claude --agent system-design-coach`。多租户 LLM gateway 那场用 `agentic-system-design-coach`，它的题目列表里有。
-- Rate limiter 和 metrics monitoring 有 Hello Interview 的文章可以对照。其余的平台题没有标准答案，让 coach 按 senior 的要求打分，再拿入门指南的 [Part 11](inference_infrastructure_guide.md#11-check-yourself) 检查漏了什么。
-- [ChatGPT 设计](https://github.com/LambdaNotFound/system-design/blob/main/design_docs/chatgpt/rfc.md)把 model server 当成给定的。inference 平台那场要讲它里面：batching、KV cache、autoscaling。
-- 题目的答案先别看，也别先跑 `/new-design`，否则 mock 分数没有意义。
+- Run `claude --agent system-design-coach` in the [system-design](https://github.com/LambdaNotFound/system-design) repo. For the LLM gateway, use `agentic-system-design-coach`, which has that question in its list.
+- Hello Interview has articles on the rate limiter and metrics monitoring to compare with. The other platform questions have no standard answer. Ask the coach to score you at senior level, then use [Part 11](inference_infrastructure_guide.md#11-check-yourself) of the inference guide to see what you missed.
+- The [ChatGPT design](https://github.com/LambdaNotFound/system-design/blob/main/design_docs/chatgpt/rfc.md) treats the model server as given. The inference platform mock is about what is inside it: batching, the KV cache and autoscaling.
+- Don't read the answer first, and don't run `/new-design` first. If you do, the mock score means nothing.
 
-### Coding：项目用 Go，面试用 Python
+### Coding: Go for the project, Python for interviews
 
-- **面试用 Python**：上面 5 个写了语言的岗位都收 Python，只有 3 个收 Go。有的公司 coding 轮指定用 Python。只练 Go 会自己关掉一部分岗位。
-- **项目用 Go**：llm-d Router 和 Kubernetes operator 都是 Go 的生态，这也是我最熟的语言。Python 在压测脚本和画图里顺便练。
-- **Rust 不学**：12 周里学不到能面试的程度，换来的岗位也少 [INFERRED]。
-- 约面试时先问能用什么语言。能用 Go 就用 Go。
+- **Python for interviews:** all 5 job descriptions above that name a language accept Python, and only 3 accept Go. Some companies require Python in the coding round. Practising only Go closes the door to some roles.
+- **Go for the project:** the llm-d Router and Kubernetes operators belong to the Go world, and Go is my strongest language. Load test scripts and charts give some Python practice on the side.
+- **No Rust:** 12 weeks is not enough to reach interview level, and few roles ask for it [INFERRED].
+- When you schedule an interview, ask which languages are allowed. Use Go when you can.
 
-**冷测**：在第 1 周。有一道没过，第 2 周起 coding 再加 1 小时，从主线里扣。
+**Cold test:** in week 1. If you fail one of the two problems, add 1 hour of coding from week 2 and take it from the main project.
 
-**每周一道实用题**，从零写，不开 AI，写完要能讲并发安全和怎么测：
+**One practical problem a week.** Write it from zero, without AI. Be ready to explain how it stays safe under concurrency and how you would test it:
 
-| 周 | 题 |
+| Week | Problem |
 |---|---|
-| 1 | 线程安全的 token bucket |
-| 2 | Micro-batcher：攒够 N 个或等够 T 毫秒就发一批 |
-| 3 | 带超时、重试、并发上限的 HTTP client |
-| 4 | LRU cache 加 TTL，再支持并发 |
-| 5 | 分批重启 1,000 台机器，同时最多 K 台，失败要停 |
-| 6 | 任务调度器：优先级、取消、优雅退出 |
-| 7 | 多租户公平队列 |
-| 8 | 转发流式回复的 proxy，客户端断开要能取消上游 |
+| 1 | Thread-safe token bucket |
+| 2 | Micro-batcher: send a batch after N items or T milliseconds |
+| 3 | HTTP client with timeouts, retries and a limit on requests at once |
+| 4 | LRU cache with TTL, then make it safe for concurrent use |
+| 5 | Restart 1,000 machines in batches, at most K at a time, and stop on failure |
+| 6 | Task scheduler: priorities, cancel, graceful shutdown |
+| 7 | Fair queue for many tenants |
+| 8 | Proxy for streaming replies that cancels the upstream call when the client leaves |
 
-AI coding 轮：有公司明说要考，再用 `ai_coding_practice/` 练。有的公司在现场面试里完全禁止用 AI，所以平时按不用 AI 练。
+For an AI coding round, use `ai_coding_practice/`, but only after a company says it has one. Some companies ban AI in onsite interviews, so practise without it by default.
 
-### 环境
+### Setup
 
-- kind 集群加 Prometheus、KEDA 和几个假 vLLM，给 Docker 留 8GB 内存 [INFERRED]。压真机时把集群关掉。
-- 第 3 周要一张 NVIDIA 显卡，WSL2、驱动和 Python 版本的坑写在入门指南的 Lab 3。没有显卡就租一台，按小时算。
-- 假 vLLM 的 KV cache 模拟要多跑一个 tokenizer 服务 [KNOWN]。先用 llm-d Router 自带的 `KV_CACHE_ENABLED=true VLLM_REPLICA_COUNT_D=3 make env-dev-kind`，别自己拼。
+- A kind cluster with Prometheus, KEDA and a few fake vLLM replicas. Give Docker 8 GB of memory [INFERRED]. Turn the cluster off while you load test the real GPU.
+- Week 3 needs an NVIDIA card. Lab 3 of the inference guide lists the traps with WSL2, drivers and Python versions. Without a card, rent one by the hour.
+- The KV cache simulation in the fake vLLM needs an extra tokenizer service [KNOWN]. Start with the llm-d Router's own `KV_CACHE_ENABLED=true VLLM_REPLICA_COUNT_D=3 make env-dev-kind`. Don't build it yourself.
 
-### Deep dive 追问清单
+### Deep dive questions
 
-1 到 6 题讲线上的高流量 backend 服务，7 到 12 题讲主线项目，13 题讲做过的 LLM 项目。最后一列是用哪一周的实验来补证据。
+Questions 1 to 6 are about a high-traffic backend service in production. Questions 7 to 12 are about the main project. Question 13 is about an earlier LLM project. The last column says which week's lab gives you the evidence.
 
-| # | 面试官会问 | 好答案要有 | 哪周补 |
+| # | The interviewer asks | A good answer has | Week |
 |---|---|---|---|
-| 1 | 流量翻倍，先坏的是哪里？ | 瓶颈在哪、还剩多少余量、怎么测出来的 | 8 |
-| 2 | p99 是怎么压下来的？ | 按阶段拆开的延迟，改之前和之后的数字 | 3 |
-| 3 | 缓存命中率突然掉了会怎样？ | 后端会多多少流量、怎么挡，和 prefix cache 的异同 | 5 |
-| 4 | 下游变慢但没有挂，怎么办？ | 超时、重试预算、熔断、主动丢请求 | 9 |
-| 5 | 怎么发布才不丢请求？ | 灰度、排空连接、回滚条件 | 4、7 |
-| 6 | 一个大客户占满了容量呢？ | 限额、公平排队、隔离，和各自的代价 | 9 |
-| 7 | 为什么 round robin 不行？ | KV cache 在 replica 上，请求大小差很多 | 2、5 |
-| 8 | 这张卡能服务多少人？ | 先手算，再实测，说出差在哪 | 3 |
-| 9 | GPU 利用率 100%，要加机器吗？ | 看排队数、KV cache 和 p99 TTFT，不看利用率 | 3、8 |
-| 10 | 流式回复到一半，replica 挂了呢？ | 已经发出去的 token 怎么办、能不能重试、怎么计费 | 4、9 |
-| 11 | 不知道会输出多长，怎么限流和计费？ | 预扣再结算，宕机时宁可少收还是多收 | 9 |
-| 12 | 你的平台跑在模拟器上，哪些结论不算数？ | 哪些在真机上验证过，哪些没有 | 3 |
-| 13 | LLM 服务挂了，或者供应商换了模型版本呢？ | 超时、降级、固定版本、定时重跑一份固定的测试集 | 已会，讲清楚就行 |
-| 14 | 重来一次先改什么？ | 一个具体的遗憾，和现在补上的实验 | 2–9 |
+| 1 | Traffic doubles. What breaks first? | Where the limit is, how much room is left, and how you measured it | 8 |
+| 2 | How did you bring p99 down? | Latency split by stage, with numbers before and after | 3 |
+| 3 | What if the cache hit rate suddenly drops? | How much more traffic the backend gets, how you protect it, and how this compares with a prefix cache | 5 |
+| 4 | A service you call gets slow but does not fail. What do you do? | Timeouts, a retry budget, a circuit breaker and load shedding | 9 |
+| 5 | How do you release without dropping requests? | Canary, connection draining and rollback conditions | 4, 7 |
+| 6 | What if one big customer fills the capacity? | Limits, fair queues and isolation, with the cost of each | 9 |
+| 7 | Why does round robin fail? | The KV cache lives on a replica, and request sizes differ a lot | 2, 5 |
+| 8 | How many people can this GPU serve? | Calculate first, then measure, and explain the gap | 3 |
+| 9 | GPU utilization is 100%. Do you add machines? | Look at queue length, KV cache and p99 TTFT, not utilization | 3, 8 |
+| 10 | A replica dies in the middle of a streaming reply. What now? | What happens to tokens already sent, whether you can retry, and how you bill | 4, 9 |
+| 11 | You don't know how long the output is. How do you limit and bill? | Reserve and then settle. After a crash, is it better to charge too little or too much? | 9 |
+| 12 | Your platform runs on a simulator. Which results don't count? | Which ones you checked on a real GPU, and which you did not | 3 |
+| 13 | The LLM service goes down, or the provider changes the model version. What then? | Timeouts, a fallback, fixed versions, and a fixed test set that runs on a schedule | You know this. Just explain it clearly |
+| 14 | If you started again, what would you change first? | One specific regret, and the experiment you have done since | 2–9 |
 
-### 掉队时怎么办
+### If you fall behind
 
-按这个顺序砍。Mock、第 3 周的真机数字和第 5 周的 routing 永远不砍：
+Cut in this order. Never cut the mocks, the real GPU numbers in week 3, or the routing in week 5:
 
-1. K8s 第 6、7、11 章，只说得出过关题就行，不做实验
-2. 第 9 周的计费，只留限流和公平
-3. 第 7 周的 operator，改成只读懂 Kubebuilder 的例子，能讲 reconcile
-4. 第 8 周的手算，只留实验
+1. K8s chapters 6, 7 and 11. Only answer the checks, and skip the labs
+2. Billing in week 9. Keep only the limits and fairness
+3. The operator in week 7. Only read the Kubebuilder example until you can explain reconcile
+4. The calculation in week 8. Keep only the experiment
 
-第 5 周结束时检查一次：如果 mock 还达不到 senior，第 6 周改成 mock 周。
+Check once at the end of week 5. If your mocks are still below senior level, make week 6 a mock week.
 
-**有余力再做**：给 llm-d 提一个小 PR。先从 `good first issue` 里挑没人认领的，在 issue 里评论 `/assign`。能不能合并不由我定，所以不算过关标准。
+**If you have extra time:** send a small PR to llm-d. Pick a `good first issue` that nobody has taken, and comment `/assign` on it. Whether it gets merged is not up to me, so it is not a pass check.
 
-### 工作里争取什么项目
+### Projects to ask for at work
 
-笔记本上补不了的，只能在工作里攒。按对平台岗的价值排：
+Some things you can't learn on a laptop, only at work. In order of value for a platform role:
 
-1. **负责一个低延迟、高流量的服务**：SLO、容量规划、压测、值班都归自己。重点是 p99，不是平均值。
-2. **流量治理**：限流、配额、主动丢请求、load balancing、跨 region 切换。inference 平台每天处理的就是这些。
-3. **Kubernetes**：从管好自己服务的发布、probe 和扩缩容开始，再争取写一个 controller 或 operator。只改 YAML 不算。
-4. **模型上线**：哪怕是很小的自部署模型，只要部署、监控、成本归自己就算。只调外部 API 不算。
-5. **机器成本**：利用率、闲置容量、每个请求花多少钱。有 GPU 最好，没有也能讲。
+1. **Own a service with low latency and high traffic:** its SLO, capacity planning, load tests and on-call. Focus on p99, not the average.
+2. **Traffic control:** rate limits, quotas, load shedding, load balancing and moving traffic between regions. This is the daily work of an inference platform.
+3. **Kubernetes:** start with your own service's rollouts, probes and autoscaling, then try to write a controller or operator. Only editing YAML does not count.
+4. **Model serving:** even a very small model that you host yourself counts, if you own its deployment, monitoring and cost. Only calling an outside API does not.
+5. **Machine cost:** utilization, idle capacity and cost per request. GPUs are best, but it is a good story without them too.
 
-每个项目留三样东西：改之前和之后的数字、一份写了取舍的设计文档、一次真实事故的复盘。对外贡献开源之前，先问清楚相关规定。
+Keep three things from each project: numbers before and after, a design doc with the trade-offs, and a review of one real incident. Before you contribute to open source, ask about the rules.
 
-### 资源
+### Resources
 
-2027-01-01 核对过，都能查到。推理原理的阅读清单在入门指南的 [Part 12](inference_infrastructure_guide.md#12-reading-list-in-order)，Kubernetes 的在每一章最后，这里不重复。
+Checked on January 1, 2027. All of them opened. The reading list on how inference works is in [Part 12](inference_infrastructure_guide.md#12-reading-list-in-order) of the inference guide. The Kubernetes reading is at the end of each chapter. Neither is repeated here.
 
-| 资源 | 用在 | 说明 |
+| Resource | Weeks | Notes |
 |---|---|---|
-| [系统学 Kubernetes](kubernetes/README.md) | 1、2、4、6–8、10 | 11 章，每章带实验 |
-| [llm-d-inference-sim](https://github.com/llm-d/llm-d-inference-sim) | 2、4–9 | 先看 `docs/latency-simulation.md` |
-| [llm-d Router](https://github.com/llm-d/llm-d-router) | 5 | 看 `DEVELOPMENT.md`；scorer 在 `pkg/epp/framework/plugins/scheduling/scorer/` |
-| [vLLM 的 KEDA 例子](https://docs.vllm.ai/projects/production-stack/en/latest/use_cases/autoscaling-keda.html) | 8 | 例子要 2 张 GPU，换成假 vLLM 就不用 |
-| [Distributed Rate Limiter](https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter)、[Metrics Monitoring](https://www.hellointerview.com/learn/system-design/problem-breakdowns/metrics-monitoring) | mock | Hello Interview，付费 |
+| [Kubernetes from use to build](kubernetes/README.md) | 1, 2, 4, 6–8, 10 | 11 chapters, each with labs |
+| [llm-d-inference-sim](https://github.com/llm-d/llm-d-inference-sim) | 2, 4–9 | Read `docs/latency-simulation.md` first |
+| [llm-d Router](https://github.com/llm-d/llm-d-router) | 5 | Read `DEVELOPMENT.md`. Scorers are in `pkg/epp/framework/plugins/scheduling/scorer/` |
+| [vLLM's KEDA example](https://docs.vllm.ai/projects/production-stack/en/latest/use_cases/autoscaling-keda.html) | 8 | It needs 2 GPUs. With the fake vLLM it needs none |
+| [Distributed Rate Limiter](https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter), [Metrics Monitoring](https://www.hellointerview.com/learn/system-design/problem-breakdowns/metrics-monitoring) | Mocks | Hello Interview, paid |
 
-《AI Engineering》第 9 章讲 inference optimization，可以当第二本参考，不用从头读到尾。
+Chapter 9 of *AI Engineering* covers inference optimization. Use it as a second source. You don't need to read the whole book.
 
-### 进度追踪
+### Tracking progress
 
-用 SankeyMATIC（<https://sankeymatic.com/build>）画自己的漏斗，格式是一行一条流：`Applied [14] HR Round`，节点颜色写 `:HR Round #3b6fd8`。
+Draw your own funnel with SankeyMATIC (<https://sankeymatic.com/build>). Write one flow per line, like `Applied [14] HR Round`. Set a node's color with `:HR Round #3b6fd8`.

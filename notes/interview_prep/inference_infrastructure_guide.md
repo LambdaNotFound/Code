@@ -33,10 +33,10 @@ flowchart TB
     scaler -. "add or remove" .-> fleet
 ```
 
-- **Gateway (网关):** checks who you are and how much you may use.
-- **Router (路由):** picks which copy of the model gets the request.
-- **Replica (副本):** one running copy of the model, on one or more GPUs. The program inside is an **inference engine (推理引擎)**, such as vLLM, SGLang or TensorRT-LLM.
-- **Autoscaler (自动扩缩容):** adds and removes replicas.
+- **Gateway:** checks who you are and how much you may use.
+- **Router:** picks which copy of the model gets the request.
+- **Replica:** one running copy of the model, on one or more GPUs. The program inside is an **inference engine**, such as vLLM, SGLang or TensorRT-LLM.
+- **Autoscaler:** adds and removes replicas.
 
 What changes when the server behind them is an LLM:
 
@@ -54,10 +54,10 @@ The field has two layers. The **engine layer** makes one GPU fast (CUDA, kernels
 
 ## 2. One request: prefill and decode
 
-A **token (词元)** is a word or a piece of a word. A model does one thing: it reads tokens and predicts the next one. So every request has two phases.
+A **token** is a word or a piece of a word. A model does one thing: it reads tokens and predicts the next one. So every request has two phases.
 
-1. **Prefill (预填充):** the model reads the whole prompt in one pass. Many tokens run in parallel, so the limit is compute.
-2. **Decode (解码):** the model writes one token per step. Each step needs the token before it, so steps cannot run in parallel. The limit is memory bandwidth (显存带宽).
+1. **Prefill:** the model reads the whole prompt in one pass. Many tokens run in parallel, so the limit is compute.
+2. **Decode:** the model writes one token per step. Each step needs the token before it, so steps cannot run in parallel. The limit is memory bandwidth.
 
 *Diagram: one request is a wait, one big read, then one token at a time. Not to scale.*
 
@@ -78,8 +78,8 @@ KV cache this request holds in GPU memory
 
 Users feel the two phases as two different numbers:
 
-- **TTFT (time to first token, 首 token 延迟):** the wait before the first word appears. It is queue time plus prefill time.
-- **ITL (inter-token latency, token 间延迟):** the gap between words. Its average over one reply is called **TPOT** (time per output token).
+- **TTFT (time to first token):** the wait before the first word appears. It is queue time plus prefill time.
+- **ITL (inter-token latency):** the gap between words. Its average over one reply is called **TPOT** (time per output token).
 
 **Why is decode limited by memory?** For every step, the GPU reads all the model weights from its memory. Take a model with 8 billion parameters at 2 bytes each, on an H100 GPU:
 
@@ -104,7 +104,7 @@ prefill work  = 2 x parameters x prompt tokens
 
 ## 3. The KV cache: the number that runs everything
 
-To write a new token, the model looks back at every earlier token. Doing that from zero at each step would repeat the same work again and again. So the engine saves two vectors per token, a **key** and a **value**. That store is the **KV cache (KV 缓存)**. It is memoization (记忆化), and by default it lives in GPU memory.
+To write a new token, the model looks back at every earlier token. Doing that from zero at each step would repeat the same work again and again. So the engine saves two vectors per token, a **key** and a **value**. That store is the **KV cache**. It is memoization, and by default it lives in GPU memory.
 
 Its size is easy to calculate:
 
@@ -124,19 +124,19 @@ left for KV cache                    56 GB
 at 2,000 tokens per conversation   = about 210 conversations (ceiling)
 ```
 
-**This is the most useful picture in the guide: GPU memory is a pool of token slots.** Admission control (准入控制) is about slots in that pool, not about requests per second.
+**This is the most useful picture in the guide: GPU memory is a pool of token slots.** Admission control is about slots in that pool, not about requests per second.
 
 Three facts to remember:
 
 - **Blocks, not big arrays.** Early engines reserved the maximum length for each request and wasted 60% to 80% of this memory. vLLM splits it into small fixed blocks, like pages in an operating system, and wastes under 4%. This idea is called **PagedAttention** ([source](https://vllm.ai/blog/2023-06-20-vllm)).
-- **Preemption (抢占).** When the pool is full, vLLM can push out a running request and compute it again later. The user sees a pause. Put an alert on it.
+- **Preemption.** When the pool is full, vLLM can push out a running request and compute it again later. The user sees a pause. Put an alert on it.
 - **The formula has limits.** It fits standard attention. Some newer models mix in other attention types, so check the model’s config and the engine’s startup log.
 
 **Read next:** [the vLLM launch post](https://vllm.ai/blog/2023-06-20-vllm). It is short and has good pictures.
 
 ## 4. Batching: how one GPU serves many people
 
-Reading the weights costs 4.8 ms whether one user or sixty need the next token. So the engine runs many conversations in the same step. This is **batching (批处理)**.
+Reading the weights costs 4.8 ms whether one user or sixty need the next token. So the engine runs many conversations in the same step. This is **batching**.
 
 ```
 step time = (weights + conversations x KV cache of each) / memory bandwidth
@@ -155,8 +155,8 @@ From 1 to 64 conversations, total output grows 32 times and each user gets half 
 
 **Static and continuous batching.** Replies have different lengths. Say four requests need 10, 50, 100 and 400 tokens.
 
-- **Static batching (静态批处理)** starts them together and waits for the longest. The batch holds 4 slots for 400 steps, which is 1,600 slots. Only 560 do useful work, so 65% is wasted.
-- **Continuous batching (连续批处理)** decides again at every step. When one request ends, a waiting one takes its slot.
+- **Static batching** starts them together and waits for the longest. The batch holds 4 slots for 400 steps, which is 1,600 slots. Only 560 do useful work, so 65% is wasted.
+- **Continuous batching** decides again at every step. When one request ends, a waiting one takes its slot.
 
 *Diagram: continuous batching fills a slot as soon as it is free. Eight requests on four slots, static and continuous.*
 
@@ -179,7 +179,7 @@ time    ----------------------------------------->
 
 The idea comes from the [Orca paper](https://www.usenix.org/conference/osdi22/presentation/yu) (2022). Anyscale later measured up to 23 times more throughput than simple static batching, using continuous batching together with PagedAttention.
 
-**Chunked prefill (分块预填充).** A very long prompt can block a step and freeze everyone else’s output. So the engine cuts long prompts into chunks and mixes them with decode steps. vLLM does this by default. Its setting `max_num_batched_tokens` is the control: a smaller value gives smoother output, and a larger value gives a faster first token.
+**Chunked prefill.** A very long prompt can block a step and freeze everyone else’s output. So the engine cuts long prompts into chunks and mixes them with decode steps. vLLM does this by default. Its setting `max_num_batched_tokens` is the control: a smaller value gives smoother output, and a larger value gives a faster first token.
 
 **Read next:** [Anyscale on continuous batching](https://anyscale.com/blog/continuous-batching-llm-inference). Then, when you want the real code path, [Inside vLLM](https://vllm.ai/blog/2025-09-05-anatomy-of-vllm), which is much harder.
 
@@ -189,8 +189,8 @@ The idea comes from the [Orca paper](https://www.usenix.org/conference/osdi22/pr
 | --- | --- | --- |
 | TTFT | How long before the first word | Queue, or long prompts with no cache hit |
 | ITL / TPOT | How smooth the stream is | Batch too large, or prefill blocking decode |
-| Throughput (吞吐) | Tokens per second for the whole replica | Batch too small |
-| **Goodput (有效吞吐)** | Requests per second that meet your SLO | Any of the above |
+| Throughput | Tokens per second for the whole replica | Batch too small |
+| **Goodput** | Requests per second that meet your SLO | Any of the above |
 
 Goodput is the one to optimize. A system that finishes 10 requests per second, but only 3 inside the latency target, has a goodput of 3.
 
@@ -215,7 +215,7 @@ vllm:inter_token_latency_seconds
 
 ## 6. Routing: why round robin fails
 
-If two prompts start with the same tokens, the KV cache for that shared start is the same. So the engine keeps it and skips that part of prefill. This is **prefix caching (前缀缓存)**. System prompts, chat history and shared documents all benefit.
+If two prompts start with the same tokens, the KV cache for that shared start is the same. So the engine keeps it and skips that part of prefill. This is **prefix caching**. System prompts, chat history and shared documents all benefit.
 
 Two rules decide whether it hits:
 
@@ -236,7 +236,7 @@ I wrote a toy router to show the effect. It has 4 replicas and 40 customers, and
 The cache hit column is for even traffic. What the table teaches:
 
 - **Looking only at load** is not enough, because it ignores the cache.
-- **Looking only at the cache** works until one customer gets big. Then one replica burns while three sit idle. This is a hot spot (热点).
+- **Looking only at the cache** works until one customer gets big. Then one replica burns while three sit idle. This is a hot spot.
 - **Estimating the full cost** wins both times. For each replica, add the queue wait to the prefill that is not cached, then pick the lowest. The big customer spreads to more replicas by itself.
 
 Real systems show the same order. The llm-d project tested 8 vLLM replicas on 16 H100 GPUs, with long shared prompts. The p90 TTFT was 92.6 s with random routing, 94.9 s with load only, 31.1 s with a guess about the cache, and 0.54 s with exact cache information. This is the project’s own test, on traffic that suits it well.
@@ -261,7 +261,7 @@ Real systems show the same order. The llm-d project tested 8 vLLM replicas on 16
 | Requests running (batch size) | Strict latency | A little below the maximum you find in a load test |
 | KV cache used | Long prompts and long chats | OpenShift AI’s llm-d autoscaler calls a replica full at 80% |
 
-**Cold start (冷启动)** is the harder half. A new replica must get a GPU, pull a large image, load the weights and start the engine. Two measured examples:
+**Cold start** is the harder half. A new replica must get a GPU, pull a large image, load the weights and start the engine. Two measured examples:
 
 - Llama 3 8B, 15 GB: 66 s until vLLM was ready with the normal loader on a cloud SSD, and 23 s with a streaming loader from S3 ([NVIDIA](https://developer.nvidia.com/blog/reducing-cold-start-latency-for-llm-inference-with-nvidia-runai-model-streamer)).
 - A 554 GiB model on shared storage: the weights took 76 minutes to load. A better loader and better file layout cut that to 5.3 minutes ([NVIDIA Dynamo docs](https://docs.nvidia.com/dynamo/kubernetes/model-deployment/model-loading/fast-model-loading)).
@@ -270,8 +270,8 @@ So scaling out cannot save you from a 30-second spike. What can:
 
 - Keep some spare capacity, and scale up before you are full.
 - Scale down slowly. A new replica also starts with an empty prefix cache, so it is slow at first.
-- Queue for a short time, then shed load (丢弃负载), starting with batch jobs.
-- Drain (排空) a replica before you stop it. Some streams last minutes.
+- Queue for a short time, then shed load, starting with batch jobs.
+- Drain a replica before you stop it. Some streams last minutes.
 
 **Read next:** [Kiely 7.2](https://www.baseten.co/inference-engineering/book/07-production/autoscaling/), then [Google’s autoscaling guide](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling).
 
@@ -282,11 +282,11 @@ So scaling out cannot save you from a 30-second spike. What can:
 But there is a catch: **you do not know the output length when the request arrives.** Two designs exist:
 
 - **Count after.** Add the real usage when the reply ends. It is simple, but the request that crosses the limit still finishes, and many requests at once can go far over.
-- **Reserve, then settle (预扣再结算).** Charge an estimate at the start and correct it at the end, like a hotel holding money on your card. It is stricter, but it needs a rule for streams that break halfway.
+- **Reserve, then settle.** Charge an estimate at the start and correct it at the end, like a hotel holding money on your card. It is stricter, but it needs a rule for streams that break halfway.
 
 You can see both designs in one real product in the [agentgateway rate limit docs](https://agentgateway.dev/docs/kubernetes/latest/llm/rate-limit/).
 
-**Quotas are not fairness (公平性).** A quota can block a customer while GPUs sit idle. Inside the limit, one customer can still fill the queue. The **Virtual Token Counter** fixes this. The scheduler counts the tokens each customer has received and serves the customer with the lowest count first. A customer who was idle gets their count raised when they return, so they cannot save up credit and then flood the system.
+**Quotas are not fairness.** A quota can block a customer while GPUs sit idle. Inside the limit, one customer can still fill the queue. The **Virtual Token Counter** fixes this. The scheduler counts the tokens each customer has received and serves the customer with the lowest count first. A customer who was idle gets their count raised when they return, so they cannot save up credit and then flood the system.
 
 **Read next:** the introduction of [Fairness in Serving Large Language Models](https://arxiv.org/html/2401.00588v2). Skip the proofs.
 
@@ -296,11 +296,11 @@ You do not need to build these yet. You need to know when each one is the right 
 
 | Technique | What it does | Use it when | Be careful |
 | --- | --- | --- | --- |
-| Quantization (量化) | Stores numbers in fewer bits | Almost always worth testing. Kiely gives 30% to 50% better performance per step down | Test quality on your own task |
-| Speculative decoding (投机解码) | A small model guesses several tokens, and the big model checks them in one pass | Load is low and text is predictable, such as code | Does not help TTFT. Turn it off at high load |
-| Tensor parallelism (张量并行) | Splits one model over several GPUs | The model does not fit on one GPU | One replica may be a group of pods. Kubernetes has [LeaderWorkerSet](https://lws.sigs.k8s.io/docs/overview/) for this |
-| KV offload (KV 卸载) | Moves cold cache to CPU memory or SSD | Users come back to long chats | Loading must be faster than computing again |
-| PD disaggregation (PD 分离) | Runs prefill and decode on different GPUs and sends the cache over the network | Very large models, long prompts, heavy traffic | Most teams do not need it |
+| Quantization | Stores numbers in fewer bits | Almost always worth testing. Kiely gives 30% to 50% better performance per step down | Test quality on your own task |
+| Speculative decoding | A small model guesses several tokens, and the big model checks them in one pass | Load is low and text is predictable, such as code | Does not help TTFT. Turn it off at high load |
+| Tensor parallelism | Splits one model over several GPUs | The model does not fit on one GPU | One replica may be a group of pods. Kubernetes has [LeaderWorkerSet](https://lws.sigs.k8s.io/docs/overview/) for this |
+| KV offload | Moves cold cache to CPU memory or SSD | Users come back to long chats | Loading must be faster than computing again |
+| PD disaggregation | Runs prefill and decode on different GPUs and sends the cache over the network | Very large models, long prompts, heavy traffic | Most teams do not need it |
 
 On the last one, Kiely gives a clear test. Use it only with at least 100 million tokens a day, a model of at least 100 billion parameters, and long prompts. Below that, just add replicas.
 
@@ -321,7 +321,7 @@ Run the code at the end of this guide. Then make two changes, and guess each res
 1. Set `cacheSlots` to 6, so the fleet can no longer hold every prefix.
 2. Real routers see old data. Let the router see queue lengths that refresh only once per second.
 
-**You pass when** you can explain these results. In change 1, with the big customer, sticky routing reaches a p99 of about 1,600 s and wait + prefill stays near 2 s. In change 2, with even traffic, the p99 of “shortest wait” goes from 1.8 s to about 5.3 s, as bad as random. Every request in that second runs to the same replica. This is the herd effect (羊群效应).
+**You pass when** you can explain these results. In change 1, with the big customer, sticky routing reaches a p99 of about 1,600 s and wait + prefill stays near 2 s. In change 2, with even traffic, the p99 of “shortest wait” goes from 1.8 s to about 5.3 s, as bad as random. Every request in that second runs to the same replica. This is the herd effect.
 
 ### Lab 3. Load test a real engine (one NVIDIA GPU, 16 GB)
 
@@ -358,7 +358,7 @@ The seed changes each time so that old prompts in the prefix cache do not make l
 - One user cannot pass about 210 tokens per second on an RTX 4080 (716.8 GB/s of bandwidth, 3.4 GB of weights).
 - The KV cache holds roughly 80,000 tokens, or about 70 of these requests. I assumed 1 GiB for everything else the engine needs, so compare this with the startup log.
 
-**You pass when** you can draw total tokens per second and p99 TTFT against concurrency, point at the knee (拐点), and say what ran out there.
+**You pass when** you can draw total tokens per second and p99 TTFT against concurrency, point at the knee, and say what ran out there.
 
 Then measure prefix caching. Use `--dataset-name prefix_repetition` and compare few prefixes with many.
 

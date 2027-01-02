@@ -1,82 +1,82 @@
-# 3. 排障
+# 3. Debugging
 
-一个 pod 从创建到收流量要过五关。先找出卡在哪一关，再去想原因。
+A pod passes five gates between creation and its first request. Find the gate where it is stuck, then think about the cause.
 
-面试和值班都考这个。大多数人的错误是一上来就看日志，而有一半的问题里容器根本没起来，没有日志。
+On-call work and interviews both test this. The common mistake is to read the logs first. In half of these problems the container never started, so there are no logs.
 
-## 五关
+## Five gates
 
-| 关 | 看什么 | 没过的样子 | 常见原因 |
+| Gate | Look at | When it fails | Common causes |
 |---|---|---|---|
-| 1. 调度 | `NODE` 有没有值 | `Pending` | request 太大、taint、GPU 不够、PVC 没绑上 |
-| 2. 镜像 | 事件 | `ImagePullBackOff` | tag 写错、没有权限、镜像太大还在拉 |
-| 3. 启动 | 退出码、`logs --previous` | `CrashLoopBackOff`、`CreateContainerConfigError` | 程序崩了、缺 ConfigMap、OOM |
-| 4. 就绪 | `READY` 是 `0/1` | `Running` 但不 ready | readiness probe 没过 |
-| 5. 流量 | EndpointSlice | 全部 ready，请求还是失败 | selector 或端口对不上、NetworkPolicy |
+| 1. Schedule | Is `NODE` set? | `Pending` | Request too big, taint, not enough GPUs, PVC not bound |
+| 2. Image | Events | `ImagePullBackOff` | Wrong tag, no permission, big image still loading |
+| 3. Start | Exit code, `logs --previous` | `CrashLoopBackOff`, `CreateContainerConfigError` | Program crashed, ConfigMap missing, OOM |
+| 4. Ready | `READY` is `0/1` | `Running` but not ready | Readiness probe fails |
+| 5. Traffic | EndpointSlice | All pods ready, requests still fail | Selector or port does not match, NetworkPolicy |
 
-前三关看 `kubectl describe pod` 最下面的事件，基本就有答案。
+For the first three gates, the events at the bottom of `kubectl describe pod` usually give the answer.
 
-## 命令顺序
+## Commands, in order
 
 ```bash
-kubectl get pod -o wide                         # 卡在哪一关
-kubectl describe pod POD                        # 事件在最下面
-kubectl logs POD --previous                     # 上一次崩溃前的日志
+kubectl get pod -o wide                         # which gate?
+kubectl describe pod POD                        # events are at the bottom
+kubectl logs POD --previous                     # logs from before the last crash
 kubectl get endpointslices -l kubernetes.io/service-name=SVC
 kubectl debug -it POD --image=busybox:1.37 --target=CONTAINER
 ```
 
-最后一条往运行中的 pod 里加一个临时容器，适合镜像里没有 shell 的服务。推理相关的 Go 组件大多是这种镜像。
+The last command adds a temporary container to a running pod. Use it when the image has no shell. Most Go parts of an inference stack are like that.
 
-事件默认只保留 1 小时。线上出事先把事件存下来，再慢慢查。
+Events are kept for only 1 hour by default. When something breaks in production, save the events first, then look for the cause.
 
-## 退出码
+## Exit codes
 
-- **137** = 128 + 9，被 SIGKILL。看 `Reason`：写着 `OOMKilled` 就是内存，否则多半是宽限期到了还没退出。
-- **143** = 128 + 15，收到 SIGTERM 后退出，正常停止。
-- **1、2 之类**：程序自己退的，看日志。
-- **0 却在 CrashLoop**：程序正常结束了，但 Deployment 要它一直跑。
+- **137** = 128 + 9, killed by SIGKILL. Check `Reason`. If it says `OOMKilled`, it was memory. If not, the grace period probably ran out.
+- **143** = 128 + 15, stopped after SIGTERM. This is a normal stop.
+- **1, 2 and similar:** the program ended by itself. Read the logs.
+- **0 but in CrashLoop:** the program finished normally, but a Deployment wants it to run forever.
 
-## 两个骗人的状态
+## Two states that lie
 
-- **Pending 而且没有任何事件**：不是资源不够，是 scheduler 没在工作，或者 `schedulerName` 写错了。
-- **Running 而且 READY 是 1/1**：没写 readiness probe 的容器，一启动就算 ready。`Running` 只说明进程在，不说明能服务。
+- **Pending with no events at all:** the problem is not resources. The scheduler is not working, or `schedulerName` is wrong.
+- **Running and READY 1/1:** a container with no readiness probe counts as ready the moment it starts. `Running` only says that the process exists, not that it can serve.
 
-## 动手
+## Hands-on
 
-[labs/broken.yaml](labs/broken.yaml) 里有六个坏掉的应用，每个坏在不同的地方。
+[labs/broken.yaml](labs/broken.yaml) has six broken apps. Each one is broken in a different place.
 
 ```bash
 kubectl apply -f broken.yaml
 kubectl -n broken get pod,svc
 ```
 
-限时 20 分钟，每个写一行：卡在第几关，原因是什么，用哪条命令看出来的。`f` 看起来是好的，它的问题是 Service 访问不通。
+Take 20 minutes. Write one line for each: which gate, what cause, and which command showed it. `f` looks healthy. Its problem is that the Service does not answer.
 
 <details>
-<summary>答案，做完再看</summary>
+<summary>Answers. Open them when you are done</summary>
 
-| 应用 | 状态 | 原因 |
+| App | State | Cause |
 |---|---|---|
-| a | `ImagePullBackOff` | 镜像 tag 写反了，应该是 1.37 |
-| b | `CrashLoopBackOff` | 模型文件不存在，`logs` 里有 |
-| c | `CrashLoopBackOff` | 要 200 MB，limit 是 64Mi。`describe` 里是 `OOMKilled`，137 |
-| d | `Pending` | 要 500 个 CPU，应该是 `500m` |
-| e | `CreateContainerConfigError` | ConfigMap `e-config` 不存在 |
-| f | `Running`，但没有 endpoint | Service 的 selector 是 `f-web`，pod 的 label 是 `f` |
+| a | `ImagePullBackOff` | Two digits in the image tag are swapped. It should be 1.37 |
+| b | `CrashLoopBackOff` | The model file does not exist. `logs` shows it |
+| c | `CrashLoopBackOff` | Needs 200 MB, and the limit is 64Mi. `describe` shows `OOMKilled`, 137 |
+| d | `Pending` | Asks for 500 CPUs. It should be `500m` |
+| e | `CreateContainerConfigError` | The ConfigMap `e-config` does not exist |
+| f | `Running`, but no endpoints | The Service selects `f-web`, and the pod's label is `f` |
 
-`c` 在 `get pod` 里和 `b` 一样是 `CrashLoopBackOff`，只有 `describe` 能分开。
+In `get pod`, `c` looks the same as `b`: both are `CrashLoopBackOff`. Only `describe` tells them apart.
 
 </details>
 
-做完后让 Claude 出六个新的，不告诉你改了什么，再来一次。
+When you are done, ask Claude for six new ones without telling you what it broke. Then do it again.
 
-## 过关
+## Check yourself
 
-- 六个里对五个，每个 5 分钟以内，而且第一条命令就选对了方向。
-- 能把五关背出来，并给每一关说一个你在工作里见过或可能见到的例子。
+- Get five of six right, each within 5 minutes, with a first command that points the right way.
+- Name the five gates from memory. For each one, give an example that you have seen at work or could see.
 
-## 读什么
+## Read next
 
-- [Debug Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/) 和 [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/)。第二篇一步一步排查 Service，值得跟着敲一遍。
-- [Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)，只看临时容器那节。
+- [Debug Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/) and [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/). The second one checks a Service step by step. Type along with it once.
+- [Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/), only the part on ephemeral containers.

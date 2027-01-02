@@ -1,57 +1,57 @@
-# 1. 控制循环
+# 1. The control loop
 
-Kubernetes 是一个数据库，加上一群盯着它的循环。你写下想要的状态，每个循环负责把自己那一小块现实改成那样。
+Kubernetes is a database plus a set of loops that watch it. You write down the state you want. Each loop changes its own small part of the world to match.
 
-后面每一章都是这句话的一个例子：发布、调度、扩缩容、operator，都是“读想要的状态，看现在的状态，改一步”。
+Every later chapter is an example of this. Rollouts, scheduling, autoscaling and operators all do the same thing: read the wanted state, look at the current state, and take one step.
 
-## 一个 Deployment 怎么变成进程
+## How a Deployment becomes a process
 
-`kubectl apply` 只做了一件事：往 API server 写一条记录。剩下的是接力，每一棒只看自己关心的那种对象。
+`kubectl apply` does one thing: it writes a record to the API server. The rest is a relay race. Each runner looks only at its own kind of object.
 
 ```mermaid
 flowchart LR
-    you["你：kubectl apply"] --> api["API server<br/>存进 etcd"]
-    api --> dc["Deployment controller<br/>建 ReplicaSet"]
-    dc --> rc["ReplicaSet controller<br/>建 3 个 Pod 对象"]
-    rc --> sch["Scheduler<br/>给每个 Pod 填上 node"]
-    sch --> kl["那台机器上的 kubelet<br/>起容器，回报状态"]
+    you["You: kubectl apply"] --> api["API server<br/>saves to etcd"]
+    api --> dc["Deployment controller<br/>creates a ReplicaSet"]
+    dc --> rc["ReplicaSet controller<br/>creates 3 Pod objects"]
+    rc --> sch["Scheduler<br/>picks a node for each Pod"]
+    sch --> kl["kubelet on that node<br/>starts containers, reports status"]
 ```
 
-图里的箭头是先后顺序，不是调用关系。这些组件互相不说话，全部只和 API server 说话。所以任何一个挂掉，别的照常工作，只是它那一棒没人接。
+The arrows show order, not calls. These parts never talk to each other. They only talk to the API server. So when one dies, the others keep working, and only its own step stops.
 
-## 谁负责什么
+## Who does what
 
-| 组件 | 做什么 | 挂了会怎样 |
+| Part | What it does | If it dies |
 |---|---|---|
-| API server | 唯一的入口：认证、校验、读写、推送变化 | 什么都改不了，已经在跑的容器继续跑 |
-| etcd | 存所有对象 | 同上，数据丢了就要从备份恢复 |
-| controller manager | 内置的几十个循环：Deployment、ReplicaSet、Job、node 健康 | pod 死了没人补 |
-| scheduler | 给没有 node 的 pod 选一台机器 | 新 pod 一直 Pending |
-| kubelet | 每台机器一个，起停容器，跑 probe，回报状态 | 这台机器变成 NotReady |
-| kube-proxy | 每台机器一个，写 Service 的转发规则 | 旧规则还在，新变化不生效 |
+| API server | The only entrance: checks, reads, writes and pushes changes | You can change nothing. Running containers keep running |
+| etcd | Stores every object | The same. If the data is lost, you restore a backup |
+| controller manager | Dozens of built-in loops: Deployment, ReplicaSet, Job, node health | Dead pods are not replaced |
+| scheduler | Picks a node for each pod that has none | New pods stay Pending |
+| kubelet | One per node. Starts and stops containers, runs probes, reports status | The node becomes NotReady |
+| kube-proxy | One per node. Writes the forwarding rules for Services | Old rules stay. New changes have no effect |
 
-前四个叫控制平面（control plane），后两个在每台机器上。
+The first four are the **control plane**. The last two run on every node.
 
-## spec、status 和 watch
+## spec, status and watch
 
-- **spec** 是你想要的，**status** 是系统看到的。两者不一致是常态，不是故障。
-- controller 不轮询。它先把对象全部列一遍存在本地，再 **watch**：API server 有变化就推过来。断线后从上次的 `resourceVersion` 接着收。
-- 收到变化后，controller 不看“发生了什么事”，而是重新比较 spec 和现状。这叫 **level-triggered**：漏掉一个事件也没关系，下次比较会补上。
+- **spec** is what you want. **status** is what the system sees. It is normal for them to differ for a while.
+- A controller does not poll. It lists all objects once and keeps a local copy. Then it **watches**: the API server pushes each change. After a broken connection, it continues from the last `resourceVersion`.
+- When a change arrives, the controller does not ask “what happened?”. It compares spec with reality again. This is called **level-triggered**. Missing one event is fine, because the next comparison catches it.
 
-你熟的类比：事件只是“去看一眼”的提醒，真相永远在数据库里。
+Think of it this way: an event only says “go and look”. The truth is always in the database.
 
-## label 和 owner
+## Labels and owners
 
-两种关系，别混：
+These are two different links. Don't mix them up.
 
-- **label 加 selector** 决定“谁归我管”。ReplicaSet 靠 label 数自己有几个 pod，Service 靠 label 找后端。
-- **ownerReference** 决定“我没了，谁跟着删”。删掉 Deployment，它的 ReplicaSet 和 Pod 会被垃圾回收。
+- **Labels plus a selector** decide “who do I manage?”. A ReplicaSet counts its pods by label. A Service finds its backends by label.
+- **ownerReference** decides “who is deleted with me?”. Delete a Deployment, and garbage collection removes its ReplicaSets and Pods.
 
-改掉一个运行中 pod 的 label，ReplicaSet 就不认它了，会再建一个补上，而旧的那个还活着。线上可以用这招把一个有问题的 pod 摘出来慢慢查。
+If you change the label on a running pod, the ReplicaSet no longer counts it and creates a new one. The old pod stays alive. In production, this is a good way to take a bad pod out of service and study it.
 
-## 动手
+## Hands-on
 
-先起集群，后面十章都用它。配置在 [labs/kind.yaml](labs/kind.yaml)，1 个控制平面加 3 台 worker。
+Start the cluster first. All the other chapters use it. The config is [labs/kind.yaml](labs/kind.yaml): one control plane node and three workers.
 
 ```bash
 cd labs
@@ -61,36 +61,36 @@ kubectl get deploy,rs,pod -o wide
 kubectl get events --sort-by=.lastTimestamp
 ```
 
-然后关掉一个组件，看少了哪一棒。**先写下猜测再跑。**
+Then turn off one part and see which step stops. **Write down your guess first.**
 
 ```bash
 M=/etc/kubernetes/manifests
 docker exec lab-control-plane mv $M/kube-controller-manager.yaml /root/
 sleep 15
-kubectl delete pod -l app=web          # 会有新 pod 吗？
+kubectl delete pod -l app=web          # will new pods appear?
 kubectl create deployment late --image=busybox:1.37 -- sleep 1d
-kubectl get deploy,rs,pod              # late 有 ReplicaSet 吗？
+kubectl get deploy,rs,pod              # does late have a ReplicaSet?
 docker exec lab-control-plane mv /root/kube-controller-manager.yaml $M/
 ```
 
-再对 `kube-scheduler.yaml` 做一遍，`kubectl run x --image=busybox:1.37 -- sleep 1d`，看 pod 的事件。
+Do the same with `kube-scheduler.yaml`. Run `kubectl run x --image=busybox:1.37 -- sleep 1d` and look at the pod's events.
 
 <details>
-<summary>我跑出来的结果</summary>
+<summary>What happened in my run</summary>
 
-- 关掉 controller manager：三个 pod 删掉后没有补上，`late` 连 ReplicaSet 都没有。`web` 还显示 `3/3`，因为更新 status 的循环也停了。放回去后，30 秒内全部补齐。
-- 关掉 scheduler：pod 一直 Pending，而且**一条事件都没有**。正常的“资源不够”会有 `FailedScheduling` 事件。没有事件，说明根本没人在看它。
+- Controller manager off: the three deleted pods were not replaced, and `late` did not even get a ReplicaSet. `web` still showed `3/3`, because the loop that updates status had stopped too. After I put it back, everything was fixed within 30 seconds.
+- Scheduler off: the pod stayed Pending with **no events at all**. A normal “not enough resources” case has a `FailedScheduling` event. No events means nobody is looking at the pod.
 
 </details>
 
-## 过关
+## Check yourself
 
-- 不看图，3 分钟讲完从 `kubectl apply` 到进程起来的每一步，并说出每一步写了哪个对象。
-- 能回答：controller manager 停 10 分钟，线上流量会断吗？哪些事会停？
-- 能回答：为什么 `kubectl get deploy` 显示 `3/3` 不一定是真的？
+- Without the diagram, explain every step from `kubectl apply` to a running process in 3 minutes. Name the object that each step writes.
+- The controller manager is down for 10 minutes. Does live traffic stop? What does stop?
+- Why can `kubectl get deploy` show `3/3` when it is not true?
 
-## 读什么
+## Read next
 
-- [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/)，[Controllers](https://kubernetes.io/docs/concepts/architecture/controller/)。官方文档，很短，英文简单。
-- [Are they loops or events?](https://speakerdeck.com/thockin/kubernetes-controllers-are-they-loops-or-events) Tim Hockin 的幻灯片，讲清楚为什么是 level-triggered。
-- 有余力：[API Concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/) 里讲 watch 的一节。
+- [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/) and [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/). Official docs, short, in simple English.
+- [Are they loops or events?](https://speakerdeck.com/thockin/kubernetes-controllers-are-they-loops-or-events) Slides by Tim Hockin on why controllers are level-triggered.
+- If you have time: the part on watches in [API Concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/).
