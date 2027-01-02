@@ -8,9 +8,9 @@ Service 不是一个代理进程，是每台机器上的一组转发规则。它
 
 ```mermaid
 flowchart LR
-    c["客户端 pod"] -->|"1. 问 DNS：model"| d["CoreDNS"]
-    d -->|"2. 虚拟 IP"| c
-    c -->|"3. 连虚拟 IP"| r["本机的转发规则<br/>随机选一个 endpoint"]
+    c["客户端 pod"] -->|"① 问 DNS：model"| d["CoreDNS"]
+    d -->|"② 虚拟 IP"| c
+    c -->|"③ 连虚拟 IP"| r["本机的转发规则<br/>随机选一个 endpoint"]
     r --> p1["pod 1"]
     r --> p2["pod 2"]
     s["EndpointSlice<br/>所有 ready 的 pod"] -.->|"kube-proxy 写规则"| r
