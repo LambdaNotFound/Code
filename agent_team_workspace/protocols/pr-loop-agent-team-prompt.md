@@ -63,8 +63,9 @@ confirm the branch and stop rather than switching it.
    requirement doc marked `Status: signed-off` (from `/scope-problem`)
    or an RFC that `/new-design` exported, both in the system-design
    repo, keep it exactly as given; do not re-author signed-off
-   input. Create branch `pr/<slug>` from the default branch
-   and leave it checked out, then invoke `coding-expert` with the
+   input. Create branch `pr/<slug>` from the default branch with
+   `git switch --no-track -c`, so it never has that branch as its
+   upstream, and leave it checked out, then invoke `coding-expert` with the
    slug. It implements in digestible commits, gets the suite green,
    and writes `pr.md`. If it returns `blocked` or `split proposed`,
    stop and put that to the user.

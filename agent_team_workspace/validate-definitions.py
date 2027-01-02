@@ -65,11 +65,14 @@ print(f"   {len(names)} unique names, {len(dupes)} duplicates")
 print("3. AGENTS — every hook command resolves and is executable")
 hooks=0
 for a in agents:
-    for cmd in re.findall(r'command:\s*"([^"]+)"', open(a,encoding='utf-8').read()):
+    groups=[g for gs in ((frontmatter(a) or {}).get('hooks') or {}).values() for g in gs]
+    for cmd in (h.get('command','') for g in groups for h in g.get('hooks',[])):
         hooks+=1
-        p=cmd.replace('${CLAUDE_PROJECT_DIR}','.')
-        ck(os.path.isfile(p), "hook target missing", f"{a} -> {cmd}")
-        ck(os.access(p, os.X_OK), "hook not executable", p)
+        targets=re.findall(r'\$\{CLAUDE_PROJECT_DIR\}/([\w./-]+)', cmd)
+        ck(bool(targets), "hook command names no file in the project", f"{a} -> {cmd}")
+        for p in targets:
+            ck(os.path.isfile(p), "hook target missing", f"{a} -> {p}")
+            ck(os.access(p, os.X_OK), "hook not executable", p)
 print(f"   {hooks} hook command(s) checked")
 
 print("3b. AGENTS — frontmatter grants carry the body rule they require")

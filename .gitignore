@@ -27,6 +27,10 @@ go.work.sum
 # Mock interview records and attempts, written by the coding-coach agent
 /coding_practice/
 
+# Agents' own memory, which can hold notes on the user's repeated mistakes
+/.claude/agent-memory/
+/.claude/agent-memory-local/
+
 # macOS
 *.DS_Store*
 
